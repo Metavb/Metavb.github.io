@@ -48,20 +48,42 @@ code{color:#7dd3fc;word-break:break-all}
 <p style="opacity:.75;font-size:14px">لینک ثبت‌نام به‌زودی فعال می‌شود.</p></section>
 <section><h2>خرید وی‌پی‌ان</h2><p>برای خرید اشتراک وی‌پی‌ان در چت پایین صفحه پیام بدهید. پرداخت با تتر یا بیت‌کوین انجام می‌شود.</p></section>
 <section><h2>خرید و فروش زمین متاورسی</h2><p>برای خرید یا فروش زمین در دنیای متاورس در چت پایین صفحه پیام بدهید. قبل از هر معامله، قیمت و سند زمین بررسی می‌شود.</p></section>
-<section id="pixelmap"><h2>نقشه فروش زمین — هر پیکسل ۱ ترون</h2>
-<p>روی نقشه کلیک کن و زمینت را انتخاب کن. هر پیکسل فقط <b>۱ ترون (TRX)</b> است. پیکسل‌های انتخاب‌شده سبز می‌شوند.</p>
-<canvas id="map" width="500" height="500" style="width:100%;max-width:500px;border:2px solid #2b3560;border-radius:12px;background:#0f172a;cursor:pointer"></canvas>
-<p id="mapinfo">هنوز پیکسلی انتخاب نشده است.</p>
+<section id="pixelmap"><h2>کره زمین — خرید زمین، هر پیکسل ۱ ترون</h2>
+<p>کره را بچرخان، با دکمه‌های + و − زوم کن، روی نقطه‌ای که می‌خواهی کلیک کن تا انتخاب شود. هر پیکسل فقط <b>۱ ترون (TRX)</b> است.</p>
+<canvas id="globe" width="520" height="520" style="width:100%;max-width:520px;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 35% 30%,#1d4ed8,#0b1020 70%)"></canvas>
+<div><button onclick="zoomGlobe(1.25)">+ زوم</button> <button onclick="zoomGlobe(0.8)">− زوم</button></div>
+<p id="mapinfo">هنوز نقطه‌ای انتخاب نشده است.</p>
+<p>نام یا آدرس کیف پولت را بنویس تا زمین به نامت ثبت شود:</p>
+<input id="buyer" placeholder="نام یا آدرس کیف پول" style="width:80%">
 <p>پرداخت به آدرس ترون: <code dir="ltr">TCPmJHhnCXxMK564BaXeVUZ1p397VCQU95</code></p>
-<p style="opacity:.75;font-size:14px">بعد از پرداخت، مختصات پیکسل‌ها را در چت پایین صفحه بفرست تا به نامت ثبت شود.</p></section>
+<button onclick="buyLand()">خرید و ثبت زمین</button>
+<p id="buyinfo" style="opacity:.85"></p></section>
 <script>
-(function(){var c=document.getElementById('map'),x=c.getContext('2d'),sel={},N=50,cell=500/N;
-function draw(){x.clearRect(0,0,500,500);x.strokeStyle='#1e293b';for(var i=0;i<=N;i++){x.beginPath();x.moveTo(i*cell,0);x.lineTo(i*cell,500);x.stroke();x.beginPath();x.moveTo(0,i*cell);x.lineTo(500,i*cell);x.stroke()}
-x.fillStyle='#22c55e';for(var k in sel){var a=k.split(',');x.fillRect(a[0]*cell+1,a[1]*cell+1,cell-2,cell-2)}}
-c.onclick=function(e){var r=c.getBoundingClientRect(),px=Math.floor((e.clientX-r.left)/r.width*N),py=Math.floor((e.clientY-r.top)/r.height*N),k=px+','+py;
-if(sel[k])delete sel[k];else sel[k]=1;draw();var n=Object.keys(sel).length;
-document.getElementById('mapinfo').textContent=n?('انتخاب تو: '+n+' پیکسل = '+n+' ترون — مختصات: '+Object.keys(sel).join(' | ')):'هنوز پیکسلی انتخاب نشده است.'};
-draw()})();
+var rot=0,scale=1,sel=null,drag=false,lx=0;
+var gc=document.getElementById('globe'),gx=gc.getContext('2d');
+var lands=[];for(var i=0;i<260;i++){var la=(Math.random()*140-70)*Math.PI/180,lo=Math.random()*Math.PI*2;lands.push([la,lo])}
+function drawGlobe(){var W=520,C=W/2,R=235*scale;gx.clearRect(0,0,W,W);
+var g=gx.createRadialGradient(C-80,C-90,40,C,C,R);g.addColorStop(0,'#38bdf8');g.addColorStop(.55,'#1d4ed8');g.addColorStop(1,'#0b1020');
+gx.beginPath();gx.arc(C,C,R,0,7);gx.fillStyle=g;gx.fill();
+gx.strokeStyle='rgba(147,197,253,.35)';
+for(var k=-3;k<=3;k++){gx.beginPath();gx.ellipse(C,C,R*Math.cos(k*Math.PI/8),R,0,0,7);gx.stroke();
+gx.beginPath();gx.ellipse(C,C,R,R*Math.abs(Math.sin(k*Math.PI/8))+.01,0,0,7);gx.stroke()}
+gx.fillStyle='#22c55e';
+lands.forEach(function(L){var la=L[0],lo=L[1]+rot,x=Math.cos(la)*Math.sin(lo),y=Math.sin(la),z=Math.cos(la)*Math.cos(lo);
+if(z>0){gx.beginPath();gx.arc(C+x*R,C-y*R,3.2,0,7);gx.fill()}});
+if(sel){var la=sel[0],lo=sel[1]+rot,x=Math.cos(la)*Math.sin(lo),y=Math.sin(la),z=Math.cos(la)*Math.cos(lo);
+if(z>0){gx.beginPath();gx.arc(C+x*R,C-y*R,9,0,7);gx.fillStyle='#facc15';gx.fill();gx.strokeStyle='#fff';gx.stroke()}}}
+function zoomGlobe(f){scale=Math.max(.6,Math.min(2.6,scale*f));drawGlobe()}
+gc.onpointerdown=function(e){drag=true;lx=e.clientX};
+gc.onpointermove=function(e){if(drag){rot+=(e.clientX-lx)*.01;lx=e.clientX;drawGlobe()}};
+gc.onpointerup=function(e){drag=false;var r=gc.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*520-260,py=260-(e.clientY-r.top)/r.height*520,R=235*scale;
+if(px*px+py*py<=R*R){var y=Math.max(-1,Math.min(1,py/R)),la=Math.asin(y),lo=Math.asin(Math.max(-1,Math.min(1,px/(R*Math.cos(la)))))-rot;sel=[la,lo];
+document.getElementById('mapinfo').textContent='نقطه انتخاب شد: عرض '+(la*180/Math.PI).toFixed(2)+' ، طول '+(lo*180/Math.PI).toFixed(2)+' — قیمت: ۱ ترون';drawGlobe()}};
+function buyLand(){var b=document.getElementById('buyer').value.trim(),info=document.getElementById('buyinfo');
+if(!sel){info.textContent='اول روی کره یک نقطه انتخاب کن.';return}
+if(!b){info.textContent='نام یا آدرس کیف پولت را بنویس تا زمین به نامت ثبت شود.';return}
+info.innerHTML='ثبت شد ✅ زمین در عرض '+(sel[0]*180/Math.PI).toFixed(2)+' و طول '+(sel[1]*180/Math.PI).toFixed(2)+' به نام «'+b.replace(/</g,'&lt;')+'» رزرو شد. برای قطعی شدن، ۱ ترون به آدرس بالا بفرست و رسیدش را در چت دستیار بفرست.'}
+setInterval(function(){if(!drag){rot+=.0022;drawGlobe()}},50);drawGlobe();
 </script>
 <section id="veb"><h2>سکه VEB</h2>
 <p><b>VEB</b> سکه اختصاصی Metavb است؛ فورک زیکش با الگوریتم اختصاصی <b>VEB</b>، قابل ماین با CPU و سختی شبکه پایین تا همه بتوانند بلاک پیدا کنند.</p>
