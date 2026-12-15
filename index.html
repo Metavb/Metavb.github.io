@@ -23,6 +23,21 @@
 <p style="opacity:.75;font-size:14px">لینک ثبت‌نام به‌زودی فعال می‌شود.</p></section>
 <section><h2>خرید وی‌پی‌ان</h2><p>برای خرید اشتراک وی‌پی‌ان در چت پایین صفحه پیام بدهید. پرداخت با تتر یا بیت‌کوین انجام می‌شود.</p></section>
 <section><h2>خرید و فروش زمین متاورسی</h2><p>برای خرید یا فروش زمین در دنیای متاورس در چت پایین صفحه پیام بدهید. قبل از هر معامله، قیمت و سند زمین بررسی می‌شود.</p></section>
+<section id="pixelmap"><h2>نقشه فروش زمین — هر پیکسل ۱ ترون</h2>
+<p>روی نقشه کلیک کن و زمینت را انتخاب کن. هر پیکسل فقط <b>۱ ترون (TRX)</b> است. پیکسل‌های انتخاب‌شده سبز می‌شوند.</p>
+<canvas id="map" width="500" height="500" style="width:100%;max-width:500px;border:2px solid #2b3560;border-radius:12px;background:#0f172a;cursor:pointer"></canvas>
+<p id="mapinfo">هنوز پیکسلی انتخاب نشده است.</p>
+<p>پرداخت به آدرس ترون: <code dir="ltr">TCPmJHhnCXxMK564BaXeVUZ1p397VCQU95</code></p>
+<p style="opacity:.75;font-size:14px">بعد از پرداخت، مختصات پیکسل‌ها را در چت پایین صفحه بفرست تا به نامت ثبت شود.</p></section>
+<script>
+(function(){var c=document.getElementById('map'),x=c.getContext('2d'),sel={},N=50,cell=500/N;
+function draw(){x.clearRect(0,0,500,500);x.strokeStyle='#1e293b';for(var i=0;i<=N;i++){x.beginPath();x.moveTo(i*cell,0);x.lineTo(i*cell,500);x.stroke();x.beginPath();x.moveTo(0,i*cell);x.lineTo(500,i*cell);x.stroke()}
+x.fillStyle='#22c55e';for(var k in sel){var a=k.split(',');x.fillRect(a[0]*cell+1,a[1]*cell+1,cell-2,cell-2)}}
+c.onclick=function(e){var r=c.getBoundingClientRect(),px=Math.floor((e.clientX-r.left)/r.width*N),py=Math.floor((e.clientY-r.top)/r.height*N),k=px+','+py;
+if(sel[k])delete sel[k];else sel[k]=1;draw();var n=Object.keys(sel).length;
+document.getElementById('mapinfo').textContent=n?('انتخاب تو: '+n+' پیکسل = '+n+' ترون — مختصات: '+Object.keys(sel).join(' | ')):'هنوز پیکسلی انتخاب نشده است.'};
+draw()})();
+</script>
 <section><h2>سفارش خدمات</h2><p>برای سفارش ساخت سایت یا خدمات هوش مصنوعی، در چت پایین صفحه پیام بدهید. پرداخت با تتر یا بیت‌کوین انجام می‌شود.</p></section>
 <footer>Metavb © 2026</footer>
 <div id="chat"><b>دستیار کوچک</b><div id="log">سلام! درباره خدمات یا خرید ارز بپرس.</div>
