@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://metavb.github.io/sitemap.xml
