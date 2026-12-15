@@ -12,7 +12,7 @@
 body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#050816;color:#eef2ff;overflow-x:hidden}
 #bg{position:fixed;inset:0;z-index:-1}
 header{min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px}
-h1{font-size:clamp(48px,10vw,96px);margin:0;background:linear-gradient(90deg,#38bdf8,#a78bfa,#f472b6,#38bdf8);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+h1{text-shadow:0 18px 50px rgba(124,58,237,.55);font-size:clamp(48px,10vw,96px);margin:0;background:linear-gradient(90deg,#38bdf8,#a78bfa,#f472b6,#38bdf8);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
 @keyframes shine{to{background-position:300% 0}}
 .sub{font-size:clamp(16px,3vw,24px);opacity:.9;animation:fadeUp 1.2s ease both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
@@ -20,9 +20,9 @@ h1{font-size:clamp(48px,10vw,96px);margin:0;background:linear-gradient(90deg,#38
 .btn:hover{transform:translateY(-3px) scale(1.04)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;max-width:1100px;margin:30px auto;padding:0 16px}
 .card{background:rgba(21,27,51,.75);backdrop-filter:blur(10px);border:1px solid #2b3560;border-radius:20px;padding:24px;transition:.35s;animation:fadeUp 1s ease both}
-.card:hover{transform:translateY(-8px) rotate(-.5deg);border-color:#7c3aed;box-shadow:0 18px 40px rgba(124,58,237,.35)}
+.grid{perspective:1200px}.card{transform-style:preserve-3d}.card:hover{transform:translateY(-10px) rotateX(6deg) rotateY(-6deg) scale(1.03);border-color:#7c3aed;box-shadow:0 18px 40px rgba(124,58,237,.35)}
 .card h3{margin-top:0;color:#93c5fd;font-size:22px}
-section{max-width:950px;margin:44px auto;padding:28px 20px;line-height:2;background:rgba(13,18,38,.65);border:1px solid #232c52;border-radius:22px;backdrop-filter:blur(8px)}
+section{transform-style:preserve-3d;box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);max-width:950px;margin:44px auto;padding:28px 20px;line-height:2;background:rgba(13,18,38,.65);border:1px solid #232c52;border-radius:22px;backdrop-filter:blur(8px)}
 h2{color:#c4b5fd;font-size:32px}
 footer{text-align:center;padding:34px;opacity:.75}
 #chat{display:none;position:fixed;bottom:16px;left:16px;width:310px;max-width:92vw;background:rgba(21,27,51,.92);border:1px solid #7c3aed;border-radius:18px;padding:14px;box-shadow:0 16px 44px rgba(0,0,0,.5);z-index:9}
@@ -86,10 +86,10 @@ info.innerHTML='ثبت شد ✅ زمین در عرض '+(sel[0]*180/Math.PI).toFi
 setInterval(function(){if(!drag){rot+=.012;drawGlobe()}},50);drawGlobe();
 </script>
 <section id="veb"><h2>سکه VEB</h2>
-<p><b>VEB</b> سکه اختصاصی Metavb است؛ فورک زیکش با الگوریتم اختصاصی <b>VEB</b>، قابل ماین با CPU و سختی شبکه پایین تا همه بتوانند بلاک پیدا کنند.</p>
+<p><b>VEB</b> سکه اختصاصی Metavb است؛ با الگوریتم اختصاصی <b>VEB</b>، قابل ماین با CPU و سختی شبکه پایین تا همه بتوانند بلاک پیدا کنند.</p>
 <ul style="line-height:2">
 <li>تعداد کل سکه‌ها: <b>۱۱٬۰۰۰٬۰۰۰ VEB</b></li>
-<li>الگوریتم: VEB (فورک زیکش، ماین با CPU)</li>
+<li>الگوریتم: VEB (ماین با CPU)</li>
 <li>سختی شبکه: پایین، برای ماین خانگی</li>
 <li>استخر ماین: به‌زودی؛ ماینرها به استخر وصل می‌شوند و سهمشان را می‌گیرند</li>
 </ul>
@@ -121,4 +121,4 @@ for(var i=0;i<ps.length;i++){var p=ps[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p
 x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fillStyle='hsla('+p.h+',90%,70%,.85)';x.fill();
 for(var j=i+1;j<ps.length;j++){var q=ps[j],dx=p.x-q.x,dy=p.y-q.y,d=dx*dx+dy*dy;if(d<11000){x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.strokeStyle='rgba(124,58,237,'+(0.16-d/70000)+')';x.stroke()}}}
 requestAnimationFrame(loop)})()})();
-</script></body></html>
+</script><script>document.addEventListener('mousemove',function(e){var x=(e.clientX/innerWidth-.5)*14,y=(e.clientY/innerHeight-.5)*-10;var h=document.querySelector('h1');if(h)h.style.transform='perspective(900px) rotateY('+x+'deg) rotateX('+y+'deg)'})</script></body></html>
