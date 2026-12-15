@@ -7,8 +7,33 @@
 <meta property="og:url" content="https://metavb.github.io/">
 <meta property="og:type" content="website">
 <meta name="robots" content="index,follow">
-<style>body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#0b1020;color:#eef2ff}header{padding:56px 20px;text-align:center;background:linear-gradient(135deg,#172554,#4c1d95)}h1{font-size:42px;margin:0 0 12px}.sub{opacity:.85}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;max-width:1000px;margin:28px auto;padding:0 16px}.card{background:#151b33;border:1px solid #2b3560;border-radius:16px;padding:20px}.card h3{margin-top:0;color:#93c5fd}.btn{display:inline-block;background:#2563eb;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;margin:6px}section{max-width:900px;margin:30px auto;padding:0 16px;line-height:2}footer{text-align:center;padding:28px;opacity:.7}#chat{position:fixed;bottom:16px;left:16px;width:300px;max-width:90vw;background:#151b33;border:1px solid #2b3560;border-radius:16px;padding:14px}#log{height:130px;overflow:auto;font-size:14px;line-height:1.8}input{width:68%;padding:9px;border-radius:8px;border:1px solid #2b3560;background:#0b1020;color:#fff}button{padding:9px 12px;border-radius:8px;border:0;background:#2563eb;color:#fff;cursor:pointer}</style></head>
-<body><header><h1>Metavb</h1><p class="sub">خدمات هوش مصنوعی، صرافی، وی‌پی‌ان و زمین متاورسی</p>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#050816;color:#eef2ff;overflow-x:hidden}
+#bg{position:fixed;inset:0;z-index:-1}
+header{min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px}
+h1{font-size:clamp(48px,10vw,96px);margin:0;background:linear-gradient(90deg,#38bdf8,#a78bfa,#f472b6,#38bdf8);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+.sub{font-size:clamp(16px,3vw,24px);opacity:.9;animation:fadeUp 1.2s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.btn{display:inline-block;background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;margin:8px;transition:.3s;box-shadow:0 8px 30px rgba(124,58,237,.45)}
+.btn:hover{transform:translateY(-3px) scale(1.04)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;max-width:1100px;margin:30px auto;padding:0 16px}
+.card{background:rgba(21,27,51,.75);backdrop-filter:blur(10px);border:1px solid #2b3560;border-radius:20px;padding:24px;transition:.35s;animation:fadeUp 1s ease both}
+.card:hover{transform:translateY(-8px) rotate(-.5deg);border-color:#7c3aed;box-shadow:0 18px 40px rgba(124,58,237,.35)}
+.card h3{margin-top:0;color:#93c5fd;font-size:22px}
+section{max-width:950px;margin:44px auto;padding:28px 20px;line-height:2;background:rgba(13,18,38,.65);border:1px solid #232c52;border-radius:22px;backdrop-filter:blur(8px)}
+h2{color:#c4b5fd;font-size:32px}
+footer{text-align:center;padding:34px;opacity:.75}
+#chat{position:fixed;bottom:16px;left:16px;width:310px;max-width:92vw;background:rgba(21,27,51,.92);border:1px solid #7c3aed;border-radius:18px;padding:14px;box-shadow:0 16px 44px rgba(0,0,0,.5);z-index:9}
+#log{height:140px;overflow:auto;font-size:14px;line-height:1.9}
+input{width:67%;padding:10px;border-radius:9px;border:1px solid #2b3560;background:#0b1020;color:#fff}
+button{padding:10px 13px;border-radius:9px;border:0;background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;cursor:pointer}
+code{color:#7dd3fc;word-break:break-all}
+.float{animation:floaty 4s ease-in-out infinite;display:inline-block}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+</style></head>
+<body><canvas id="bg"></canvas><header><div class="float" style="font-size:64px">🌐</div><h1>Metavb</h1><p class="sub">خدمات هوش مصنوعی، صرافی، وی‌پی‌ان و زمین متاورسی</p>
 <a class="btn" href="#services">مشاهده خدمات</a><a class="btn" href="#exchange">شروع خرید ارز</a></header>
 <div class="grid" id="services">
 <div class="card"><h3>ساخت سایت</h3><p>سایت مغازه، شرکت و شخصی؛ سریع و با قیمت مناسب. نمونه: سایت متاورس Metavb.</p></div>
@@ -64,4 +89,13 @@ if(/دستیار|چت.?بات|هوش مصنوعی/.test(t))return'دستیار �
 if(/تماس|سفارش|خریدم|می‌خوام|میخوام/.test(t))return'برای سفارش همین‌جا بنویس چه می‌خواهی؛ میلاد خودش پیگیری می‌کند.';
 return'این سؤال را برای میلاد می‌فرستم تا خودش جواب بدهد. درباره خدمات، قیمت یا پرداخت هم می‌توانی بپرسی.'}
 function ask(){var q=document.getElementById('q'),l=document.getElementById('log');if(!q.value)return;l.innerHTML+='<br><b>تو:</b> '+q.value.replace(/</g,'&lt;')+'<br><b>دستیار:</b> '+ans(q.value);q.value='';l.scrollTop=l.scrollHeight}</script>
-</body></html>
+<script>
+(function(){var c=document.getElementById('bg'),x=c.getContext('2d'),W,H,ps=[];
+function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
+for(var i=0;i<110;i++)ps.push({x:Math.random()*2000,y:Math.random()*1200,r:Math.random()*2.2+.4,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,h:200+Math.random()*140});
+(function loop(){x.fillStyle='#050816';x.fillRect(0,0,W,H);
+for(var i=0;i<ps.length;i++){var p=ps[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fillStyle='hsla('+p.h+',90%,70%,.85)';x.fill();
+for(var j=i+1;j<ps.length;j++){var q=ps[j],dx=p.x-q.x,dy=p.y-q.y,d=dx*dx+dy*dy;if(d<11000){x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.strokeStyle='rgba(124,58,237,'+(0.16-d/70000)+')';x.stroke()}}}
+requestAnimationFrame(loop)})()})();
+</script></body></html>
