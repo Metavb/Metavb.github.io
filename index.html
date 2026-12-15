@@ -59,7 +59,7 @@ code{color:#7dd3fc;word-break:break-all}
 <button onclick="buyLand()">خرید و ثبت زمین</button>
 <p id="buyinfo" style="opacity:.85"></p></section>
 <script>
-var rot=0,scale=1,sel=null,drag=false,lx=0;
+var rot=0,tilt=0,scale=1,sel=null,drag=false,lx=0,ly=0;
 var gc=document.getElementById('globe'),gx=gc.getContext('2d');
 var lands=[];for(var i=0;i<260;i++){var la=(Math.random()*140-70)*Math.PI/180,lo=Math.random()*Math.PI*2;lands.push([la,lo])}
 function drawGlobe(){var W=520,C=W/2,R=235*scale;gx.clearRect(0,0,W,W);
@@ -69,13 +69,13 @@ gx.strokeStyle='rgba(147,197,253,.35)';
 for(var k=-3;k<=3;k++){gx.beginPath();gx.ellipse(C,C,R*Math.cos(k*Math.PI/8),R,0,0,7);gx.stroke();
 gx.beginPath();gx.ellipse(C,C,R,R*Math.abs(Math.sin(k*Math.PI/8))+.01,0,0,7);gx.stroke()}
 gx.fillStyle='#22c55e';
-lands.forEach(function(L){var la=L[0],lo=L[1]+rot,x=Math.cos(la)*Math.sin(lo),y=Math.sin(la),z=Math.cos(la)*Math.cos(lo);
+lands.forEach(function(L){var la=L[0]+tilt,lo=L[1]+rot,x=Math.cos(la)*Math.sin(lo),y=Math.sin(la),z=Math.cos(la)*Math.cos(lo);
 if(z>0){gx.beginPath();gx.arc(C+x*R,C-y*R,3.2,0,7);gx.fill()}});
-if(sel){var la=sel[0],lo=sel[1]+rot,x=Math.cos(la)*Math.sin(lo),y=Math.sin(la),z=Math.cos(la)*Math.cos(lo);
+if(sel){var la=sel[0]+tilt,lo=sel[1]+rot,x=Math.cos(la)*Math.sin(lo),y=Math.sin(la),z=Math.cos(la)*Math.cos(lo);
 if(z>0){gx.beginPath();gx.arc(C+x*R,C-y*R,9,0,7);gx.fillStyle='#facc15';gx.fill();gx.strokeStyle='#fff';gx.stroke()}}}
 function zoomGlobe(f){scale=Math.max(.6,Math.min(2.6,scale*f));drawGlobe()}
-gc.onpointerdown=function(e){drag=true;lx=e.clientX};
-gc.onpointermove=function(e){if(drag){rot+=(e.clientX-lx)*.01;lx=e.clientX;drawGlobe()}};
+gc.onpointerdown=function(e){drag=true;lx=e.clientX;ly=e.clientY};
+gc.onpointermove=function(e){if(drag){rot+=(e.clientX-lx)*.015;tilt=Math.max(-1.2,Math.min(1.2,tilt+(e.clientY-ly)*.008));lx=e.clientX;ly=e.clientY;drawGlobe()}};
 gc.onpointerup=function(e){drag=false;var r=gc.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*520-260,py=260-(e.clientY-r.top)/r.height*520,R=235*scale;
 if(px*px+py*py<=R*R){var y=Math.max(-1,Math.min(1,py/R)),la=Math.asin(y),lo=Math.asin(Math.max(-1,Math.min(1,px/(R*Math.cos(la)))))-rot;sel=[la,lo];
 document.getElementById('mapinfo').textContent='نقطه انتخاب شد: عرض '+(la*180/Math.PI).toFixed(2)+' ، طول '+(lo*180/Math.PI).toFixed(2)+' — قیمت: ۱ ترون';drawGlobe()}};
@@ -83,7 +83,7 @@ function buyLand(){var b=document.getElementById('buyer').value.trim(),info=docu
 if(!sel){info.textContent='اول روی کره یک نقطه انتخاب کن.';return}
 if(!b){info.textContent='نام یا آدرس کیف پولت را بنویس تا زمین به نامت ثبت شود.';return}
 info.innerHTML='ثبت شد ✅ زمین در عرض '+(sel[0]*180/Math.PI).toFixed(2)+' و طول '+(sel[1]*180/Math.PI).toFixed(2)+' به نام «'+b.replace(/</g,'&lt;')+'» رزرو شد. برای قطعی شدن، ۱ ترون به آدرس بالا بفرست و رسیدش را در چت دستیار بفرست.'}
-setInterval(function(){if(!drag){rot+=.0022;drawGlobe()}},50);drawGlobe();
+setInterval(function(){if(!drag){rot+=.012;drawGlobe()}},50);drawGlobe();
 </script>
 <section id="veb"><h2>سکه VEB</h2>
 <p><b>VEB</b> سکه اختصاصی Metavb است؛ فورک زیکش با الگوریتم اختصاصی <b>VEB</b>، قابل ماین با CPU و سختی شبکه پایین تا همه بتوانند بلاک پیدا کنند.</p>
@@ -95,7 +95,7 @@ setInterval(function(){if(!drag){rot+=.0022;drawGlobe()}},50);drawGlobe();
 </ul>
 <p style="opacity:.8">شبکه و استخر VEB در حال ساخت است؛ به محض آماده شدن، آدرس استخر و ماینر همین‌جا منتشر می‌شود.</p></section>
 <section><h2>سفارش خدمات</h2><p>برای سفارش ساخت سایت یا خدمات هوش مصنوعی، در چت پایین صفحه پیام بدهید. پرداخت با تتر یا بیت‌کوین انجام می‌شود.</p></section>
-<footer>Metavb © 2026</footer>
+<footer>Metavb © 2026<br>Milad<br><a href="mailto:miladpyk@gmail.com" style="color:#93c5fd">miladpyk@gmail.com</a></footer>
 <button id="chatbtn" onclick="var c=document.getElementById('chat');c.style.display=c.style.display==='block'?'none':'block'" style="position:fixed;bottom:16px;left:16px;z-index:10;padding:14px 20px;border-radius:999px;font-size:16px;box-shadow:0 12px 34px rgba(124,58,237,.55)">🤖 دستیار</button>
 <div id="chat" style="bottom:76px"><b>دستیار کوچک</b><div id="log">سلام! درباره خدمات یا خرید ارز بپرس.</div>
 <input id="q" placeholder="سؤالت را بنویس"><button onclick="ask()">بپرس</button></div>
