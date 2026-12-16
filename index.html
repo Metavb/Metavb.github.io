@@ -97,10 +97,11 @@ setInterval(function(){if(!drag){rot+=.012;drawGlobe()}},50);drawGlobe();
 </script>
 <section id="vb"><h2>سکه Metavb (vb)</h2>
 <p><b>Metavb</b> با نماد <b>vb</b> سکه اختصاصی سایت است. تعداد کل سکه‌ها فقط <b>۱۱٬۰۰۰٬۰۰۰ vb</b> است و بیشتر از آن ساخته نمی‌شود.</p>
-<p>بعد از ثبت‌نام و ورود، هر روز با دکمه ماینینگ می‌توانی تا <b>۳ سکه vb</b> به دست بیاوری؛ هر بار زدن دکمه ۱ سکه.</p>
+<p>بعد از ثبت‌نام و ورود، هر روز با <b>یک بار</b> زدن دکمه ماینینگ، <b>۳ سکه vb</b> به دست می‌آوری.</p>
 <p id="vbbalance">موجودی تو: برای دیدن موجودی اول وارد شو.</p>
+<p><b>قیمت اعلامی امروز: ۵٫۲۱ دلار</b> برای هر سکه vb</p>
 <p id="vbminted"></p>
-<button id="minebtn" onclick="mineVb()" style="font-size:18px;padding:16px 34px;border-radius:999px">⛏️ ماینینگ روزانه (+۱ vb)</button>
+<button id="minebtn" onclick="mineVb()" style="font-size:18px;padding:16px 34px;border-radius:999px">⛏️ ماینینگ روزانه (+۳ vb)</button>
 <p id="vbmsg" style="opacity:.9"></p></section>
 <script>
 async function refreshVb(){
@@ -111,8 +112,8 @@ async function refreshVb(){
   if(!u){document.getElementById('vbbalance').textContent='موجودی تو: برای دیدن موجودی اول وارد شو.';return}
   var w=await sb.from('vb_wallets').select('balance,claims_today,last_claim_date').eq('user_id',u.id).maybeSingle();
   if(w.data){var today=new Date().toISOString().slice(0,10);var used=(w.data.last_claim_date===today)?w.data.claims_today:0;
-   document.getElementById('vbbalance').textContent='موجودی تو: '+Number(w.data.balance).toLocaleString('fa-IR')+' vb — امروز '+used+' از ۳ سکه را گرفته‌ای.'}
-  else document.getElementById('vbbalance').textContent='موجودی تو: ۰ vb — امروز ۰ از ۳ سکه را گرفته‌ای.';
+   document.getElementById('vbbalance').textContent='موجودی تو: '+Number(w.data.balance).toLocaleString('fa-IR')+' vb — '+(used?'امروز ۳ سکه‌ات را گرفته‌ای.':'امروز هنوز ماینینگ نکرده‌ای.')}
+  else document.getElementById('vbbalance').textContent='موجودی تو: ۰ vb — امروز هنوز ماینینگ نکرده‌ای.';
  }catch(e){}
 }
 async function mineVb(){
@@ -121,11 +122,11 @@ async function mineVb(){
  if(!u){msg.textContent='اول در بخش ثبت‌نام و ورود، وارد حسابت شو؛ بعد ماینینگ کن.';location.hash='#auth';return}
  var res=await sb.rpc('claim_vb');
  if(res.error){
-   if(/daily_limit/.test(res.error.message))msg.textContent='امروز هر ۳ سکه‌ات را گرفته‌ای؛ فردا دوباره بیا ⛏️';
+   if(/daily_limit/.test(res.error.message))msg.textContent='امروز ۳ سکه‌ات را گرفته‌ای؛ فردا دوباره بیا ⛏️';
    else if(/supply_exhausted/.test(res.error.message))msg.textContent='هر ۱۱ میلیون سکه ساخته شده و تمام شده است.';
    else msg.textContent='خطا: '+res.error.message;
    return}
- msg.textContent='آفرین! ۱ سکه vb گرفتی ✅ موجودی: '+Number(res.data.balance).toLocaleString('fa-IR')+' vb — امروز '+res.data.remaining_today+' سکه دیگر می‌توانی بگیری.';
+ msg.textContent='آفرین! ۳ سکه vb گرفتی ✅ موجودی: '+Number(res.data.balance).toLocaleString('fa-IR')+' vb';
  refreshVb();
 }
 window.addEventListener('load',function(){setTimeout(refreshVb,600)});
