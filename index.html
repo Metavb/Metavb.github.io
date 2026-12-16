@@ -103,37 +103,6 @@ footer{padding:16px 18px;color:#8b7ab5;font-size:12px;border-top:1px solid #2412
 <button class="btn" style="width:100%;margin:6px 0;padding:13px;text-align:left" onclick="openInApp('phantom')">👻 Open in Phantom app</button>
 <p id="walletmsg" style="font-size:13px;color:#c4b5fd;line-height:1.7;word-break:break-all"></p>
 </div></div>
-<div class="panel" id="futurespanel" style="margin:8px">
-<h3>Futures — معاملات فیوچرز (Demo / نمایشی)</h3>
-<p style="font-size:13px;color:#9d8fc2;line-height:1.8">Paper trading with virtual balance. No real money is taken and no real position is opened. Real leveraged futures need a licensed exchange with liquidity and liquidation engine.<br>معامله آزمایشی با موجودی مجازی است؛ پول واقعی گرفته نمی‌شود و پوزیشن واقعی باز نمی‌شود.</p>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
-<div><label>Coin</label><input id="fsym" value="BTC" readonly></div>
-<div><label>Margin (virtual USDT)</label><input id="fmargin" type="number" value="100" min="1"></div>
-<div><label>Leverage — اهرم: <b id="flevlbl">20x</b></label><input id="flev" type="range" min="1" max="200" value="20" oninput="document.getElementById('flevlbl').textContent=this.value+'x'"></div>
-<div><label>Virtual balance</label><input id="fbal" value="10000" readonly></div>
-</div>
-<div style="display:flex;gap:10px;margin-top:14px">
-<button class="btn" style="flex:1;background:#16a34a;color:#fff;padding:14px;font-weight:700" onclick="openFutures('long')">Long — لانگ</button>
-<button class="btn" style="flex:1;background:#e11d48;color:#fff;padding:14px;font-weight:700" onclick="openFutures('short')">Short — شورت</button>
-<button class="btn" style="flex:1;padding:14px" onclick="closeFutures()">Close — بستن</button>
-</div>
-<p id="fmsg" style="font-size:14px;color:#c4b5fd;line-height:1.9"></p>
-</div>
-<div class="panel" id="stakingpanel" style="margin:8px">
-<h3>Staking — استیکینگ (Demo / نمایشی)</h3>
-<p style="font-size:13px;color:#9d8fc2;line-height:1.8">Virtual staking demo: 20% reward after 7 days on virtual balance. No real money is taken.<br>استیکینگ آزمایشی با موجودی مجازی: سود ۲۰٪ بعد از ۷ روز. پول واقعی گرفته نمی‌شود.</p>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
-<div><label>Coin</label><input id="ssym" value="BTC" readonly></div>
-<div><label>Amount (virtual USDT)</label><input id="samount" type="number" value="1000" min="1" oninput="stakeCalc()"></div>
-<div><label>Reward 20% — سود</label><input id="sreward" readonly></div>
-<div><label>Total after 7 days — مجموع بعد از ۷ روز</label><input id="stotal" readonly></div>
-</div>
-<div style="display:flex;gap:10px;margin-top:14px">
-<button class="btn primary" style="flex:1;padding:14px;font-weight:700" onclick="stakeNow()">Stake — استیک کن</button>
-<button class="btn" style="flex:1;padding:14px" onclick="stakeWithdraw()">Withdraw — برداشت</button>
-</div>
-<p id="smsg" style="font-size:14px;color:#c4b5fd;line-height:1.9"></p>
-</div>
 <footer>Meta © 2026 — Spot trading. Manual delivery after payment confirmation.</footer>
 <script>
 var price=97000,side='buy',candles=[];
@@ -410,68 +379,4 @@ if(window.ethereum){connectEVM();return}
 m.textContent='No other wallet detected on this device. Install Trust Wallet, MetaMask or Phantom, or open this site inside your wallet app below.'}
 var _connectWallet=connectWallet;
 connectWallet=function(){_connectWallet();setTimeout(refreshWalletButtons,300);setTimeout(refreshWalletButtons,1200)};
-var futPos=null,futBal=10000;
-function openFutures(side){var margin=parseFloat(document.getElementById('fmargin').value)||0;
-var lev=parseInt(document.getElementById('flev').value)||1;
-if(margin<=0||margin>futBal){document.getElementById('fmsg').textContent='Margin must be between 1 and your virtual balance.';return}
-futPos={side:side,sym:curSym,entry:price,margin:margin,lev:lev};
-document.getElementById('fmsg').innerHTML='✅ Demo '+side.toUpperCase()+' opened: '+curSym+' at '+fmt(price,2)+' | Margin '+margin+' USDT | Leverage '+lev+'x | Position size '+fmt(margin*lev,2)+' USDT<br>Liquidation approx: '+fmt(side=='long'?price*(1-0.9/lev):price*(1+0.9/lev),2)}
-function closeFutures(){if(!futPos){document.getElementById('fmsg').textContent='No open demo position.';return}
-var move=(price-futPos.entry)/futPos.entry;if(futPos.side=='short')move=-move;
-var pnl=futPos.margin*futPos.lev*move;if(pnl<-futPos.margin)pnl=-futPos.margin;
-futBal+=pnl;document.getElementById('fbal').value=futBal.toFixed(2);
-document.getElementById('fmsg').innerHTML='Position closed: '+futPos.side.toUpperCase()+' '+futPos.sym+' | Entry '+fmt(futPos.entry,2)+' | Exit '+fmt(price,2)+' | PnL '+(pnl>=0?'+':'')+pnl.toFixed(2)+' virtual USDT | Balance '+futBal.toFixed(2);
-futPos=null}
-setInterval(function(){var f=document.getElementById('fsym');if(f)f.value=curSym;
-if(futPos){var move=(price-futPos.entry)/futPos.entry;if(futPos.side=='short')move=-move;
-var pnl=futPos.margin*futPos.lev*move;
-document.getElementById('fmsg').innerHTML='Open demo '+futPos.side.toUpperCase()+' '+futPos.sym+' @ '+fmt(futPos.entry,2)+' | Now '+fmt(price,2)+' | Leverage '+futPos.lev+'x | PnL '+(pnl>=0?'+':'')+pnl.toFixed(2)+' virtual USDT'}},2500);
-var stakePos=null;
-function stakeCalc(){var a=parseFloat(document.getElementById('samount').value)||0;
-document.getElementById('sreward').value=(a*0.2).toFixed(2)+' USDT';
-document.getElementById('stotal').value=(a*1.2).toFixed(2)+' USDT'}
-function stakeNow(){var a=parseFloat(document.getElementById('samount').value)||0;
-if(a<=0){document.getElementById('smsg').textContent='Enter an amount.';return}
-stakePos={amount:a,sym:curSym,start:Date.now(),unlock:Date.now()+7*24*3600*1000};
-document.getElementById('smsg').innerHTML='✅ Demo stake locked: '+a+' virtual USDT in '+curSym+'<br>Reward: '+(a*0.2).toFixed(2)+' | Total after 7 days: '+(a*1.2).toFixed(2)+'<br>Unlock date: '+new Date(stakePos.unlock).toLocaleString()}
-function stakeWithdraw(){if(!stakePos){document.getElementById('smsg').textContent='No demo stake yet.';return}
-var left=stakePos.unlock-Date.now();
-if(left>0){var d=Math.floor(left/86400000),h=Math.floor(left%86400000/3600000);
-document.getElementById('smsg').textContent='Locked. Withdraw opens in '+d+' days and '+h+' hours (7-day lock).';return}
-document.getElementById('smsg').textContent='✅ Demo withdrawal: '+(stakePos.amount*1.2).toFixed(2)+' virtual USDT (principal + 20% reward).';
-stakePos=null}
-setInterval(function(){var f=document.getElementById('ssym');if(f)f.value=curSym},2500);
-stakeCalc();
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">var futPos=null,futBal=10000;
-function openFutures(side){var margin=parseFloat(document.getElementById('fmargin').value)||0;
-var lev=parseInt(document.getElementById('flev').value)||1;
-if(margin<=0||margin>futBal){document.getElementById('fmsg').textContent='Margin must be between 1 and your virtual balance.';return}
-futPos={side:side,sym:curSym,entry:price,margin:margin,lev:lev};
-document.getElementById('fmsg').innerHTML='✅ Demo '+side.toUpperCase()+' opened: '+curSym+' at '+fmt(price,2)+' | Margin '+margin+' USDT | Leverage '+lev+'x | Position size '+fmt(margin*lev,2)+' USDT<br>Liquidation approx: '+fmt(side=='long'?price*(1-0.9/lev):price*(1+0.9/lev),2)}
-function closeFutures(){if(!futPos){document.getElementById('fmsg').textContent='No open demo position.';return}
-var move=(price-futPos.entry)/futPos.entry;if(futPos.side=='short')move=-move;
-var pnl=futPos.margin*futPos.lev*move;if(pnl<-futPos.margin)pnl=-futPos.margin;
-futBal+=pnl;document.getElementById('fbal').value=futBal.toFixed(2);
-document.getElementById('fmsg').innerHTML='Position closed: '+futPos.side.toUpperCase()+' '+futPos.sym+' | Entry '+fmt(futPos.entry,2)+' | Exit '+fmt(price,2)+' | PnL '+(pnl>=0?'+':'')+pnl.toFixed(2)+' virtual USDT | Balance '+futBal.toFixed(2);
-futPos=null}
-setInterval(function(){var f=document.getElementById('fsym');if(f)f.value=curSym;
-if(futPos){var move=(price-futPos.entry)/futPos.entry;if(futPos.side=='short')move=-move;
-var pnl=futPos.margin*futPos.lev*move;
-document.getElementById('fmsg').innerHTML='Open demo '+futPos.side.toUpperCase()+' '+futPos.sym+' @ '+fmt(futPos.entry,2)+' | Now '+fmt(price,2)+' | Leverage '+futPos.lev+'x | PnL '+(pnl>=0?'+':'')+pnl.toFixed(2)+' virtual USDT'}},2500);
-var stakePos=null;
-function stakeCalc(){var a=parseFloat(document.getElementById('samount').value)||0;
-document.getElementById('sreward').value=(a*0.2).toFixed(2)+' USDT';
-document.getElementById('stotal').value=(a*1.2).toFixed(2)+' USDT'}
-function stakeNow(){var a=parseFloat(document.getElementById('samount').value)||0;
-if(a<=0){document.getElementById('smsg').textContent='Enter an amount.';return}
-stakePos={amount:a,sym:curSym,start:Date.now(),unlock:Date.now()+7*24*3600*1000};
-document.getElementById('smsg').innerHTML='✅ Demo stake locked: '+a+' virtual USDT in '+curSym+'<br>Reward: '+(a*0.2).toFixed(2)+' | Total after 7 days: '+(a*1.2).toFixed(2)+'<br>Unlock date: '+new Date(stakePos.unlock).toLocaleString()}
-function stakeWithdraw(){if(!stakePos){document.getElementById('smsg').textContent='No demo stake yet.';return}
-var left=stakePos.unlock-Date.now();
-if(left>0){var d=Math.floor(left/86400000),h=Math.floor(left%86400000/3600000);
-document.getElementById('smsg').textContent='Locked. Withdraw opens in '+d+' days and '+h+' hours (7-day lock).';return}
-document.getElementById('smsg').textContent='✅ Demo withdrawal: '+(stakePos.amount*1.2).toFixed(2)+' virtual USDT (principal + 20% reward).';
-stakePos=null}
-setInterval(function(){var f=document.getElementById('ssym');if(f)f.value=curSym},2500);
-stakeCalc();
-</script><script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.95.3/lib/index.iife.min.js"></script></body></html>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.95.3/lib/index.iife.min.js"></script></body></html>
