@@ -66,7 +66,10 @@ document.documentElement.lang=l;document.documentElement.dir=(l==='fa'||l==='ar'
 <p>نام یا آدرس کیف پولت را بنویس تا زمین به نامت ثبت شود:</p>
 <input id="buyer" placeholder="نام یا آدرس کیف پول" style="width:80%">
 <p>پرداخت به آدرس ترون: <code dir="ltr">TCPmJHhnCXxMK564BaXeVUZ1p397VCQU95</code></p>
-<button onclick="buyLand()">خرید و ثبت زمین</button>
+<p><button id="connectwallet" onclick="connectWallet()" style="font-size:16px;padding:13px 28px;border-radius:999px">🔗 وصل کردن کیف پول ترون (TronLink)</button></p>
+<p id="walletinfo">کیف پول وصل نیست. برای خرید زمین، کیف پول TronLink لازم است.</p>
+<p id="soldinfo"></p>
+<button onclick="buyLand()">خرید زمین با پرداخت ۱ ترون</button>
 <p id="buyinfo" style="opacity:.85"></p></section>
 <script>
 var rot=0,tilt=0,scale=1,sel=null,drag=false,lx=0,ly=0;
@@ -89,32 +92,22 @@ gc.onpointermove=function(e){if(drag){rot+=(e.clientX-lx)*.015;tilt=Math.max(-1.
 gc.onpointerup=function(e){drag=false;var r=gc.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*520-260,py=260-(e.clientY-r.top)/r.height*520,R=235*scale;
 if(px*px+py*py<=R*R){var y=Math.max(-1,Math.min(1,py/R)),la=Math.asin(y),lo=Math.asin(Math.max(-1,Math.min(1,px/(R*Math.cos(la)))))-rot;sel=[la,lo];
 document.getElementById('mapinfo').textContent='نقطه انتخاب شد: عرض '+(la*180/Math.PI).toFixed(2)+' ، طول '+(lo*180/Math.PI).toFixed(2)+' — قیمت: ۱ ترون';drawGlobe()}};
-function buyLand(){var b=document.getElementById('buyer').value.trim(),info=document.getElementById('buyinfo');
+async function buyLand(){var b=document.getElementById('buyer').value.trim(),info=document.getElementById('buyinfo');
 if(!sel){info.textContent='اول روی کره یک نقطه انتخاب کن.';return}
-if(!b){info.textContent='نام یا آدرس کیف پولت را بنویس تا زمین به نامت ثبت شود.';return}
-info.innerHTML='ثبت شد ✅ زمین در عرض '+(sel[0]*180/Math.PI).toFixed(2)+' و طول '+(sel[1]*180/Math.PI).toFixed(2)+' به نام «'+b.replace(/</g,'&lt;')+'» رزرو شد. برای قطعی شدن، ۱ ترون به آدرس بالا بفرست و رسیدش را در چت دستیار بفرست.'}
-setInterval(function(){if(!drag){rot+=.012;drawGlobe()}},50);drawGlobe();
-</script>
-<section id="vb"><h2>سکه Metavb (vb)</h2>
-<p><b>Metavb</b> با نماد <b>vb</b> سکه اختصاصی سایت است. تعداد کل سکه‌ها فقط <b>۱۱٬۰۰۰٬۰۰۰ vb</b> است و بیشتر از آن ساخته نمی‌شود.</p>
-<p>بعد از ثبت‌نام و ورود، هر روز با <b>یک بار</b> زدن دکمه ماینینگ، <b>۳ سکه vb</b> به دست می‌آوری.</p>
-<p id="vbbalance">موجودی تو: برای دیدن موجودی اول وارد شو.</p>
-<p><b>قیمت اعلامی امروز: ۵٫۲۱ دلار</b> برای هر سکه vb</p>
-<p id="vbminted"></p>
-<button id="minebtn" onclick="mineVb()" style="font-size:18px;padding:16px 34px;border-radius:999px">⛏️ ماینینگ روزانه (+۳ vb)</button>
-<p id="vbmsg" style="opacity:.9"></p></section>
-<script>
-async function refreshVb(){
- try{
-  var sup=await sb.from('vb_supply').select('total_minted').eq('id',1).single();
-  if(sup.data)document.getElementById('vbminted').textContent='تا امروز ساخته شده: '+Number(sup.data.total_minted).toLocaleString('fa-IR')+' از ۱۱٬۰۰۰٬۰۰۰ vb';
-  var r=await sb.auth.getSession();var u=r.data.session&&r.data.session.user;
-  if(!u){document.getElementById('vbbalance').textContent='موجودی تو: برای دیدن موجودی اول وارد شو.';return}
-  var w=await sb.from('vb_wallets').select('balance,claims_today,last_claim_date').eq('user_id',u.id).maybeSingle();
-  if(w.data){var today=new Date().toISOString().slice(0,10);var used=(w.data.last_claim_date===today)?w.data.claims_today:0;
-   document.getElementById('vbbalance').textContent='موجودی تو: '+Number(w.data.balance).toLocaleString('fa-IR')+' vb — '+(used?'امروز ۳ سکه‌ات را گرفته‌ای.':'امروز هنوز ماینینگ نکرده‌ای.')}
-  else document.getElementById('vbbalance').textContent='موجودی تو: ۰ vb — امروز هنوز ماینینگ نکرده‌ای.';
- }catch(e){}
+var sess=await sb.auth.getSession();var u=sess.data.session&&sess.data.session.user;
+if(!u){info.textContent='اول در بخش ثبت‌نام و ورود وارد حسابت شو؛ بعد زمین بخر.';location.hash='#auth';return}
+if(!myWallet){await connectWallet();if(!myWallet){info.textContent='برای پرداخت، اول کیف پول TronLink را وصل کن.';return}}
+var lat=+(sel[0]*180/Math.PI).toFixed(2),lon=+(sel[1]*180/Math.PI).toFixed(2);
+info.textContent='در حال پرداخت ۱ ترون با کیف پولت... در TronLink تأیید کن.';
+try{
+ var tw=window.tronWeb;
+ var tx=await tw.trx.sendTransaction('TCPmJHhnCXxMK564BaXeVUZ1p397VCQU95',1000000);
+ var txid=(tx&&(tx.txid||tx.transaction&&tx.transaction.txID))||'';
+ var ins=await sb.from('land_sales').insert({user_id:u.id,buyer_wallet:myWallet,lat:lat,lon:lon,price_trx:1,txid:txid||null});
+ if(ins.error){info.textContent='پرداخت انجام شد ولی ثبت زمین خطا داد: '+ins.error.message+' — رسید تراکنش را نگه دار: '+txid;return}
+ info.innerHTML='خرید انجام و زمین ثبت شد ✅ عرض '+lat+' ، طول '+lon+' به نام کیف پول '+myWallet+'<br>رسید تراکنش: <code dir="ltr">'+txid+'</code>';
+ loadSold();
+}catch(e){info.textContent='پرداخت انجام نشد: '+(e.message||e)}
 }
 async function mineVb(){
  var msg=document.getElementById('vbmsg');
