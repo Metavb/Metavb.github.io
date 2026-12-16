@@ -217,4 +217,41 @@ if(!email){msg.textContent='Enter your email first.';return}
 var r=await getSB().auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
 msg.textContent=r.error?('Error: '+r.error.message):'✅ Password reset link sent to your email.'}
 async function doLogout(){await getSB().auth.signOut();document.getElementById('authmsg').textContent='Logged out.';checkSession()}
+
+var I18N2={
+en:{spotlbl:'Spot',discbanner:'BTC with 10% OFF',buybtc:'Buy BTC',demo:'Demo interface. Prices are live market data; orders are not executed.',footer:'Meta © 2026 — Spot trading interface. Demo only, not a licensed exchange.',email:'Email',password:'Password',forgot:'Forgot password?',walletauth:'🦊 Sign Up / Log In with Wallet (MetaMask / Trust)',choose:'Choose your wallet',evm:'🦊 MetaMask / Trust Wallet (EVM: ETH, BNB, USDT...)',tron:'🔴 TronLink (TRX, USDT-TRC20)',phantom:'👻 Phantom (Solana)',phone:'On phone? Open this site inside your wallet app:',openmm:'🦊 Open in MetaMask app',opentrust:'🛡️ Open in Trust Wallet app',openph:'👻 Open in Phantom app',logout:'Log Out'},
+fa:{spotlbl:'اسپات',discbanner:'بیت‌کوین با ۱۰٪ تخفیف',buybtc:'خرید بیت‌کوین',demo:'رابط نمایشی است. قیمت‌ها زنده‌اند؛ سفارش واقعی اجرا نمی‌شود.',footer:'Meta © ۲۰۲۶ — رابط معامله اسپات. فقط نمایشی است، صرافی مجاز نیست.',email:'ایمیل',password:'رمز عبور',forgot:'رمز را فراموش کردم',walletauth:'🦊 ثبت‌نام / ورود با کیف پول (MetaMask / Trust)',choose:'کیف پولت را انتخاب کن',evm:'🦊 متامسک / تراست والت (اتریوم، بایننس، تتر...)',tron:'🔴 ترون‌لینک (ترون، تتر TRC20)',phantom:'👻 فانتوم (سولانا)',phone:'با گوشی هستی؟ سایت را داخل برنامه کیف پولت باز کن:',openmm:'🦊 باز کردن در برنامه MetaMask',opentrust:'🛡️ باز کردن در برنامه Trust Wallet',openph:'👻 باز کردن در برنامه Phantom',logout:'خروج'},
+ru:{spotlbl:'Спот',discbanner:'BTC со скидкой 10%',buybtc:'Купить BTC',demo:'Демо-интерфейс. Цены в реальном времени; ордера не исполняются.',footer:'Meta © 2026 — интерфейс спотовой торговли. Только демо, не лицензированная биржа.',email:'Email',password:'Пароль',forgot:'Забыли пароль?',walletauth:'🦊 Регистрация / вход с кошельком (MetaMask / Trust)',choose:'Выберите кошелёк',evm:'🦊 MetaMask / Trust Wallet (EVM: ETH, BNB, USDT...)',tron:'🔴 TronLink (TRX, USDT-TRC20)',phantom:'👻 Phantom (Solana)',phone:'С телефона? Откройте сайт в приложении кошелька:',openmm:'🦊 Открыть в приложении MetaMask',opentrust:'🛡️ Открыть в приложении Trust Wallet',openph:'👻 Открыть в приложении Phantom',logout:'Выйти'}};
+var _setLang=setLang;
+setLang=function(l){_setLang(l);var t=I18N[l],u=I18N2[l];
+var stats=document.querySelectorAll('.ticker .stat');
+if(stats[0])stats[0].textContent=u.spotlbl;
+if(stats[2])stats[2].childNodes[0].textContent=t.change;
+if(stats[3])stats[3].childNodes[0].textContent=t.high;
+if(stats[4])stats[4].childNodes[0].textContent=t.low;
+if(stats[5])stats[5].childNodes[0].textContent=t.volume;
+if(stats[6])stats[6].textContent=u.discbanner;
+var buyBtn=document.querySelector('.ticker .btn.primary');if(buyBtn)buyBtn.textContent=u.buybtc;
+document.getElementById('msg').textContent=u.demo;
+document.querySelector('footer').textContent=u.footer;
+var al=document.querySelectorAll('#authmodal label');if(al[0])al[0].textContent=u.email;if(al[1])al[1].textContent=u.password;
+var ab=document.querySelectorAll('#authmodal .btn');
+ab.forEach(function(b){var oc=b.getAttribute('onclick')||'';
+if(oc.indexOf('forgotPass')>=0)b.textContent=u.forgot;
+if(oc.indexOf('walletAuth')>=0)b.textContent=u.walletauth;
+if(oc.indexOf('doLogout')>=0)b.textContent=u.logout});
+document.getElementById('authtitle').textContent=authMode=='login'?t.login:t.signup;
+document.getElementById('authgo').textContent=authMode=='login'?t.login:t.signup;
+var wm=document.querySelectorAll('#walletmodal p');if(wm[0])wm[0].textContent=u.choose;if(wm[1])wm[1].textContent=u.phone;
+var wb=document.querySelectorAll('#walletmodal .btn');
+wb.forEach(function(b){var oc=b.getAttribute('onclick')||'';
+if(oc.indexOf('connectEVM')>=0)b.textContent=u.evm;
+if(oc.indexOf('connectTron')>=0)b.textContent=u.tron;
+if(oc.indexOf('connectPhantom')>=0)b.textContent=u.phantom;
+if(oc.indexOf("openInApp('metamask')")>=0)b.textContent=u.openmm;
+if(oc.indexOf("openInApp('trust')")>=0)b.textContent=u.opentrust;
+if(oc.indexOf("openInApp('phantom')")>=0)b.textContent=u.openph});
+document.querySelector('#walletmodal h3').textContent=t.connect;
+localStorage.setItem('meta-lang',l)};
+try{var savedLang=localStorage.getItem('meta-lang');if(savedLang&&savedLang!='en')setLang(savedLang)}catch(e){}
 </script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></body></html>
