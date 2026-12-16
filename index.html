@@ -81,9 +81,11 @@ footer{padding:16px 18px;color:#8b7ab5;font-size:12px;border-top:1px solid #2412
 <div style="background:#120826;border:1px solid #7c3aed;border-radius:16px;padding:26px;width:min(92vw,380px)">
 <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Connect Wallet</h3><button class="btn" onclick="closeWallet()">✕</button></div>
 <p style="font-size:13px;color:#9d8fc2">Choose your wallet — همه ارزها: اتریوم، بایننس، ترون، سولانا و...</p>
-<button class="btn" style="width:100%;margin:6px 0;padding:14px;text-align:left" onclick="connectEVM()">🦊 MetaMask / Trust Wallet (EVM: ETH, BNB, USDT...)</button>
-<button class="btn" style="width:100%;margin:6px 0;padding:14px;text-align:left" onclick="connectTron()">🔴 TronLink (TRX, USDT-TRC20)</button>
-<button class="btn" style="width:100%;margin:6px 0;padding:14px;text-align:left" onclick="connectPhantom()">👻 Phantom (Solana)</button>
+<button class="btn" style="width:100%;margin:6px 0;padding:14px;text-align:left" onclick="connectWalletKind('trust')">🛡️ Trust Wallet</button>
+<button class="btn" style="width:100%;margin:6px 0;padding:14px;text-align:left" onclick="connectWalletKind('metamask')">🦊 MetaMask</button>
+<button class="btn" style="width:100%;margin:6px 0;padding:14px;text-align:left" onclick="connectWalletKind('phantom')">👻 Phantom</button>
+<button class="btn" style="width:100%;margin:6px 0;padding:14px;text-align:left" onclick="connectTron()">🔴 TronLink</button>
+<button class="btn" style="width:100%;margin:6px 0;padding:14px;text-align:left" onclick="connectOther()">👛 Other wallets</button>
 <p style="font-size:13px;color:#9d8fc2;margin:14px 0 4px">On phone? Open this site inside your wallet app — با گوشی هستی؟ سایت را داخل برنامه کیف پولت باز کن:</p>
 <button class="btn" style="width:100%;margin:6px 0;padding:13px;text-align:left" onclick="openInApp('metamask')">🦊 Open in MetaMask app</button>
 <button class="btn" style="width:100%;margin:6px 0;padding:13px;text-align:left" onclick="openInApp('trust')">🛡️ Open in Trust Wallet app</button>
@@ -254,4 +256,44 @@ if(oc.indexOf("openInApp('phantom')")>=0)b.textContent=u.openph});
 document.querySelector('#walletmodal h3').textContent=t.connect;
 localStorage.setItem('meta-lang',l)};
 try{var savedLang=localStorage.getItem('meta-lang');if(savedLang&&savedLang!='en')setLang(savedLang)}catch(e){}
+
+var detectedProviders=[];
+window.addEventListener('eip6963:announceProvider',function(e){if(!detectedProviders.find(function(p){return p.info.uuid==e.detail.info.uuid}))detectedProviders.push(e.detail)});
+window.dispatchEvent(new Event('eip6963:requestProvider'));
+function findProvider(kind){
+ var byName=function(n){return detectedProviders.find(function(p){return p.info.name.toLowerCase().indexOf(n)>=0})};
+ if(kind=='trust'){var p=byName('trust');if(p)return p.provider;
+  if(window.trustwallet)return window.trustwallet;
+  if(window.ethereum&&window.ethereum.providers){var t=window.ethereum.providers.find(function(x){return x.isTrust||x.isTrustWallet});if(t)return t}
+  if(window.ethereum&&(window.ethereum.isTrust||window.ethereum.isTrustWallet))return window.ethereum;return null}
+ if(kind=='metamask'){var p2=byName('metamask');if(p2)return p2.provider;
+  if(window.ethereum&&window.ethereum.providers){var m=window.ethereum.providers.find(function(x){return x.isMetaMask&&!x.isTrust&&!x.isTrustWallet});if(m)return m}
+  if(window.ethereum&&window.ethereum.isMetaMask&&!window.ethereum.isTrust)return window.ethereum;return null}
+ if(kind=='phantom'){var p3=byName('phantom');if(p3)return p3.provider;
+  if(window.phantom&&window.phantom.ethereum)return window.phantom.ethereum;return null}
+ return null}
+function refreshWalletButtons(){
+ window.dispatchEvent(new Event('eip6963:requestProvider'));
+ var map={trust:'Trust Wallet',metamask:'MetaMask',phantom:'Phantom'};var L=document.documentElement.lang||'en';var detTxt=L=='fa'?'● روی این دستگاه شناخته شد':L=='ru'?'● обнаружен на устройстве':'● detected on this device';var notTxt=L=='fa'?'○ شناخته نشد — بزن تا برنامه باز شود':L=='ru'?'○ не обнаружен — нажмите, чтобы открыть приложение':'○ not detected — tap to install/open app';
+ document.querySelectorAll('#walletmodal .btn').forEach(function(b){var oc=b.getAttribute('onclick')||'';
+  Object.keys(map).forEach(function(k){if(oc.indexOf("connectWalletKind('"+k+"')")>=0){
+   var found=k=='phantom'?(findProvider(k)||(window.phantom&&window.phantom.solana)):findProvider(k);
+   b.innerHTML=(k=='trust'?'🛡️ ':k=='metamask'?'🦊 ':'👻 ')+map[k]+(found?' <span style="color:#4ade80">'+detTxt+'</span>':' <span style="color:#9d8fc2">'+notTxt+'</span>')}});
+  if(oc.indexOf('connectTron')>=0){var tf=window.tronLink||window.tronWeb;
+   b.innerHTML='🔴 TronLink'+(tf?' <span style="color:#4ade80">● detected</span>':' <span style="color:#9d8fc2">○ not detected</span>')}
+  if(oc.indexOf('connectOther')>=0){var others=detectedProviders.filter(function(p){var n=p.info.name.toLowerCase();return n.indexOf('trust')<0&&n.indexOf('metamask')<0&&n.indexOf('phantom')<0});
+   b.innerHTML='👛 Other wallets'+(others.length?' <span style="color:#4ade80">● '+others.map(function(p){return p.info.name}).join(', ')+'</span>':' <span style="color:#9d8fc2">○ none detected</span>')}})}
+async function connectWalletKind(kind){var m=document.getElementById('walletmsg');var prov=findProvider(kind);
+if(kind=='phantom'&&!prov&&window.phantom&&window.phantom.solana){connectPhantom();return}
+if(!prov){openInApp(kind);return}
+try{var acc=await prov.request({method:'eth_requestAccounts'});
+if(acc&&acc[0])walletDone(acc[0],kind=='trust'?'Trust Wallet':kind=='metamask'?'MetaMask':'Phantom')}catch(e){m.textContent='Connection cancelled or failed: '+(e.message||e)}}
+async function connectOther(){var m=document.getElementById('walletmsg');
+var others=detectedProviders.filter(function(p){var n=p.info.name.toLowerCase();return n.indexOf('trust')<0&&n.indexOf('metamask')<0&&n.indexOf('phantom')<0});
+if(others.length){try{var acc=await others[0].provider.request({method:'eth_requestAccounts'});
+if(acc&&acc[0])walletDone(acc[0],others[0].info.name)}catch(e){m.textContent='Connection cancelled or failed: '+(e.message||e)}return}
+if(window.ethereum){connectEVM();return}
+m.textContent='No other wallet detected on this device. Install Trust Wallet, MetaMask or Phantom, or open this site inside your wallet app below.'}
+var _connectWallet=connectWallet;
+connectWallet=function(){_connectWallet();setTimeout(refreshWalletButtons,300);setTimeout(refreshWalletButtons,1200)};
 </script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></body></html>
