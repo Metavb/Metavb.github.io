@@ -47,7 +47,7 @@ ORIG.forEach(function(pair){var n=pair[0],v=pair[1];if(l==='fa'){n.nodeValue=v;r
 document.documentElement.lang=l;document.documentElement.dir=(l==='fa'||l==='ar')?'rtl':'ltr'}
 </script>
 <header><div class="float" style="font-size:64px">🌐</div><h1>Metavb</h1><p class="sub">خدمات هوش مصنوعی، صرافی و زمین متاورسی</p>
-<a class="btn" href="#services">مشاهده خدمات</a><a class="btn" href="#exchange">شروع خرید ارز</a></header>
+<a class="btn" href="#services">مشاهده خدمات</a><a class="btn" href="#exchange">شروع خرید ارز</a><a class="btn" href="#auth">ثبت‌نام / ورود</a></header>
 <div class="grid" id="services">
 <div class="card"><h3>ساخت سایت</h3><p>سایت مغازه، شرکت و شخصی؛ سریع و با قیمت مناسب. نمونه: سایت متاورس Metavb.</p></div>
 <div class="card"><h3>دستیار هوش مصنوعی VEB</h3><p>آخرین مدل پیشرفته هوش مصنوعی برای پاسخ به مشتری‌های شما، شبانه‌روزی.</p><p><b>قیمت: ۵ ترون (TRX)</b></p></div>
@@ -104,6 +104,35 @@ setInterval(function(){if(!drag){rot+=.012;drawGlobe()}},50);drawGlobe();
 <li>استخر ماین: به‌زودی؛ ماینرها به استخر وصل می‌شوند و سهمشان را می‌گیرند</li>
 </ul>
 <p style="opacity:.8">شبکه و استخر VEB در حال ساخت است؛ به محض آماده شدن، آدرس استخر و ماینر همین‌جا منتشر می‌شود.</p></section>
+<section id="auth"><h2>ثبت‌نام و ورود</h2>
+<p id="authstate">با ایمیل و رمز عبور حساب بساز یا وارد شو.</p>
+<div id="authform">
+<input id="authemail" type="email" placeholder="ایمیل" dir="ltr" style="width:80%"><br><br>
+<input id="authpass" type="password" placeholder="رمز عبور (حداقل ۶ حرف)" style="width:80%"><br><br>
+<button onclick="signUp()">ثبت‌نام</button> <button onclick="signIn()">ورود</button>
+</div>
+<button id="signout" onclick="signOut()" style="display:none">خروج</button>
+<p id="authmsg" style="opacity:.9"></p></section>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var sb=window.supabase.createClient('https://eghojluowfcofbtpefyo.supabase.co','sb_publishable_czz-eBpVXtmsT1XjeX8WAQ_VL4njHeK');
+function authMsg(m){document.getElementById('authmsg').textContent=m}
+async function signUp(){var e=document.getElementById('authemail').value.trim(),p=document.getElementById('authpass').value;
+if(!e||p.length<6){authMsg('ایمیل و رمز عبور حداقل ۶ حرفی را وارد کن.');return}
+var r=await sb.auth.signUp({email:e,password:p});
+if(r.error){authMsg('خطا: '+r.error.message);return}
+authMsg(r.data.session?'ثبت‌نام انجام شد و وارد شدی ✅':'ثبت‌نام انجام شد؛ ایمیلت را چک کن و لینک تأیید را بزن، بعد وارد شو.');refreshAuth()}
+async function signIn(){var e=document.getElementById('authemail').value.trim(),p=document.getElementById('authpass').value;
+var r=await sb.auth.signInWithPassword({email:e,password:p});
+if(r.error){authMsg('خطا: '+r.error.message);return}
+authMsg('وارد شدی ✅');refreshAuth()}
+async function signOut(){await sb.auth.signOut();authMsg('خارج شدی.');refreshAuth()}
+async function refreshAuth(){var r=await sb.auth.getSession();var u=r.data.session&&r.data.session.user;
+document.getElementById('authstate').textContent=u?('وارد شده‌ای: '+u.email):'با ایمیل و رمز عبور حساب بساز یا وارد شو.';
+document.getElementById('authform').style.display=u?'none':'block';
+document.getElementById('signout').style.display=u?'inline-block':'none'}
+sb.auth.onAuthStateChange(function(){refreshAuth()});refreshAuth();
+</script>
 <section><h2>سفارش خدمات</h2><p>برای سفارش ساخت سایت یا خدمات هوش مصنوعی، در چت پایین صفحه پیام بدهید. پرداخت با تتر یا بیت‌کوین انجام می‌شود.</p></section>
 <footer>Metavb © 2026<br>Milad<br><a href="mailto:miladpyk@gmail.com" style="color:#93c5fd">miladpyk@gmail.com</a></footer>
 <button id="chatbtn" onclick="var c=document.getElementById('chat');c.style.display=c.style.display==='block'?'none':'block'" style="position:fixed;bottom:16px;left:16px;z-index:10;padding:14px 20px;border-radius:999px;font-size:16px;box-shadow:0 12px 34px rgba(124,58,237,.55)">🤖 دستیار</button>
