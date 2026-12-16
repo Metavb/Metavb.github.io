@@ -60,6 +60,16 @@ footer{padding:16px 18px;color:#8b7ab5;font-size:12px;border-top:1px solid #2412
 <div class="pcts"><button onclick="pct(25)">25%</button><button onclick="pct(50)">50%</button><button onclick="pct(75)">75%</button><button onclick="pct(100)">100%</button></div>
 <label>First-buy price with 10% OFF (USDT)</label><input id="odiscount" type="number" step="0.01" readonly>
 <label>Total with 10% OFF (USDT)</label><input id="ototal" type="number" step="0.01" readonly>
+<label>Pay with — پرداخت با</label>
+<select id="paymethod" style="width:100%;padding:12px;border-radius:8px;border:1px solid #3b1d63;background:#07030f;color:#fff;font-size:15px">
+<option value="usdt-trc20">USDT — TRON (TRC20)</option>
+<option value="trx">TRX — TRON</option>
+<option value="usdt-erc20">USDT — Ethereum (ERC20)</option>
+<option value="usdt-bep20">USDT — BNB Chain (BEP20)</option>
+<option value="eth">ETH — Ethereum</option>
+<option value="bnb">BNB — BNB Chain</option>
+<option value="sol">SOL — Solana</option>
+</select>
 <label>Your BTC receiving address — آدرس بیت‌کوین شما برای تحویل</label><input id="btcaddr" type="text" placeholder="bc1...">
 <button id="orderbtn" onclick="order()">Buy BTC</button>
 <p id="msg">Pay in USDT (TRC20) with TronLink. Delivery is processed manually after payment confirmation.</p>
@@ -121,13 +131,22 @@ async function order(){var msg=document.getElementById('msg');
 var amount=parseFloat(document.getElementById('oamount').value)||0;
 var totalUsdt=parseFloat(document.getElementById('ototal').value)||0;
 var btcAddr=document.getElementById('btcaddr').value.trim();
+var pay=document.getElementById('paymethod').value;
+if(pay!='usdt-trc20'&&pay!='trx'){msg.textContent='This payment network is being set up. Please pay with USDT (TRC20) or TRX for now.';return}
 if(side!='buy'){msg.textContent='Sell orders: contact support. Buy orders are paid in USDT (TRC20).';return}
 if(!btcAddr||btcAddr.length<26){msg.textContent='Enter your BTC receiving address first — آدرس بیت‌کوین خود را وارد کنید.';return}
 if(!window.tronWeb||!window.tronWeb.defaultAddress||!window.tronWeb.defaultAddress.base58){
 msg.textContent='Connect your TronLink wallet first (Connect Wallet button at page bottom), then press Buy again. Payment is USDT on TRON (TRC20).';connectWallet();return}
-msg.textContent='Sending '+totalUsdt+' USDT (TRC20) — approve in TronLink...';
-try{var contract=await window.tronWeb.contract().at('TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t');
-var txid=await contract.transfer('TCPmJHhnCXxMK564BaXeVUZ1p397VCQU95',Math.round(totalUsdt*1000000)).send();
+msg.textContent='Sending payment — approve in TronLink...';
+try{var txid;
+if(pay=='trx'){var trxPrice=0;try{var pr=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tron&vs_currencies=usd');var pj=await pr.json();trxPrice=pj.tron.usd}catch(e){}
+if(!trxPrice){msg.textContent='TRX price unavailable right now; pay with USDT (TRC20).';return}
+var trxAmount=totalUsdt/trxPrice;
+msg.textContent='Sending '+trxAmount.toFixed(2)+' TRX — approve in TronLink...';
+txid=await window.tronWeb.trx.sendTransaction('TCPmJHhnCXxMK564BaXeVUZ1p397VCQU95',Math.round(trxAmount*1000000));
+if(txid&&txid.txid)txid=txid.txid;}
+else{var contract=await window.tronWeb.contract().at('TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t');
+txid=await contract.transfer('TCPmJHhnCXxMK564BaXeVUZ1p397VCQU95',Math.round(totalUsdt*1000000)).send();}
 var buyer=window.tronWeb.defaultAddress.base58;
 try{await getSB().from('meta_orders').insert({buyer_wallet:buyer,btc_address:btcAddr,coin:curSym,amount:amount,price_usdt:parseFloat(document.getElementById('odiscount').value)||price,total_usdt:totalUsdt,txid:txid})}catch(e){}
 msg.innerHTML='✅ Payment sent. Order recorded: '+amount+' '+curSym+' to '+btcAddr+'<br>Transaction: '+txid+'<br>Delivery is processed manually after payment confirmation.';
