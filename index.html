@@ -164,9 +164,7 @@ window.addEventListener('load',function(){setTimeout(refreshVb,600)});
 <div id="authform">
 <input id="authemail" type="email" placeholder="ایمیل" dir="ltr" style="width:80%"><br><br>
 <input id="authpass" type="password" placeholder="رمز عبور (حداقل ۶ حرف)" style="width:80%"><br><br>
-<button onclick="signUp()">ثبت‌نام و ارسال کد</button> <button onclick="signIn()">ورود با رمز عبور</button><br><br>
-<input id="authcode" inputmode="numeric" placeholder="کد تأیید ایمیل (۶ رقمی)" dir="ltr" style="width:80%"><br><br>
-<button onclick="verifyCode()" style="font-size:16px;padding:13px 28px;border-radius:999px">تأیید کد و ورود</button>
+<button onclick="signUp()">ثبت‌نام فوری</button> <button onclick="signIn()">ورود</button>
 </div>
 <button id="signout" onclick="signOut()" style="display:none">خروج</button>
 <p id="authmsg" style="opacity:.9"></p></section>
@@ -178,12 +176,7 @@ async function signUp(){var e=document.getElementById('authemail').value.trim(),
 if(!e||p.length<6){authMsg('ایمیل و رمز عبور حداقل ۶ حرفی را وارد کن.');return}
 var r=await sb.auth.signUp({email:e,password:p});
 if(r.error){authMsg('خطا: '+r.error.message);return}
-authMsg(r.data.session?'ثبت‌نام انجام شد و وارد شدی ✅':'کد تأیید به ایمیلت فرستاده شد؛ کد ۶ رقمی داخل ایمیل Metavb را اینجا بزن و دکمه تأیید کد و ورود را بزن.');refreshAuth()}
-async function verifyCode(){var e=document.getElementById('authemail').value.trim(),c=document.getElementById('authcode').value.trim();
-if(!e||!c){authMsg('ایمیل و کد تأیید را وارد کن.');return}
-var r=await sb.auth.verifyOtp({email:e,token:c,type:'signup'});
-if(r.error){var r2=await sb.auth.verifyOtp({email:e,token:c,type:'email'});if(r2.error){authMsg('کد درست نیست یا منقضی شده: '+r2.error.message);return}}
-authMsg('کد تأیید شد و وارد شدی ✅');refreshAuth();if(window.refreshVb)refreshVb()}
+authMsg('ثبت‌نام انجام شد و وارد شدی ✅');refreshAuth();if(window.refreshVb)refreshVb()}
 async function signIn(){var e=document.getElementById('authemail').value.trim(),p=document.getElementById('authpass').value;
 var r=await sb.auth.signInWithPassword({email:e,password:p});
 if(r.error){authMsg('خطا: '+r.error.message);return}
