@@ -62,7 +62,18 @@ footer{padding:16px 18px;color:#8b7ab5;font-size:12px;border-top:1px solid #2412
 <p id="msg">Demo interface. Prices are live market data; orders are not executed.</p>
 </div></aside>
 </div>
-<div style="display:flex;gap:10px;justify-content:center;padding:18px"><div id="bottombtns" style="display:flex;gap:10px"><button class="btn" id="connectwallet" onclick="connectWallet()">Connect Wallet</button><button class="btn">Log In</button><button class="btn primary">Sign Up</button></div></div>
+<div style="display:flex;gap:10px;justify-content:center;padding:18px"><div id="bottombtns" style="display:flex;gap:10px"><button class="btn" id="connectwallet" onclick="connectWallet()">Connect Wallet</button><button class="btn" onclick="openAuth('login')">Log In</button><button class="btn primary" onclick="openAuth('signup')">Sign Up</button></div></div>
+<div id="authmodal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:50;align-items:center;justify-content:center">
+<div style="background:#120826;border:1px solid #7c3aed;border-radius:16px;padding:26px;width:min(92vw,380px)">
+<div style="display:flex;justify-content:space-between;align-items:center"><h3 id="authtitle" style="margin:0">Log In</h3><button class="btn" onclick="closeAuth()">✕</button></div>
+<label>Email</label><input id="aemail" type="email" placeholder="you@email.com">
+<label>Password</label><input id="apass" type="password" placeholder="••••••••">
+<button id="authgo" class="btn primary" style="width:100%;margin-top:18px;padding:13px" onclick="doAuth()">Log In</button>
+<button class="btn" style="width:100%;margin-top:8px" onclick="forgotPass()">Forgot password?</button>
+<p id="authmsg" style="font-size:13px;color:#c4b5fd;line-height:1.7"></p>
+<p id="authuser" style="font-size:13px;color:#4ade80"></p>
+<button id="logoutbtn" class="btn" style="width:100%;display:none" onclick="doLogout()">Log Out</button>
+</div></div>
 <footer>Meta © 2026 — Spot trading interface. Demo only, not a licensed exchange.</footer>
 <script>
 var price=97000,side='buy',candles=[];
@@ -137,4 +148,29 @@ document.getElementById('volume').textContent=fmt(d.volume,2)+' '+sym}}catch(e){
 document.getElementById('lastprice').textContent=fmt(price,price<1?4:2);document.getElementById('oprice').value=price;
 seed();renderPairs();renderBook();draw();total();setSide(side)}
 loadCoins();setInterval(loadCoins,60000);
-</script></body></html>
+var sb=null,authMode='login';
+function getSB(){if(!sb)sb=window.supabase.createClient('https://eghojluowfcofbtpefyo.supabase.co','sb_publishable_czz-eBpVXtmsT1XjeX8WAQ_VL4njHeK');return sb}
+function openAuth(m){authMode=m;document.getElementById('authmodal').style.display='flex';
+document.getElementById('authtitle').textContent=m=='login'?'Log In':'Sign Up';
+document.getElementById('authgo').textContent=m=='login'?'Log In':'Sign Up';checkSession()}
+function closeAuth(){document.getElementById('authmodal').style.display='none'}
+async function checkSession(){try{var r=await getSB().auth.getSession();var u=r.data.session&&r.data.session.user;
+document.getElementById('authuser').textContent=u?('✅ Logged in: '+u.email):'';
+document.getElementById('logoutbtn').style.display=u?'block':'none'}catch(e){}}
+async function doAuth(){var email=document.getElementById('aemail').value.trim(),pass=document.getElementById('apass').value,msg=document.getElementById('authmsg');
+if(!email||!pass){msg.textContent='Enter email and password.';return}
+msg.textContent='Please wait...';
+try{if(authMode=='signup'){var r=await getSB().auth.signUp({email:email,password:pass,options:{emailRedirectTo:location.origin+location.pathname}});
+if(r.error)msg.textContent='Error: '+r.error.message;
+else if(r.data.session){msg.textContent='✅ Account created and logged in.';checkSession()}
+else msg.textContent='✅ Confirmation link sent to your email. Click it to activate your account.';}
+else{var r2=await getSB().auth.signInWithPassword({email:email,password:pass});
+if(r2.error)msg.textContent='Error: '+r2.error.message;
+else{msg.textContent='✅ Logged in successfully.';checkSession()}}
+}catch(e){msg.textContent='Error: '+e.message}}
+async function forgotPass(){var email=document.getElementById('aemail').value.trim(),msg=document.getElementById('authmsg');
+if(!email){msg.textContent='Enter your email first.';return}
+var r=await getSB().auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+msg.textContent=r.error?('Error: '+r.error.message):'✅ Password reset link sent to your email.'}
+async function doLogout(){await getSB().auth.signOut();document.getElementById('authmsg').textContent='Logged out.';checkSession()}
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></body></html>
