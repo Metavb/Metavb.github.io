@@ -47,7 +47,7 @@ ORIG.forEach(function(pair){var n=pair[0],v=pair[1];if(l==='fa'){n.nodeValue=v;r
 document.documentElement.lang=l;document.documentElement.dir=(l==='fa'||l==='ar')?'rtl':'ltr'}
 </script>
 <header><div class="float" style="font-size:64px">🌐</div><h1>Metavb</h1><p class="sub">خدمات هوش مصنوعی، صرافی و زمین متاورسی</p>
-<a class="btn" href="#services">مشاهده خدمات</a><a class="btn" href="#exchange">شروع خرید ارز</a><a class="btn" href="#auth">ثبت‌نام / ورود</a></header>
+<a class="btn" href="#services">مشاهده خدمات</a><a class="btn" href="#exchange">شروع خرید ارز</a><a class="btn" href="#auth">ثبت‌نام / ورود</a><a class="btn" href="#vb">⛏️ ماینر vb</a></header>
 <div class="grid" id="services">
 <div class="card"><h3>دستیار هوش مصنوعی VEB</h3><p>آخرین مدل پیشرفته هوش مصنوعی برای پاسخ به مشتری‌های شما، شبانه‌روزی.</p><p><b>قیمت: ۵ ترون (TRX)</b></p></div>
 <div class="card"><h3>زمین متاورسی</h3><p>خرید و فروش زمین‌های متاورسی؛ مشاوره قبل از خرید و معرفی فرصت‌ها.</p></div>
@@ -107,6 +107,42 @@ try{
  info.innerHTML='خرید انجام و زمین ثبت شد ✅ عرض '+lat+' ، طول '+lon+' به نام کیف پول '+myWallet+'<br>رسید تراکنش: <code dir="ltr">'+txid+'</code>';
  loadSold();
 }catch(e){info.textContent='پرداخت انجام نشد: '+(e.message||e)}
+}
+async function mineVb(){
+ var msg=document.getElementById('vbmsg');
+ var r=await sb.auth.getSession();var u=r.data.session&&r.data.session.user;
+ if(!u){msg.textContent='اول در بخش ثبت‌نام و ورود، وارد حسابت شو؛ بعد ماینینگ کن.';location.hash='#auth';return}
+ var res=await sb.rpc('claim_vb');
+ if(res.error){
+   if(/daily_limit/.test(res.error.message))msg.textContent='امروز ۳ سکه‌ات را گرفته‌ای؛ فردا دوباره بیا ⛏️';
+   else if(/supply_exhausted/.test(res.error.message))msg.textContent='هر ۱۱ میلیون سکه ساخته شده و تمام شده است.';
+   else msg.textContent='خطا: '+res.error.message;
+   return}
+ msg.textContent='آفرین! ۳ سکه vb گرفتی ✅ موجودی: '+Number(res.data.balance).toLocaleString('fa-IR')+' vb';
+ refreshVb();
+}
+window.addEventListener('load',function(){setTimeout(refreshVb,600)});
+</script>
+<section id="vb"><h2>سکه Metavb (vb) — ماینر</h2>
+<p><b>Metavb</b> با نماد <b>vb</b> سکه اختصاصی سایت است. تعداد کل سکه‌ها فقط <b>۱۱٬۰۰۰٬۰۰۰ vb</b> است و بیشتر از آن ساخته نمی‌شود.</p>
+<p>بعد از ثبت‌نام و ورود، هر روز با <b>یک بار</b> زدن دکمه ماینینگ، <b>۳ سکه vb</b> به دست می‌آوری.</p>
+<p><b>قیمت اعلامی امروز: ۵٫۲۱ دلار</b> برای هر سکه vb</p>
+<p id="vbbalance">موجودی تو: برای دیدن موجودی اول وارد شو.</p>
+<p id="vbminted"></p>
+<button id="minebtn" onclick="mineVb()" style="font-size:18px;padding:16px 34px;border-radius:999px">⛏️ ماینینگ روزانه (+۳ vb)</button>
+<p id="vbmsg" style="opacity:.9"></p></section>
+<script>
+async function refreshVb(){
+ try{
+  var sup=await sb.from('vb_supply').select('total_minted').eq('id',1).single();
+  if(sup.data)document.getElementById('vbminted').textContent='تا امروز ساخته شده: '+Number(sup.data.total_minted).toLocaleString('fa-IR')+' از ۱۱٬۰۰۰٬۰۰۰ vb';
+  var r=await sb.auth.getSession();var u=r.data.session&&r.data.session.user;
+  if(!u){document.getElementById('vbbalance').textContent='موجودی تو: برای دیدن موجودی اول وارد شو.';return}
+  var w=await sb.from('vb_wallets').select('balance,claims_today,last_claim_date').eq('user_id',u.id).maybeSingle();
+  if(w.data){var today=new Date().toISOString().slice(0,10);var used=(w.data.last_claim_date===today)?w.data.claims_today:0;
+   document.getElementById('vbbalance').textContent='موجودی تو: '+Number(w.data.balance).toLocaleString('fa-IR')+' vb — '+(used?'امروز ۳ سکه‌ات را گرفته‌ای.':'امروز هنوز ماینینگ نکرده‌ای.')}
+  else document.getElementById('vbbalance').textContent='موجودی تو: ۰ vb — امروز هنوز ماینینگ نکرده‌ای.';
+ }catch(e){}
 }
 async function mineVb(){
  var msg=document.getElementById('vbmsg');
