@@ -1,216 +1,92 @@
-<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Metavb | فروش خدمات هوش مصنوعی، صرافی و زمین متاورسی</title>
-<meta name="description" content="Metavb: ساخت سایت و فروش خدمات هوش مصنوعی، دستیار کوچک، خرید ارز دیجیتال از صرافی همکار و خرید و فروش زمین‌های متاورسی.">
-<link rel="canonical" href="https://metavb.github.io/">
-<meta property="og:title" content="Metavb | خدمات هوش مصنوعی، صرافی و زمین متاورسی">
-<meta property="og:description" content="ساخت سایت، دستیار هوش مصنوعی، خرید ارز از صرافی همکار و زمین متاورسی.">
-<meta property="og:url" content="https://metavb.github.io/">
-<meta property="og:type" content="website">
-<meta name="robots" content="index,follow">
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meta | BTC/USDT Spot Trading</title>
+<meta name="description" content="Meta spot trading interface for BTC/USDT.">
 <style>
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#050816;color:#eef2ff;overflow-x:hidden}
-#bg{position:fixed;inset:0;z-index:-1}
-header{min-height:92vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px}
-h1{text-shadow:0 18px 50px rgba(124,58,237,.55);font-size:clamp(48px,10vw,96px);margin:0;background:linear-gradient(90deg,#38bdf8,#a78bfa,#f472b6,#38bdf8);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
-@keyframes shine{to{background-position:300% 0}}
-.sub{font-size:clamp(16px,3vw,24px);opacity:.9;animation:fadeUp 1.2s ease both}
-@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-.btn{display:inline-block;background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;padding:14px 28px;border-radius:999px;text-decoration:none;margin:8px;transition:.3s;box-shadow:0 8px 30px rgba(124,58,237,.45)}
-.btn:hover{transform:translateY(-3px) scale(1.04)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;max-width:1100px;margin:30px auto;padding:0 16px}
-.card{background:rgba(21,27,51,.75);backdrop-filter:blur(10px);border:1px solid #2b3560;border-radius:20px;padding:24px;transition:.35s;animation:fadeUp 1s ease both}
-.grid{perspective:1200px}.card{transform-style:preserve-3d}.card:hover{transform:translateY(-10px) rotateX(6deg) rotateY(-6deg) scale(1.03);border-color:#7c3aed;box-shadow:0 18px 40px rgba(124,58,237,.35)}
-.card h3{margin-top:0;color:#93c5fd;font-size:22px}
-section{transform-style:preserve-3d;box-shadow:0 30px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);max-width:950px;margin:44px auto;padding:28px 20px;line-height:2;background:rgba(13,18,38,.65);border:1px solid #232c52;border-radius:22px;backdrop-filter:blur(8px)}
-h2{color:#c4b5fd;font-size:32px}
-footer{text-align:center;padding:34px;opacity:.75}
-#chat{display:none;position:fixed;bottom:16px;left:16px;width:310px;max-width:92vw;background:rgba(21,27,51,.92);border:1px solid #7c3aed;border-radius:18px;padding:14px;box-shadow:0 16px 44px rgba(0,0,0,.5);z-index:9}
-#log{height:140px;overflow:auto;font-size:14px;line-height:1.9}
-input{width:67%;padding:10px;border-radius:9px;border:1px solid #2b3560;background:#0b1020;color:#fff}
-button{padding:10px 13px;border-radius:9px;border:0;background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;cursor:pointer}
-code{color:#7dd3fc;word-break:break-all}
-.float{animation:floaty 4s ease-in-out infinite;display:inline-block}
-@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
-</style></head>
-<body><canvas id="bg"></canvas><div style="position:fixed;top:12px;inset-inline-start:12px;z-index:11;display:flex;gap:6px;flex-wrap:wrap">
-<button onclick="setLang('fa')">فارسی</button><button onclick="setLang('en')">English</button><button onclick="setLang('ar')">العربية</button><button onclick="setLang('tr')">Türkçe</button><button onclick="setLang('ru')">Русский</button></div>
-<script>
-var I18N={
-en:{dir:'ltr',t:{'فروش هوش مصنوعی، صرافی ارز دیجیتال و زمین‌های متاورسی':'AI services, crypto exchange and metaverse land','مشاهده خدمات':'View services','شروع خرید ارز':'Start buying crypto','ساخت سایت با هوش مصنوعی':'AI website building','سایت حرفه‌ای برای کسب‌وکار شما، سریع و ارزان.':'A professional website for your business, fast and affordable.','دستیار هوش مصنوعی VEB':'VEB AI Assistant','آخرین مدل پیشرفته هوش مصنوعی برای پاسخ به مشتری‌های شما، شبانه‌روزی.':'The latest advanced AI model answering your customers, 24/7.','قیمت: ۵ ترون (TRX)':'Price: 5 TRON (TRX)','صرافی ارز دیجیتال':'Crypto Exchange','خرید و فروش ارز دیجیتال از صرافی معتبر، با لینک مستقیم ثبت‌نام.':'Buy and sell crypto on a trusted exchange with a direct signup link.','زمین متاورسی':'Metaverse Land','خرید و فروش زمین‌های متاورسی با مشاوره رایگان.':'Buy and sell metaverse land with free consultation.','سکه VEB':'VEB Coin','کره زمین — خرید زمین، هر پیکسل ۱ ترون':'Earth globe — buy land, 1 pixel = 1 TRON','خرید و ثبت زمین':'Buy and register land','🤖 دستیار':'🤖 Assistant'}},
-ar:{dir:'rtl',t:{'فروش هوش مصنوعی، صرافی ارز دیجیتال و زمین‌های متاورسی':'خدمات الذكاء الاصطناعي، بورصة العملات الرقمية وأراضي الميتافيرس','مشاهده خدمات':'عرض الخدمات','شروع خرید ارز':'ابدأ شراء العملات','ساخت سایت با هوش مصنوعی':'بناء موقع بالذكاء الاصطناعي','سایت حرفه‌ای برای کسب‌وکار شما، سریع و ارزان.':'موقع احترافي لعملك، سريع وبسعر مناسب.','دستیار هوش مصنوعی VEB':'مساعد VEB الذكي','آخرین مدل پیشرفته هوش مصنوعی برای پاسخ به مشتری‌های شما، شبانه‌روزی.':'أحدث نموذج ذكاء اصطناعي متقدم للرد على عملائك على مدار الساعة.','قیمت: ۵ ترون (TRX)':'السعر: 5 ترون (TRX)','صرافی ارز دیجیتال':'بورصة العملات الرقمية','خرید و فروش ارز دیجیتال از صرافی معتبر، با لینک مستقیم ثبت‌نام.':'اشترِ وبع العملات الرقمية في بورصة موثوقة برابط تسجيل مباشر.','زمین متاورسی':'أرض الميتافيرس','خرید و فروش زمین‌های متاورسی با مشاوره رایگان.':'شراء وبيع أراضي الميتافيرس مع استشارة مجانية.','سکه VEB':'عملة VEB','کره زمین — خرید زمین، هر پیکسل ۱ ترون':'كرة الأرض — شراء الأرض، كل بكسل 1 ترون','خرید و ثبت زمین':'شراء وتسجيل الأرض','🤖 دستیار':'🤖 المساعد'}},
-tr:{dir:'ltr',t:{'فروش هوش مصنوعی، صرافی ارز دیجیتال و زمین‌های متاورسی':'Yapay zeka hizmetleri, kripto borsası ve metaverse arazisi','مشاهده خدمات':'Hizmetleri gör','شروع خرید ارز':'Kripto almaya başla','ساخت سایت با هوش مصنوعی':'Yapay zeka ile site yapımı','سایت حرفه‌ای برای کسب‌وکار شما، سریع و ارزان.':'İşiniz için profesyonel site, hızlı ve uygun fiyatlı.','دستیار هوش مصنوعی VEB':'VEB Yapay Zeka Asistanı','آخرین مدل پیشرفته هوش مصنوعی برای پاسخ به مشتری‌های شما، شبانه‌روزی.':'Müşterilerinize 7/24 cevap veren en yeni gelişmiş yapay zeka modeli.','قیمت: ۵ ترون (TRX)':'Fiyat: 5 TRON (TRX)','صرافی ارز دیجیتال':'Kripto Borsası','خرید و فروش ارز دیجیتال از صرافی معتبر، با لینک مستقیم ثبت‌نام.':'Güvenilir borsada doğrudan kayıt linkiyle kripto alım satımı.','زمین متاورسی':'Metaverse Arazisi','خرید و فروش زمین‌های متاورسی با مشاوره رایگان.':'Ücretsiz danışmanlıkla metaverse arazisi alım satımı.','سکه VEB':'VEB Coin','کره زمین — خرید زمین، هر پیکسل ۱ ترون':'Dünya küresi — arazi satın al, 1 piksel = 1 TRON','خرید و ثبت زمین':'Arazi satın al ve kaydet','🤖 دستیار':'🤖 Asistan'}},
-ru:{dir:'ltr',t:{'فروش هوش مصنوعی، صرافی ارز دیجیتال و زمین‌های متاورسی':'Услуги ИИ, криптобиржа и земля в метавселенной','مشاهده خدمات':'Смотреть услуги','شروع خرید ارز':'Начать покупку криптовалюты','ساخت سایت با هوش مصنوعی':'Создание сайта с ИИ','سایت حرفه‌ای برای کسب‌وکار شما، سریع و ارزان.':'Профессиональный сайт для вашего бизнеса, быстро и недорого.','دستیار هوش مصنوعی VEB':'ИИ-ассистент VEB','آخرین مدل پیشرفته هوش مصنوعی برای پاسخ به مشتری‌های شما، شبانه‌روزی.':'Новейшая продвинутая модель ИИ, отвечающая клиентам круглосуточно.','قیمت: ۵ ترون (TRX)':'Цена: 5 TRON (TRX)','صرافی ارز دیجیتال':'Криптобиржа','خرید و فروش ارز دیجیتال از صرافی معتبر، با لینک مستقیم ثبت‌نام.':'Покупка и продажа криптовалюты на надёжной бирже по прямой ссылке.','زمین متاورسی':'Земля в метавселенной','خرید و فروش زمین‌های متاورسی با مشاوره رایگان.':'Покупка и продажа земли в метавселенной с бесплатной консультацией.','سکه VEB':'Монета VEB','کره زمین — خرید زمین، هر پیکسل ۱ ترون':'Глобус — покупка земли, 1 пиксель = 1 TRON','خرید و ثبت زمین':'Купить и зарегистрировать землю','🤖 دستیار':'🤖 Ассистент'}}};
-var ORIG=null;
-function setLang(l){if(!ORIG){ORIG=[];var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode())ORIG.push([w.currentNode,w.currentNode.nodeValue])}
-ORIG.forEach(function(pair){var n=pair[0],v=pair[1];if(l==='fa'){n.nodeValue=v;return}var m=I18N[l].t;for(var k in m){if(v.indexOf(k)>-1)v=v.split(k).join(m[k])}n.nodeValue=v});
-document.documentElement.lang=l;document.documentElement.dir=(l==='fa'||l==='ar')?'rtl':'ltr'}
-</script>
-<header><div class="float" style="font-size:64px">🌐</div><h1>Metavb</h1><p class="sub">خدمات هوش مصنوعی، صرافی و زمین متاورسی</p>
-<a class="btn" href="#services">مشاهده خدمات</a><a class="btn" href="#exchange">شروع خرید ارز</a><a class="btn" href="#auth">ثبت‌نام / ورود</a><a class="btn" href="#vb">⛏️ ماینر vb</a></header>
-<div class="grid" id="services">
-<div class="card"><h3>دستیار هوش مصنوعی VEB</h3><p>آخرین مدل پیشرفته هوش مصنوعی برای پاسخ به مشتری‌های شما، شبانه‌روزی.</p><p><b>قیمت: ۵ ترون (TRX)</b></p></div>
-<div class="card"><h3>زمین متاورسی</h3><p>خرید و فروش زمین‌های متاورسی؛ مشاوره قبل از خرید و معرفی فرصت‌ها.</p></div>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#050308;color:#f3efff}
+a{color:inherit;text-decoration:none}
+header{height:58px;display:flex;align-items:center;gap:26px;padding:0 18px;background:#0a0614;border-bottom:1px solid #2a1745}
+.logo{font-size:28px;font-weight:800;background:linear-gradient(90deg,#c084fc,#7c3aed,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{display:flex;gap:20px;font-size:14px;color:#cfc4ea}nav a:hover{color:#fff}
+.headbtns{margin-left:auto;display:flex;gap:10px}.btn{border:1px solid #7c3aed;background:transparent;color:#e9d5ff;padding:9px 18px;border-radius:8px;cursor:pointer}
+.btn.primary{background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff;border:0}
+.ticker{display:flex;gap:28px;align-items:center;padding:12px 18px;background:#08040f;border-bottom:1px solid #24123d;flex-wrap:wrap}
+.pair{font-size:20px;font-weight:700}.price{font-size:22px;font-weight:700;color:#c084fc}
+.stat{font-size:12px;color:#9d8fc2}.stat b{display:block;font-size:14px;color:#f3efff;margin-top:2px}.up{color:#22c55e!important}.down{color:#f43f5e!important}
+.layout{display:grid;grid-template-columns:230px 1fr 300px;gap:8px;padding:8px}
+.panel{background:#0b0616;border:1px solid #24123d;border-radius:10px;padding:14px;min-height:200px}
+.panel h3{margin:0 0 12px;font-size:14px;color:#c4b5fd}
+.pairrow{display:flex;justify-content:space-between;padding:9px 8px;border-radius:7px;font-size:13px;cursor:pointer}.pairrow:hover,.pairrow.active{background:#1c0f33}
+#chart{width:100%;height:520px;display:block;background:radial-gradient(circle at 70% 10%,#2a1052 0,#0b0616 55%)}
+.bookrow{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:12px;padding:3px 0;font-variant-numeric:tabular-nums}
+.ask{color:#fb7185}.bid{color:#4ade80}.muted{color:#9d8fc2}
+.tabs{display:flex;gap:8px;margin-bottom:14px}.tab{flex:1;padding:10px;border-radius:8px;border:1px solid #3b1d63;background:#120826;color:#d8ccff;cursor:pointer}
+.tab.buy.active{background:#16a34a;color:#fff;border-color:#16a34a}.tab.sell.active{background:#e11d48;color:#fff;border-color:#e11d48}
+label{font-size:12px;color:#9d8fc2;display:block;margin:12px 0 5px}
+input{width:100%;padding:12px;border-radius:8px;border:1px solid #3b1d63;background:#07030f;color:#fff;font-size:15px}
+.pcts{display:flex;gap:6px;margin-top:8px}.pcts button{flex:1;background:#1c0f33;color:#d8ccff;border:1px solid #3b1d63;border-radius:6px;padding:6px;cursor:pointer}
+#orderbtn{width:100%;margin-top:18px;padding:14px;border:0;border-radius:9px;background:#16a34a;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+#msg{font-size:13px;color:#c4b5fd;line-height:1.7}
+footer{padding:16px 18px;color:#8b7ab5;font-size:12px;border-top:1px solid #24123d}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}nav{display:none}#chart{height:380px}}
+</style></head><body>
+<header><div class="logo">Meta</div>
+<nav><a href="#">Trade</a><a href="#">Spot</a><a href="#">Markets</a><a href="#">Earn</a><a href="#">Learn</a></nav>
+<div class="headbtns"><button class="btn">Log In</button><button class="btn primary">Sign Up</button></div></header>
+<div class="ticker">
+<div><div class="pair">BTC / USDT</div><div class="stat">Spot</div></div>
+<div><div class="price" id="lastprice">—</div><div class="stat">Last Price</div></div>
+<div class="stat">24h Change<b id="change" class="up">—</b></div>
+<div class="stat">24h High<b id="high">—</b></div>
+<div class="stat">24h Low<b id="low">—</b></div>
+<div class="stat">24h Volume<b id="volume">—</b></div>
 </div>
-<section id="exchange"><h2>خرید ارز دیجیتال</h2>
-<p>برای خرید و فروش، از طریق صرافی همکار ما ثبت‌نام کنید تا معامله‌تان در همان صرافی انجام شود و پولتان دست ما نماند.</p>
-<a class="btn" href="#" id="ref">ثبت‌نام در صرافی همکار</a>
-<p style="opacity:.75;font-size:14px">لینک ثبت‌نام به‌زودی فعال می‌شود.</p></section>
-<section><h2>خرید و فروش زمین متاورسی</h2><p>برای خرید یا فروش زمین در دنیای متاورس در چت پایین صفحه پیام بدهید. قبل از هر معامله، قیمت و سند زمین بررسی می‌شود.</p></section>
-<section id="pixelmap"><h2>کره زمین — خرید زمین، هر پیکسل ۱ ترون</h2>
-<p>کره را بچرخان، با دکمه‌های + و − زوم کن، روی نقطه‌ای که می‌خواهی کلیک کن تا انتخاب شود. هر پیکسل فقط <b>۱ ترون (TRX)</b> است.</p>
-<canvas id="globe" width="520" height="520" style="width:100%;max-width:520px;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 35% 30%,#1d4ed8,#0b1020 70%)"></canvas>
-<div><button onclick="zoomGlobe(1.25)">+ زوم</button> <button onclick="zoomGlobe(0.8)">− زوم</button></div>
-<p id="mapinfo">هنوز نقطه‌ای انتخاب نشده است.</p>
-<p>نام یا آدرس کیف پولت را بنویس تا زمین به نامت ثبت شود:</p>
-<input id="buyer" placeholder="نام یا آدرس کیف پول" style="width:80%">
-<p>پرداخت به آدرس ترون: <code dir="ltr">TCPmJHhnCXxMK564BaXeVUZ1p397VCQU95</code></p>
-<p><button id="connectwallet" onclick="connectWallet()" style="font-size:16px;padding:13px 28px;border-radius:999px">🔗 وصل کردن کیف پول ترون (TronLink)</button></p>
-<p id="walletinfo">کیف پول وصل نیست. برای خرید زمین، کیف پول TronLink لازم است.</p>
-<p id="soldinfo"></p>
-<button onclick="buyLand()">خرید زمین با پرداخت ۱ ترون</button>
-<p id="buyinfo" style="opacity:.85"></p></section>
-<script>
-var rot=0,tilt=0,scale=1,sel=null,drag=false,lx=0,ly=0;
-var gc=document.getElementById('globe'),gx=gc.getContext('2d');
-var lands=[];for(var i=0;i<260;i++){var la=(Math.random()*140-70)*Math.PI/180,lo=Math.random()*Math.PI*2;lands.push([la,lo])}
-function drawGlobe(){var W=520,C=W/2,R=235*scale;gx.clearRect(0,0,W,W);
-var g=gx.createRadialGradient(C-80,C-90,40,C,C,R);g.addColorStop(0,'#38bdf8');g.addColorStop(.55,'#1d4ed8');g.addColorStop(1,'#0b1020');
-gx.beginPath();gx.arc(C,C,R,0,7);gx.fillStyle=g;gx.fill();
-gx.strokeStyle='rgba(147,197,253,.35)';
-for(var k=-3;k<=3;k++){gx.beginPath();gx.ellipse(C,C,R*Math.cos(k*Math.PI/8),R,0,0,7);gx.stroke();
-gx.beginPath();gx.ellipse(C,C,R,R*Math.abs(Math.sin(k*Math.PI/8))+.01,0,0,7);gx.stroke()}
-gx.fillStyle='#22c55e';
-lands.forEach(function(L){var la=L[0]+tilt,lo=L[1]+rot,x=Math.cos(la)*Math.sin(lo),y=Math.sin(la),z=Math.cos(la)*Math.cos(lo);
-if(z>0){gx.beginPath();gx.arc(C+x*R,C-y*R,3.2,0,7);gx.fill()}});
-if(sel){var la=sel[0]+tilt,lo=sel[1]+rot,x=Math.cos(la)*Math.sin(lo),y=Math.sin(la),z=Math.cos(la)*Math.cos(lo);
-if(z>0){gx.beginPath();gx.arc(C+x*R,C-y*R,9,0,7);gx.fillStyle='#facc15';gx.fill();gx.strokeStyle='#fff';gx.stroke()}}}
-function zoomGlobe(f){scale=Math.max(.6,Math.min(2.6,scale*f));drawGlobe()}
-gc.onpointerdown=function(e){drag=true;lx=e.clientX;ly=e.clientY};
-gc.onpointermove=function(e){if(drag){rot+=(e.clientX-lx)*.015;tilt=Math.max(-1.2,Math.min(1.2,tilt+(e.clientY-ly)*.008));lx=e.clientX;ly=e.clientY;drawGlobe()}};
-gc.onpointerup=function(e){drag=false;var r=gc.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*520-260,py=260-(e.clientY-r.top)/r.height*520,R=235*scale;
-if(px*px+py*py<=R*R){var y=Math.max(-1,Math.min(1,py/R)),la=Math.asin(y),lo=Math.asin(Math.max(-1,Math.min(1,px/(R*Math.cos(la)))))-rot;sel=[la,lo];
-document.getElementById('mapinfo').textContent='نقطه انتخاب شد: عرض '+(la*180/Math.PI).toFixed(2)+' ، طول '+(lo*180/Math.PI).toFixed(2)+' — قیمت: ۱ ترون';drawGlobe()}};
-async function buyLand(){var b=document.getElementById('buyer').value.trim(),info=document.getElementById('buyinfo');
-if(!sel){info.textContent='اول روی کره یک نقطه انتخاب کن.';return}
-var sess=await sb.auth.getSession();var u=sess.data.session&&sess.data.session.user;
-if(!u){info.textContent='اول در بخش ثبت‌نام و ورود وارد حسابت شو؛ بعد زمین بخر.';location.hash='#auth';return}
-if(!myWallet){await connectWallet();if(!myWallet){info.textContent='برای پرداخت، اول کیف پول TronLink را وصل کن.';return}}
-var lat=+(sel[0]*180/Math.PI).toFixed(2),lon=+(sel[1]*180/Math.PI).toFixed(2);
-info.textContent='در حال پرداخت ۱ ترون با کیف پولت... در TronLink تأیید کن.';
-try{
- var tw=window.tronWeb;
- var tx=await tw.trx.sendTransaction('TCPmJHhnCXxMK564BaXeVUZ1p397VCQU95',1000000);
- var txid=(tx&&(tx.txid||tx.transaction&&tx.transaction.txID))||'';
- var ins=await sb.from('land_sales').insert({user_id:u.id,buyer_wallet:myWallet,lat:lat,lon:lon,price_trx:1,txid:txid||null});
- if(ins.error){info.textContent='پرداخت انجام شد ولی ثبت زمین خطا داد: '+ins.error.message+' — رسید تراکنش را نگه دار: '+txid;return}
- info.innerHTML='خرید انجام و زمین ثبت شد ✅ عرض '+lat+' ، طول '+lon+' به نام کیف پول '+myWallet+'<br>رسید تراکنش: <code dir="ltr">'+txid+'</code>';
- loadSold();
-}catch(e){info.textContent='پرداخت انجام نشد: '+(e.message||e)}
-}
-async function mineVb(){
- var msg=document.getElementById('vbmsg');
- var r=await sb.auth.getSession();var u=r.data.session&&r.data.session.user;
- if(!u){msg.textContent='اول در بخش ثبت‌نام و ورود، وارد حسابت شو؛ بعد ماینینگ کن.';location.hash='#auth';return}
- var res=await sb.rpc('claim_vb');
- if(res.error){
-   if(/daily_limit/.test(res.error.message))msg.textContent='امروز ۳ سکه‌ات را گرفته‌ای؛ فردا دوباره بیا ⛏️';
-   else if(/supply_exhausted/.test(res.error.message))msg.textContent='هر ۱۱ میلیون سکه ساخته شده و تمام شده است.';
-   else msg.textContent='خطا: '+res.error.message;
-   return}
- msg.textContent='آفرین! ۳ سکه vb گرفتی ✅ موجودی: '+Number(res.data.balance).toLocaleString('fa-IR')+' vb';
- refreshVb();
-}
-window.addEventListener('load',function(){setTimeout(refreshVb,600)});
-</script>
-<section id="vb"><h2>سکه Metavb (vb) — ماینر</h2>
-<p><b>Metavb</b> با نماد <b>vb</b> سکه اختصاصی سایت است. تعداد کل سکه‌ها فقط <b>۱۱٬۰۰۰٬۰۰۰ vb</b> است و بیشتر از آن ساخته نمی‌شود.</p>
-<p>بعد از ثبت‌نام و ورود، هر روز با <b>یک بار</b> زدن دکمه ماینینگ، <b>۳ سکه vb</b> به دست می‌آوری.</p>
-<p><b>قیمت اعلامی امروز: ۵٫۲۱ دلار</b> برای هر سکه vb</p>
-<p id="vbbalance">موجودی تو: برای دیدن موجودی اول وارد شو.</p>
-<p id="vbminted"></p>
-<button id="minebtn" onclick="mineVb()" style="font-size:18px;padding:16px 34px;border-radius:999px">⛏️ ماینینگ روزانه (+۳ vb)</button>
-<p id="vbmsg" style="opacity:.9"></p></section>
-<script>
-async function refreshVb(){
- try{
-  var sup=await sb.from('vb_supply').select('total_minted').eq('id',1).single();
-  if(sup.data)document.getElementById('vbminted').textContent='تا امروز ساخته شده: '+Number(sup.data.total_minted).toLocaleString('fa-IR')+' از ۱۱٬۰۰۰٬۰۰۰ vb';
-  var r=await sb.auth.getSession();var u=r.data.session&&r.data.session.user;
-  if(!u){document.getElementById('vbbalance').textContent='موجودی تو: برای دیدن موجودی اول وارد شو.';return}
-  var w=await sb.from('vb_wallets').select('balance,claims_today,last_claim_date').eq('user_id',u.id).maybeSingle();
-  if(w.data){var today=new Date().toISOString().slice(0,10);var used=(w.data.last_claim_date===today)?w.data.claims_today:0;
-   document.getElementById('vbbalance').textContent='موجودی تو: '+Number(w.data.balance).toLocaleString('fa-IR')+' vb — '+(used?'امروز ۳ سکه‌ات را گرفته‌ای.':'امروز هنوز ماینینگ نکرده‌ای.')}
-  else document.getElementById('vbbalance').textContent='موجودی تو: ۰ vb — امروز هنوز ماینینگ نکرده‌ای.';
- }catch(e){}
-}
-async function mineVb(){
- var msg=document.getElementById('vbmsg');
- var r=await sb.auth.getSession();var u=r.data.session&&r.data.session.user;
- if(!u){msg.textContent='اول در بخش ثبت‌نام و ورود، وارد حسابت شو؛ بعد ماینینگ کن.';location.hash='#auth';return}
- var res=await sb.rpc('claim_vb');
- if(res.error){
-   if(/daily_limit/.test(res.error.message))msg.textContent='امروز ۳ سکه‌ات را گرفته‌ای؛ فردا دوباره بیا ⛏️';
-   else if(/supply_exhausted/.test(res.error.message))msg.textContent='هر ۱۱ میلیون سکه ساخته شده و تمام شده است.';
-   else msg.textContent='خطا: '+res.error.message;
-   return}
- msg.textContent='آفرین! ۳ سکه vb گرفتی ✅ موجودی: '+Number(res.data.balance).toLocaleString('fa-IR')+' vb';
- refreshVb();
-}
-window.addEventListener('load',function(){setTimeout(refreshVb,600)});
-</script>
-<section id="auth"><h2>ثبت‌نام و ورود</h2>
-<p id="authstate">با ایمیل و رمز عبور حساب بساز یا وارد شو.</p>
-<div id="authform">
-<input id="authemail" type="email" placeholder="ایمیل" dir="ltr" style="width:80%"><br><br>
-<input id="authpass" type="password" placeholder="رمز عبور (حداقل ۶ حرف)" style="width:80%"><br><br>
-<button onclick="signUp()">ثبت‌نام</button> <button onclick="signIn()">ورود</button>
+<div class="layout">
+<aside class="panel"><h3>Markets</h3><div id="pairs"></div></aside>
+<main class="panel"><h3>BTC/USDT Chart</h3><canvas id="chart" width="1000" height="520"></canvas></main>
+<aside>
+<div class="panel" style="margin-bottom:8px"><h3>Order Book</h3><div id="asks"></div><div class="price" id="midprice" style="font-size:17px;margin:8px 0">—</div><div id="bids"></div></div>
+<div class="panel"><h3>Spot</h3>
+<div class="tabs"><button class="tab buy active" id="buytab" onclick="setSide('buy')">Buy</button><button class="tab sell" id="selltab" onclick="setSide('sell')">Sell</button></div>
+<label>Price (USDT)</label><input id="oprice" type="number" step="0.01">
+<label>Amount (BTC)</label><input id="oamount" type="number" step="0.0001" value="0.001" oninput="total()">
+<div class="pcts"><button onclick="pct(25)">25%</button><button onclick="pct(50)">50%</button><button onclick="pct(75)">75%</button><button onclick="pct(100)">100%</button></div>
+<label>Total (USDT)</label><input id="ototal" type="number" step="0.01" readonly>
+<button id="orderbtn" onclick="order()">Buy BTC</button>
+<p id="msg">Demo interface. Prices are live market data; orders are not executed.</p>
+</div></aside>
 </div>
-<button id="signout" onclick="signOut()" style="display:none">خروج</button>
-<p id="authmsg" style="opacity:.9"></p></section>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<footer>Meta © 2026 — Spot trading interface. Demo only, not a licensed exchange.</footer>
 <script>
-var sb=window.supabase.createClient('https://eghojluowfcofbtpefyo.supabase.co','sb_publishable_czz-eBpVXtmsT1XjeX8WAQ_VL4njHeK');
-function authMsg(m){document.getElementById('authmsg').textContent=m}
-async function signUp(){var e=document.getElementById('authemail').value.trim(),p=document.getElementById('authpass').value;
-if(!e||p.length<6){authMsg('ایمیل و رمز عبور حداقل ۶ حرفی را وارد کن.');return}
-var r=await sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:location.origin+location.pathname}});
-if(r.error){authMsg('خطا: '+r.error.message);return}
-authMsg(r.data.session?'ثبت‌نام انجام شد و وارد شدی ✅':'ثبت‌نام انجام شد؛ لینک تأیید به ایمیلت فرستاده شد. روی لینک داخل ایمیل بزن تا حسابت فعال و وارد شوی.');refreshAuth()}
-async function signIn(){var e=document.getElementById('authemail').value.trim(),p=document.getElementById('authpass').value;
-var r=await sb.auth.signInWithPassword({email:e,password:p});
-if(r.error){authMsg('خطا: '+r.error.message);return}
-authMsg('وارد شدی ✅');refreshAuth()}
-async function signOut(){await sb.auth.signOut();authMsg('خارج شدی.');refreshAuth()}
-async function refreshAuth(){var r=await sb.auth.getSession();var u=r.data.session&&r.data.session.user;
-document.getElementById('authstate').textContent=u?('وارد شده‌ای: '+u.email):'با ایمیل و رمز عبور حساب بساز یا وارد شو.';
-document.getElementById('authform').style.display=u?'none':'block';
-document.getElementById('signout').style.display=u?'inline-block':'none'}
-sb.auth.onAuthStateChange(function(){refreshAuth()});refreshAuth();
-</script>
-<section><h2>سفارش خدمات</h2><p>برای سفارش ساخت سایت یا خدمات هوش مصنوعی، در چت پایین صفحه پیام بدهید. پرداخت با تتر یا بیت‌کوین انجام می‌شود.</p></section>
-<footer>Metavb © 2026<br>Milad<br><a href="mailto:miladpyk@gmail.com" style="color:#93c5fd">miladpyk@gmail.com</a></footer>
-<button id="chatbtn" onclick="var c=document.getElementById('chat');c.style.display=c.style.display==='block'?'none':'block'" style="position:fixed;bottom:16px;left:16px;z-index:10;padding:14px 20px;border-radius:999px;font-size:16px;box-shadow:0 12px 34px rgba(124,58,237,.55)">🤖 دستیار</button>
-<div id="chat" style="bottom:76px"><b>دستیار کوچک</b><div id="log">سلام! درباره خدمات یا خرید ارز بپرس.</div>
-<input id="q" placeholder="سؤالت را بنویس"><button onclick="ask()">بپرس</button></div>
-<script>function ans(t){t=t.toLowerCase();
-if(/سلام|درود|hello|hi/.test(t))return'سلام! به Metavb خوش آمدی. درباره ساخت سایت، زمین متاورسی یا خرید ارز بپرس.';
-if(/آدرس|کیف پول|پرداخت|واریز/.test(t))return'آدرس پرداخت تتر (TRC20): TCPmJHhnCXxMK564BaXeVUZ1p397VCQU95 — قبل از واریز مبلغ را با میلاد هماهنگ کن.';
-if(/زمین|متاورس|land/.test(t))return'خرید و فروش زمین متاورسی انجام می‌دهیم و قبل از معامله قیمت و سند را بررسی می‌کنیم. بودجه‌ات چقدر است؟';
-if(/قیمت ساخت سایت|سایت.*چند|هزینه سایت/.test(t))return'ساخت سایت ساده از ۵۰ دلار شروع می‌شود و پرداخت با تتر یا بیت‌کوین است.';
-if(/سایت|وب/.test(t))return'بله، سایت مغازه، شرکت و شخصی می‌سازیم؛ نمونه‌اش همین سایت و سایت متاورس Metavb است.';
-if(/خرید|فروش|ارز|بیت|تتر|صرافی/.test(t))return'برای خرید و فروش ارز از دکمه ثبت‌نام در صرافی همکار شروع کن؛ معامله در همان صرافی انجام می‌شود و پولت دست ما نمی‌ماند.';
-if(/دستیار|چت.?بات|هوش مصنوعی/.test(t))return'دستیار هوش مصنوعی مدل VEB، آخرین مدل پیشرفته ما، فقط ۵ ترون است و شبانه‌روزی به مشتری‌هایت جواب می‌دهد.';
-if(/تماس|سفارش|خریدم|می‌خوام|میخوام/.test(t))return'برای سفارش همین‌جا بنویس چه می‌خواهی؛ میلاد خودش پیگیری می‌کند.';
-return'این سؤال را برای میلاد می‌فرستم تا خودش جواب بدهد. درباره خدمات، قیمت یا پرداخت هم می‌توانی بپرسی.'}
-function ask(){var q=document.getElementById('q'),l=document.getElementById('log');if(!q.value)return;l.innerHTML+='<br><b>تو:</b> '+q.value.replace(/</g,'&lt;')+'<br><b>دستیار:</b> '+ans(q.value);q.value='';l.scrollTop=l.scrollHeight}</script>
-<script>
-(function(){var c=document.getElementById('bg'),x=c.getContext('2d'),W,H,ps=[];
-function rs(){W=c.width=innerWidth;H=c.height=innerHeight}rs();addEventListener('resize',rs);
-for(var i=0;i<110;i++)ps.push({x:Math.random()*2000,y:Math.random()*1200,r:Math.random()*2.2+.4,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,h:200+Math.random()*140});
-(function loop(){x.fillStyle='#050816';x.fillRect(0,0,W,H);
-for(var i=0;i<ps.length;i++){var p=ps[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
-x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fillStyle='hsla('+p.h+',90%,70%,.85)';x.fill();
-for(var j=i+1;j<ps.length;j++){var q=ps[j],dx=p.x-q.x,dy=p.y-q.y,d=dx*dx+dy*dy;if(d<11000){x.beginPath();x.moveTo(p.x,p.y);x.lineTo(q.x,q.y);x.strokeStyle='rgba(124,58,237,'+(0.16-d/70000)+')';x.stroke()}}}
-requestAnimationFrame(loop)})()})();
-</script><script>document.addEventListener('mousemove',function(e){var x=(e.clientX/innerWidth-.5)*14,y=(e.clientY/innerHeight-.5)*-10;var h=document.querySelector('h1');if(h)h.style.transform='perspective(900px) rotateY('+x+'deg) rotateX('+y+'deg)'})</script></body></html>
+var price=97000,side='buy',candles=[];
+var pairData=[['BTC/USDT',97000],['ETH/USDT',3400],['SOL/USDT',210],['XRP/USDT',2.4],['DOGE/USDT',0.32],['ADA/USDT',0.95],['LINK/USDT',22],['AVAX/USDT',38]];
+function fmt(n,d){return Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function renderPairs(){document.getElementById('pairs').innerHTML=pairData.map(function(p,i){return '<div class="pairrow'+(i==0?' active':'')+'"><span>'+p[0]+'</span><span>'+fmt(p[1],p[1]<10?3:2)+'</span></div>'}).join('')}
+function renderBook(){var a='',b='';for(var i=8;i>=1;i--){var p=price+i*7.5;a+='<div class="bookrow"><span class="ask">'+fmt(p,2)+'</span><span>'+(Math.random()*1.8).toFixed(4)+'</span><span class="muted">'+fmt(p*Math.random()*1.8,0)+'</span></div>'}
+for(var j=1;j<=8;j++){var q=price-j*7.5;b+='<div class="bookrow"><span class="bid">'+fmt(q,2)+'</span><span>'+(Math.random()*1.8).toFixed(4)+'</span><span class="muted">'+fmt(q*Math.random()*1.8,0)+'</span></div>'}
+document.getElementById('asks').innerHTML=a;document.getElementById('bids').innerHTML=b;document.getElementById('midprice').textContent=fmt(price,2)}
+function seed(){candles=[];var p=price*0.995;for(var i=0;i<72;i++){var o=p,c=o+(Math.random()-0.46)*price*0.0016;candles.push({o:o,c:c,h:Math.max(o,c)+Math.random()*price*0.0005,l:Math.min(o,c)-Math.random()*price*0.0005});p=c}}
+function draw(){var cv=document.getElementById('chart'),x=cv.getContext('2d'),W=cv.width,H=cv.height;x.clearRect(0,0,W,H);
+var hi=Math.max.apply(null,candles.map(function(c){return c.h})),lo=Math.min.apply(null,candles.map(function(c){return c.l})),pad=(hi-lo)*0.12;hi+=pad;lo-=pad;
+x.strokeStyle='rgba(168,85,247,.16)';x.fillStyle='#9d8fc2';x.font='12px Arial';
+for(var g=0;g<=5;g++){var y=H*g/5;x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke();x.fillText(fmt(hi-(hi-lo)*g/5,0),W-62,y-4)}
+var bw=W/candles.length;
+candles.forEach(function(c,i){var cx=i*bw+bw/2,y=function(v){return H-(v-lo)/(hi-lo)*H};var up=c.c>=c.o;x.strokeStyle=up?'#22c55e':'#f43f5e';x.fillStyle=x.strokeStyle;
+x.beginPath();x.moveTo(cx,y(c.h));x.lineTo(cx,y(c.l));x.stroke();var t=y(Math.max(c.o,c.c)),bt=y(Math.min(c.o,c.c));x.fillRect(i*bw+2,t,Math.max(3,bw-4),Math.max(2,bt-t))});
+var ly=H-(price-lo)/(hi-lo)*H;x.strokeStyle='#c084fc';x.setLineDash([5,5]);x.beginPath();x.moveTo(0,ly);x.lineTo(W,ly);x.stroke();x.setLineDash([])}
+function total(){var p=parseFloat(document.getElementById('oprice').value)||price,a=parseFloat(document.getElementById('oamount').value)||0;document.getElementById('ototal').value=(p*a).toFixed(2)}
+function pct(n){document.getElementById('oamount').value=(0.01*n/100).toFixed(4);total()}
+function setSide(s){side=s;document.getElementById('buytab').classList.toggle('active',s=='buy');document.getElementById('selltab').classList.toggle('active',s=='sell');
+var b=document.getElementById('orderbtn');b.textContent=(s=='buy'?'Buy':'Sell')+' BTC';b.style.background=s=='buy'?'#16a34a':'#e11d48'}
+function order(){document.getElementById('msg').textContent='Demo order recorded: '+side.toUpperCase()+' '+document.getElementById('oamount').value+' BTC at '+fmt(parseFloat(document.getElementById('oprice').value)||price,2)+' USDT. No real trade was executed.'}
+async function loadPrice(){try{var r=await fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT');var d=await r.json();
+price=parseFloat(d.lastPrice);document.getElementById('change').textContent=parseFloat(d.priceChangePercent).toFixed(2)+'%';
+document.getElementById('change').className=parseFloat(d.priceChangePercent)>=0?'up':'down';
+document.getElementById('high').textContent=fmt(d.highPrice,2);document.getElementById('low').textContent=fmt(d.lowPrice,2);
+document.getElementById('volume').textContent=fmt(d.volume,2)+' BTC';pairData[0][1]=price;
+}catch(e){document.getElementById('change').textContent='live feed unavailable'}
+document.getElementById('lastprice').textContent=fmt(price,2);document.getElementById('oprice').value=price.toFixed(2);
+seed();renderPairs();renderBook();draw();total()}
+loadPrice();setInterval(loadPrice,30000);
+setInterval(function(){price*=1+(Math.random()-0.5)*0.0004;document.getElementById('lastprice').textContent=fmt(price,2);
+var c=candles[candles.length-1];if(c){c.c=price;c.h=Math.max(c.h,price);c.l=Math.min(c.l,price)}renderBook();draw()},2500);
+</script></body></html>
