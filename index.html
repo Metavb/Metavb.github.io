@@ -36,7 +36,7 @@ footer{padding:16px 18px;color:#8b7ab5;font-size:12px;border-top:1px solid #2412
 <button class="btn" style="display:block;width:100%;margin:2px 0" onclick="setLang('ru')">Русский</button>
 </div></div><div class="logo">Meta</div>
 <nav><a href="#">Trade</a><a href="#">Spot</a><a href="#">Markets</a><a href="#">Earn</a><a href="#">Learn</a></nav>
-<div class="headbtns"><button class="btn" id="connectwallet" onclick="connectWallet()">Connect Wallet</button><button class="btn">Log In</button><button class="btn primary">Sign Up</button></div></header>
+</header>
 <div style="background:linear-gradient(90deg,#4c1d95,#7c3aed);text-align:center;padding:10px;font-weight:700">🎉 First purchase: 10% OFF — خرید اول با ۱۰٪ تخفیف</div>
 <div class="ticker">
 <div><div class="pair">BTC / USDT</div><div class="stat">Spot</div></div>
@@ -62,6 +62,7 @@ footer{padding:16px 18px;color:#8b7ab5;font-size:12px;border-top:1px solid #2412
 <p id="msg">Demo interface. Prices are live market data; orders are not executed.</p>
 </div></aside>
 </div>
+<div style="display:flex;gap:10px;justify-content:center;padding:18px"><div id="bottombtns" style="display:flex;gap:10px"><button class="btn" id="connectwallet" onclick="connectWallet()">Connect Wallet</button><button class="btn">Log In</button><button class="btn primary">Sign Up</button></div></div>
 <footer>Meta © 2026 — Spot trading interface. Demo only, not a licensed exchange.</footer>
 <script>
 var price=97000,side='buy',candles=[];
@@ -113,7 +114,7 @@ function toggleLang(){var m=document.getElementById('langmenu');m.style.display=
 function setLang(l){var t=I18N[l];document.documentElement.lang=l;document.documentElement.dir=l=='fa'?'rtl':'ltr';
 document.getElementById('langbtn').textContent='🌐 '+l.toUpperCase()+' ▾';document.getElementById('langmenu').style.display='none';
 var nav=document.querySelectorAll('nav a');[t.trade,t.spot,t.markets,t.earn,t.learn].forEach(function(v,i){if(nav[i])nav[i].textContent=v});
-var hb=document.querySelectorAll('.headbtns .btn');if(hb[0]&&!myWallet)hb[0].textContent=t.connect;if(hb[1])hb[1].textContent=t.login;if(hb[2])hb[2].textContent=t.signup;
+var hb=document.querySelectorAll('#bottombtns .btn');if(hb[0]&&!myWallet)hb[0].textContent=t.connect;if(hb[1])hb[1].textContent=t.login;if(hb[2])hb[2].textContent=t.signup;
 var banner=document.querySelector('div[style*="linear-gradient(90deg,#4c1d95"]');if(banner)banner.textContent=t.banner;
 var stats=document.querySelectorAll('.ticker .stat');if(stats[1])stats[1].lastChild.textContent=t.last;
 var labels=document.querySelectorAll('label');if(labels[0])labels[0].textContent=t.price;if(labels[1])labels[1].textContent=t.amount+' ('+curSym+')';if(labels[2])labels[2].textContent=t.disc;if(labels[3])labels[3].textContent=t.total;
