@@ -167,7 +167,8 @@ var res=await ph.signAndSendTransaction(tx);var txid=res.signature||res;
 try{await getSB().from('meta_orders').insert({buyer_wallet:from.toString(),btc_address:btcAddr,coin:curSym,amount:amount,price_usdt:parseFloat(document.getElementById('odiscount').value)||price,total_usdt:totalUsdt,txid:txid})}catch(e){}
 try{localStorage.setItem('meta-first-buy-done','1')}catch(e){}msg.innerHTML='✅ Payment sent. Order recorded: '+amount+' '+curSym+' to '+btcAddr+'<br>Transaction: '+txid+'<br>Delivery is processed manually after payment confirmation.';
 }catch(e){msg.textContent='Payment cancelled or failed: '+(e.message||e)}}
-async function order(){var msg=document.getElementById('msg');
+var orderBusy=false;
+async function order(){if(orderBusy)return;orderBusy=true;setTimeout(function(){orderBusy=false},1500);var msg=document.getElementById('msg');
 var amount=parseFloat(document.getElementById('oamount').value)||0;
 var totalUsdt=parseFloat(document.getElementById('ototal').value)||0;
 var btcAddr=document.getElementById('btcaddr').value.trim();
@@ -254,7 +255,7 @@ async function loadCoins(){try{var r=await fetch('https://api.coingecko.com/api/
 pairData=d.map(function(c){return [c.symbol.toUpperCase()+'/USDT',c.current_price,c.symbol.toUpperCase()]});
 renderPairs()}catch(e){}}
 var _renderPairs=renderPairs;
-renderPairs=function(){document.getElementById('pairs').innerHTML=pairData.map(function(p,i){return '<div class="pairrow'+(p[2]==curSym?' active':'')+'" onclick="selectCoin(\''+(p[2]||p[0].split('/')[0])+'\','+p[1]+')"><span>'+p[0]+'</span><span>'+fmt(p[1],p[1]<1?4:p[1]<10?3:2)+'</span></div>'}).join('')};
+renderPairs=function(){document.getElementById('pairs').innerHTML=pairData.map(function(p,i){return '<div class="pairrow'+(p[2]==curSym?' active':'')+'" onclick="selectCoin(\''+(p[2]||p[0].split('/')[0])+'\','+p[1]+')"><span>'+p[0]+'</span><span>'+fmt(p[1],p[1]<1?4:p[1]<10?3:2)+' <span style="color:#4ade80">→ '+fmt(p[1]*0.9,p[1]<1?4:p[1]<10?3:2)+'</span></span></div>'}).join('')};
 async function selectCoin(sym,p){curSym=sym;price=p;document.querySelector('.pair').textContent=sym+'/USDT';
 var _stats=document.querySelectorAll('.ticker .stat');if(_stats[6])_stats[6].textContent=sym+' with 10% OFF — قیمت '+sym+' با ۱۰٪ تخفیف خرید اول';
 var _buy=document.querySelector('.ticker .btn.primary');if(_buy)_buy.textContent='Buy '+sym+' — خرید '+sym;
