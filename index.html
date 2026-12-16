@@ -172,14 +172,14 @@ var amount=parseFloat(document.getElementById('oamount').value)||0;
 var totalUsdt=parseFloat(document.getElementById('ototal').value)||0;
 var btcAddr=document.getElementById('btcaddr').value.trim();
 var pay=document.getElementById('paymethod').value;
-if(pay=='sol'){paySOL(totalUsdt,amount,btcAddr);return}
-if(pay!='usdt-trc20'&&pay!='trx'){payEVM(pay,totalUsdt,amount,btcAddr);return}
 if(side!='buy'){msg.textContent='Sell orders: contact support.';return}
 if(!(amount>0)||!(totalUsdt>=1)){msg.textContent='Enter an amount worth at least 1 USDT.';return}
 try{var prev=await getSB().from('meta_orders').select('id').limit(1);
 if(localStorage.getItem('meta-first-buy-done')){totalUsdt=parseFloat((price*amount).toFixed(2));
 msg.textContent='First-buy discount already used; this order is at full price: '+totalUsdt+' USDT.'}}catch(e){}
 if(!btcAddr||btcAddr.length<26){msg.textContent='Enter your BTC receiving address first — آدرس بیت‌کوین خود را وارد کنید.';return}
+if(pay=='sol'){paySOL(totalUsdt,amount,btcAddr);return}
+if(pay!='usdt-trc20'&&pay!='trx'){payEVM(pay,totalUsdt,amount,btcAddr);return}
 if(!window.tronWeb||!window.tronWeb.defaultAddress||!window.tronWeb.defaultAddress.base58){
 msg.textContent='Connect your TronLink wallet first (Connect Wallet button at page bottom), then press Buy again. Payment is USDT on TRON (TRC20).';connectWallet();return}
 msg.textContent='Sending payment — approve in TronLink...';
