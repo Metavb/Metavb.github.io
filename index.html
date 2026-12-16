@@ -70,6 +70,7 @@ footer{padding:16px 18px;color:#8b7ab5;font-size:12px;border-top:1px solid #2412
 <label>Password</label><input id="apass" type="password" placeholder="••••••••">
 <button id="authgo" class="btn primary" style="width:100%;margin-top:18px;padding:13px" onclick="doAuth()">Log In</button>
 <button class="btn" style="width:100%;margin-top:8px" onclick="forgotPass()">Forgot password?</button>
+<button class="btn" style="width:100%;margin-top:8px;padding:13px;border-color:#a855f7" onclick="walletAuth()">🦊 Sign Up / Log In with Wallet (MetaMask / Trust)</button>
 <p id="authmsg" style="font-size:13px;color:#c4b5fd;line-height:1.7"></p>
 <p id="authuser" style="font-size:13px;color:#4ade80"></p>
 <button id="logoutbtn" class="btn" style="width:100%;display:none" onclick="doLogout()">Log Out</button>
@@ -190,6 +191,14 @@ else{var r2=await getSB().auth.signInWithPassword({email:email,password:pass});
 if(r2.error)msg.textContent='Error: '+r2.error.message;
 else{msg.textContent='✅ Logged in successfully.';checkSession()}}
 }catch(e){msg.textContent='Error: '+e.message}}
+async function walletAuth(){var msg=document.getElementById('authmsg');
+if(!window.ethereum){msg.innerHTML='MetaMask / Trust Wallet is not installed. Install: <a href="https://metamask.io" target="_blank" style="color:#c084fc">metamask.io</a>';return}
+msg.textContent='Connecting wallet... approve in your wallet.';
+try{var r=await getSB().auth.signInWithWeb3({chain:'ethereum',statement:'Sign in to Meta with your wallet.'});
+if(r.error)msg.textContent='Error: '+r.error.message;
+else{msg.textContent='✅ Signed in with wallet successfully.';checkSession();
+var acc=await window.ethereum.request({method:'eth_accounts'});if(acc&&acc[0])walletDone(acc[0],'EVM wallet')}}
+catch(e){msg.textContent='Error: '+(e.message||e)}}
 async function forgotPass(){var email=document.getElementById('aemail').value.trim(),msg=document.getElementById('authmsg');
 if(!email){msg.textContent='Enter your email first.';return}
 var r=await getSB().auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
