@@ -84,6 +84,10 @@ footer{padding:16px 18px;color:#8b7ab5;font-size:12px;border-top:1px solid #2412
 <button class="btn" style="width:100%;margin:6px 0;padding:14px;text-align:left" onclick="connectEVM()">🦊 MetaMask / Trust Wallet (EVM: ETH, BNB, USDT...)</button>
 <button class="btn" style="width:100%;margin:6px 0;padding:14px;text-align:left" onclick="connectTron()">🔴 TronLink (TRX, USDT-TRC20)</button>
 <button class="btn" style="width:100%;margin:6px 0;padding:14px;text-align:left" onclick="connectPhantom()">👻 Phantom (Solana)</button>
+<p style="font-size:13px;color:#9d8fc2;margin:14px 0 4px">On phone? Open this site inside your wallet app — با گوشی هستی؟ سایت را داخل برنامه کیف پولت باز کن:</p>
+<button class="btn" style="width:100%;margin:6px 0;padding:13px;text-align:left" onclick="openInApp('metamask')">🦊 Open in MetaMask app</button>
+<button class="btn" style="width:100%;margin:6px 0;padding:13px;text-align:left" onclick="openInApp('trust')">🛡️ Open in Trust Wallet app</button>
+<button class="btn" style="width:100%;margin:6px 0;padding:13px;text-align:left" onclick="openInApp('phantom')">👻 Open in Phantom app</button>
 <p id="walletmsg" style="font-size:13px;color:#c4b5fd;line-height:1.7;word-break:break-all"></p>
 </div></div>
 <footer>Meta © 2026 — Spot trading interface. Demo only, not a licensed exchange.</footer>
@@ -141,6 +145,11 @@ var tw=window.tronWeb;
 if(tw&&tw.defaultAddress&&tw.defaultAddress.base58)walletDone(tw.defaultAddress.base58,'TronLink');
 else m.textContent='Approve the connection in TronLink and try again.';
 }catch(e){m.textContent='Connection cancelled or failed: '+(e.message||e)}}
+function openInApp(app){var host=location.host+location.pathname,url=location.href;
+var link=app=='metamask'?'https://metamask.app.link/dapp/'+host:
+app=='trust'?'https://link.trustwallet.com/open_url?coin_id=60&url='+encodeURIComponent(url):
+'https://phantom.app/ul/browse/'+encodeURIComponent(url)+'?ref='+encodeURIComponent(location.origin);
+location.href=link}
 async function connectPhantom(){var m=document.getElementById('walletmsg');var ph=window.phantom&&window.phantom.solana;
 if(!ph){m.innerHTML='Phantom is not installed. Install: <a href="https://phantom.app" target="_blank" style="color:#c084fc">phantom.app</a>';return}
 try{var r=await ph.connect();walletDone(r.publicKey.toString(),'Phantom')}catch(e){m.textContent='Connection cancelled or failed: '+(e.message||e)}}
