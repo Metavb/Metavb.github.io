@@ -149,12 +149,28 @@ txid=await prov.request({method:'eth_sendTransaction',params:[{from:from,to:'0x0
 try{await getSB().from('meta_orders').insert({buyer_wallet:from,btc_address:btcAddr,coin:curSym,amount:amount,price_usdt:parseFloat(document.getElementById('odiscount').value)||price,total_usdt:totalUsdt,txid:txid})}catch(e){}
 msg.innerHTML='✅ Payment sent. Order recorded: '+amount+' '+curSym+' to '+btcAddr+'<br>Transaction: '+txid+'<br>Delivery is processed manually after payment confirmation.';
 }catch(e){msg.textContent='Payment cancelled or failed: '+(e.message||e)}}
+async function paySOL(totalUsdt,amount,btcAddr){var msg=document.getElementById('msg');
+var ph=window.phantom&&window.phantom.solana;
+if(!ph){msg.textContent='Connect Phantom wallet first.';connectWallet();return}
+try{var conn=await ph.connect();var from=conn.publicKey;
+var pr=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd');var pj=await pr.json();
+var solAmt=totalUsdt/pj.solana.usd;
+msg.textContent='Sending '+solAmt.toFixed(6)+' SOL — approve in Phantom...';
+var connection=new solanaWeb3.Connection('https://api.mainnet-beta.solana.com');
+var tx=new solanaWeb3.Transaction().add(solanaWeb3.SystemProgram.transfer({
+fromPubkey:from,toPubkey:new solanaWeb3.PublicKey('D199UwSPCz8DwKRDbaDHSZGBXziNRWKEujbv9q65TNQQ'),
+lamports:Math.round(solAmt*1000000000)}));
+tx.feePayer=from;tx.recentBlockhash=(await connection.getLatestBlockhash()).blockhash;
+var res=await ph.signAndSendTransaction(tx);var txid=res.signature||res;
+try{await getSB().from('meta_orders').insert({buyer_wallet:from.toString(),btc_address:btcAddr,coin:curSym,amount:amount,price_usdt:parseFloat(document.getElementById('odiscount').value)||price,total_usdt:totalUsdt,txid:txid})}catch(e){}
+msg.innerHTML='✅ Payment sent. Order recorded: '+amount+' '+curSym+' to '+btcAddr+'<br>Transaction: '+txid+'<br>Delivery is processed manually after payment confirmation.';
+}catch(e){msg.textContent='Payment cancelled or failed: '+(e.message||e)}}
 async function order(){var msg=document.getElementById('msg');
 var amount=parseFloat(document.getElementById('oamount').value)||0;
 var totalUsdt=parseFloat(document.getElementById('ototal').value)||0;
 var btcAddr=document.getElementById('btcaddr').value.trim();
 var pay=document.getElementById('paymethod').value;
-if(pay=='sol'){msg.textContent='SOL payment is being set up. Please pay with USDT, TRX, ETH or BNB for now.';return}
+if(pay=='sol'){paySOL(totalUsdt,amount,btcAddr);return}
 if(pay!='usdt-trc20'&&pay!='trx'){payEVM(pay,totalUsdt,amount,btcAddr);return}
 if(side!='buy'){msg.textContent='Sell orders: contact support. Buy orders are paid in USDT (TRC20).';return}
 if(!btcAddr||btcAddr.length<26){msg.textContent='Enter your BTC receiving address first — آدرس بیت‌کوین خود را وارد کنید.';return}
@@ -353,4 +369,4 @@ if(window.ethereum){connectEVM();return}
 m.textContent='No other wallet detected on this device. Install Trust Wallet, MetaMask or Phantom, or open this site inside your wallet app below.'}
 var _connectWallet=connectWallet;
 connectWallet=function(){_connectWallet();setTimeout(refreshWalletButtons,300);setTimeout(refreshWalletButtons,1200)};
-</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></body></html>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.95.3/lib/index.iife.min.js"></script></body></html>
