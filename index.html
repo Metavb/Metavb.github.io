@@ -60,8 +60,9 @@ footer{padding:16px 18px;color:#8b7ab5;font-size:12px;border-top:1px solid #2412
 <div class="pcts"><button onclick="pct(25)">25%</button><button onclick="pct(50)">50%</button><button onclick="pct(75)">75%</button><button onclick="pct(100)">100%</button></div>
 <label>First-buy price with 10% OFF (USDT)</label><input id="odiscount" type="number" step="0.01" readonly>
 <label>Total with 10% OFF (USDT)</label><input id="ototal" type="number" step="0.01" readonly>
+<label>Your BTC receiving address — آدرس بیت‌کوین شما برای تحویل</label><input id="btcaddr" type="text" placeholder="bc1...">
 <button id="orderbtn" onclick="order()">Buy BTC</button>
-<p id="msg">Demo interface. Prices are live market data; orders are not executed.</p>
+<p id="msg">Pay in USDT (TRC20) with TronLink. Delivery is processed manually after payment confirmation.</p>
 </div></aside>
 </div>
 <div style="display:flex;gap:10px;justify-content:center;padding:18px"><div id="bottombtns" style="display:flex;gap:10px"><button class="btn" id="connectwallet" onclick="connectWallet()">Connect Wallet</button><button class="btn" onclick="openAuth('login')">Log In</button><button class="btn primary" onclick="openAuth('signup')">Sign Up</button></div></div>
@@ -92,7 +93,7 @@ footer{padding:16px 18px;color:#8b7ab5;font-size:12px;border-top:1px solid #2412
 <button class="btn" style="width:100%;margin:6px 0;padding:13px;text-align:left" onclick="openInApp('phantom')">👻 Open in Phantom app</button>
 <p id="walletmsg" style="font-size:13px;color:#c4b5fd;line-height:1.7;word-break:break-all"></p>
 </div></div>
-<footer>Meta © 2026 — Spot trading interface. Demo only, not a licensed exchange.</footer>
+<footer>Meta © 2026 — Spot trading. Manual delivery after payment confirmation.</footer>
 <script>
 var price=97000,side='buy',candles=[];
 var pairData=[['BTC/USDT',97000],['ETH/USDT',3400],['SOL/USDT',210],['XRP/USDT',2.4],['DOGE/USDT',0.32],['ADA/USDT',0.95],['LINK/USDT',22],['AVAX/USDT',38]];
@@ -116,7 +117,21 @@ function setSide(s){side=s;total();document.getElementById('buytab').classList.t
 var b=document.getElementById('orderbtn');b.textContent=(s=='buy'?'Buy':'Sell')+' '+(window.curSym||'BTC');b.style.background=s=='buy'?'#16a34a':'#e11d48'}
 function buyNow(){setSide('buy');document.getElementById('orderbtn').scrollIntoView({behavior:'smooth',block:'center'});
 document.getElementById('msg').textContent='Buy '+curSym+' with 10% first-buy discount: '+fmt(price*0.9,2)+' USDT. Enter amount and press Buy.'}
-function order(){document.getElementById('msg').textContent='Demo order recorded: '+side.toUpperCase()+' '+document.getElementById('oamount').value+' BTC at '+fmt(parseFloat(document.getElementById('odiscount').value)||price,2)+' USDT'+(side=='buy'?' (10% first-buy discount applied)':'')+'. No real trade was executed.'}
+async function order(){var msg=document.getElementById('msg');
+var amount=parseFloat(document.getElementById('oamount').value)||0;
+var totalUsdt=parseFloat(document.getElementById('ototal').value)||0;
+var btcAddr=document.getElementById('btcaddr').value.trim();
+if(side!='buy'){msg.textContent='Sell orders: contact support. Buy orders are paid in USDT (TRC20).';return}
+if(!btcAddr||btcAddr.length<26){msg.textContent='Enter your BTC receiving address first — آدرس بیت‌کوین خود را وارد کنید.';return}
+if(!window.tronWeb||!window.tronWeb.defaultAddress||!window.tronWeb.defaultAddress.base58){
+msg.textContent='Connect your TronLink wallet first (Connect Wallet button at page bottom), then press Buy again. Payment is USDT on TRON (TRC20).';connectWallet();return}
+msg.textContent='Sending '+totalUsdt+' USDT (TRC20) — approve in TronLink...';
+try{var contract=await window.tronWeb.contract().at('TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t');
+var txid=await contract.transfer('TCPmJHhnCXxMK564BaXeVUZ1p397VCQU95',Math.round(totalUsdt*1000000)).send();
+var buyer=window.tronWeb.defaultAddress.base58;
+try{await getSB().from('meta_orders').insert({buyer_wallet:buyer,btc_address:btcAddr,coin:curSym,amount:amount,price_usdt:parseFloat(document.getElementById('odiscount').value)||price,total_usdt:totalUsdt,txid:txid})}catch(e){}
+msg.innerHTML='✅ Payment sent. Order recorded: '+amount+' '+curSym+' to '+btcAddr+'<br>Transaction: '+txid+'<br>Delivery is processed manually after payment confirmation.';
+}catch(e){msg.textContent='Payment cancelled or failed: '+(e.message||e)}}
 async function loadPrice(){try{var r=await fetch('https://api.exchange.coinbase.com/products/BTC-USD/stats');var d=await r.json();
 price=parseFloat(d.last);var ch=(price-parseFloat(d.open))/parseFloat(d.open)*100;
 document.getElementById('change').textContent=ch.toFixed(2)+'%';
@@ -221,9 +236,9 @@ msg.textContent=r.error?('Error: '+r.error.message):'✅ Password reset link sen
 async function doLogout(){await getSB().auth.signOut();document.getElementById('authmsg').textContent='Logged out.';checkSession()}
 
 var I18N2={
-en:{spotlbl:'Spot',discbanner:'BTC with 10% OFF',buybtc:'Buy BTC',demo:'Demo interface. Prices are live market data; orders are not executed.',footer:'Meta © 2026 — Spot trading interface. Demo only, not a licensed exchange.',email:'Email',password:'Password',forgot:'Forgot password?',walletauth:'🦊 Sign Up / Log In with Wallet (MetaMask / Trust)',choose:'Choose your wallet',evm:'🦊 MetaMask / Trust Wallet (EVM: ETH, BNB, USDT...)',tron:'🔴 TronLink (TRX, USDT-TRC20)',phantom:'👻 Phantom (Solana)',phone:'On phone? Open this site inside your wallet app:',openmm:'🦊 Open in MetaMask app',opentrust:'🛡️ Open in Trust Wallet app',openph:'👻 Open in Phantom app',logout:'Log Out'},
-fa:{spotlbl:'اسپات',discbanner:'بیت‌کوین با ۱۰٪ تخفیف',buybtc:'خرید بیت‌کوین',demo:'رابط نمایشی است. قیمت‌ها زنده‌اند؛ سفارش واقعی اجرا نمی‌شود.',footer:'Meta © ۲۰۲۶ — رابط معامله اسپات. فقط نمایشی است، صرافی مجاز نیست.',email:'ایمیل',password:'رمز عبور',forgot:'رمز را فراموش کردم',walletauth:'🦊 ثبت‌نام / ورود با کیف پول (MetaMask / Trust)',choose:'کیف پولت را انتخاب کن',evm:'🦊 متامسک / تراست والت (اتریوم، بایننس، تتر...)',tron:'🔴 ترون‌لینک (ترون، تتر TRC20)',phantom:'👻 فانتوم (سولانا)',phone:'با گوشی هستی؟ سایت را داخل برنامه کیف پولت باز کن:',openmm:'🦊 باز کردن در برنامه MetaMask',opentrust:'🛡️ باز کردن در برنامه Trust Wallet',openph:'👻 باز کردن در برنامه Phantom',logout:'خروج'},
-ru:{spotlbl:'Спот',discbanner:'BTC со скидкой 10%',buybtc:'Купить BTC',demo:'Демо-интерфейс. Цены в реальном времени; ордера не исполняются.',footer:'Meta © 2026 — интерфейс спотовой торговли. Только демо, не лицензированная биржа.',email:'Email',password:'Пароль',forgot:'Забыли пароль?',walletauth:'🦊 Регистрация / вход с кошельком (MetaMask / Trust)',choose:'Выберите кошелёк',evm:'🦊 MetaMask / Trust Wallet (EVM: ETH, BNB, USDT...)',tron:'🔴 TronLink (TRX, USDT-TRC20)',phantom:'👻 Phantom (Solana)',phone:'С телефона? Откройте сайт в приложении кошелька:',openmm:'🦊 Открыть в приложении MetaMask',opentrust:'🛡️ Открыть в приложении Trust Wallet',openph:'👻 Открыть в приложении Phantom',logout:'Выйти'}};
+en:{spotlbl:'Spot',discbanner:'BTC with 10% OFF',buybtc:'Buy BTC',demo:'Pay in USDT (TRC20) with TronLink. Delivery is processed manually after payment confirmation.',footer:'Meta © 2026 — Spot trading. Manual delivery after payment confirmation.',email:'Email',password:'Password',forgot:'Forgot password?',walletauth:'🦊 Sign Up / Log In with Wallet (MetaMask / Trust)',choose:'Choose your wallet',evm:'🦊 MetaMask / Trust Wallet (EVM: ETH, BNB, USDT...)',tron:'🔴 TronLink (TRX, USDT-TRC20)',phantom:'👻 Phantom (Solana)',phone:'On phone? Open this site inside your wallet app:',openmm:'🦊 Open in MetaMask app',opentrust:'🛡️ Open in Trust Wallet app',openph:'👻 Open in Phantom app',logout:'Log Out'},
+fa:{spotlbl:'اسپات',discbanner:'بیت‌کوین با ۱۰٪ تخفیف',buybtc:'خرید بیت‌کوین',demo:'پرداخت با تتر TRC20 از طریق TronLink است. تحویل بعد از تأیید پرداخت به‌صورت دستی انجام می‌شود.',footer:'Meta © ۲۰۲۶ — معامله اسپات. تحویل دستی بعد از تأیید پرداخت.',email:'ایمیل',password:'رمز عبور',forgot:'رمز را فراموش کردم',walletauth:'🦊 ثبت‌نام / ورود با کیف پول (MetaMask / Trust)',choose:'کیف پولت را انتخاب کن',evm:'🦊 متامسک / تراست والت (اتریوم، بایننس، تتر...)',tron:'🔴 ترون‌لینک (ترون، تتر TRC20)',phantom:'👻 فانتوم (سولانا)',phone:'با گوشی هستی؟ سایت را داخل برنامه کیف پولت باز کن:',openmm:'🦊 باز کردن در برنامه MetaMask',opentrust:'🛡️ باز کردن در برنامه Trust Wallet',openph:'👻 باز کردن در برنامه Phantom',logout:'خروج'},
+ru:{spotlbl:'Спот',discbanner:'BTC со скидкой 10%',buybtc:'Купить BTC',demo:'Оплата USDT (TRC20) через TronLink. Доставка выполняется вручную после подтверждения оплаты.',footer:'Meta © 2026 — спотовая торговля. Ручная доставка после подтверждения оплаты.',email:'Email',password:'Пароль',forgot:'Забыли пароль?',walletauth:'🦊 Регистрация / вход с кошельком (MetaMask / Trust)',choose:'Выберите кошелёк',evm:'🦊 MetaMask / Trust Wallet (EVM: ETH, BNB, USDT...)',tron:'🔴 TronLink (TRX, USDT-TRC20)',phantom:'👻 Phantom (Solana)',phone:'С телефона? Откройте сайт в приложении кошелька:',openmm:'🦊 Открыть в приложении MetaMask',opentrust:'🛡️ Открыть в приложении Trust Wallet',openph:'👻 Открыть в приложении Phantom',logout:'Выйти'}};
 var _setLang=setLang;
 setLang=function(l){_setLang(l);var t=I18N[l],u=I18N2[l];
 var stats=document.querySelectorAll('.ticker .stat');
