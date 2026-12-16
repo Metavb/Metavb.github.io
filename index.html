@@ -31,7 +31,8 @@ footer{padding:16px 18px;color:#8b7ab5;font-size:12px;border-top:1px solid #2412
 </style></head><body>
 <header><div class="logo">Meta</div>
 <nav><a href="#">Trade</a><a href="#">Spot</a><a href="#">Markets</a><a href="#">Earn</a><a href="#">Learn</a></nav>
-<div class="headbtns"><button class="btn">Log In</button><button class="btn primary">Sign Up</button></div></header>
+<div class="headbtns"><button class="btn" id="connectwallet" onclick="connectWallet()">Connect Wallet</button><button class="btn">Log In</button><button class="btn primary">Sign Up</button></div></header>
+<div style="background:linear-gradient(90deg,#4c1d95,#7c3aed);text-align:center;padding:10px;font-weight:700">🎉 First purchase: 20% OFF — خرید اول با ۲۰٪ تخفیف</div>
 <div class="ticker">
 <div><div class="pair">BTC / USDT</div><div class="stat">Spot</div></div>
 <div><div class="price" id="lastprice">—</div><div class="stat">Last Price</div></div>
@@ -50,7 +51,8 @@ footer{padding:16px 18px;color:#8b7ab5;font-size:12px;border-top:1px solid #2412
 <label>Price (USDT)</label><input id="oprice" type="number" step="0.01">
 <label>Amount (BTC)</label><input id="oamount" type="number" step="0.0001" value="0.001" oninput="total()">
 <div class="pcts"><button onclick="pct(25)">25%</button><button onclick="pct(50)">50%</button><button onclick="pct(75)">75%</button><button onclick="pct(100)">100%</button></div>
-<label>Total (USDT)</label><input id="ototal" type="number" step="0.01" readonly>
+<label>First-buy price with 20% OFF (USDT)</label><input id="odiscount" type="number" step="0.01" readonly>
+<label>Total with 20% OFF (USDT)</label><input id="ototal" type="number" step="0.01" readonly>
 <button id="orderbtn" onclick="order()">Buy BTC</button>
 <p id="msg">Demo interface. Prices are live market data; orders are not executed.</p>
 </div></aside>
@@ -73,11 +75,11 @@ var bw=W/candles.length;
 candles.forEach(function(c,i){var cx=i*bw+bw/2,y=function(v){return H-(v-lo)/(hi-lo)*H};var up=c.c>=c.o;x.strokeStyle=up?'#22c55e':'#f43f5e';x.fillStyle=x.strokeStyle;
 x.beginPath();x.moveTo(cx,y(c.h));x.lineTo(cx,y(c.l));x.stroke();var t=y(Math.max(c.o,c.c)),bt=y(Math.min(c.o,c.c));x.fillRect(i*bw+2,t,Math.max(3,bw-4),Math.max(2,bt-t))});
 var ly=H-(price-lo)/(hi-lo)*H;x.strokeStyle='#c084fc';x.setLineDash([5,5]);x.beginPath();x.moveTo(0,ly);x.lineTo(W,ly);x.stroke();x.setLineDash([])}
-function total(){var p=parseFloat(document.getElementById('oprice').value)||price,a=parseFloat(document.getElementById('oamount').value)||0;document.getElementById('ototal').value=(p*a).toFixed(2)}
+function total(){var p=parseFloat(document.getElementById('oprice').value)||price,a=parseFloat(document.getElementById('oamount').value)||0;var dp=side=='buy'?p*0.8:p;document.getElementById('odiscount').value=dp.toFixed(2);document.getElementById('ototal').value=(dp*a).toFixed(2)}
 function pct(n){document.getElementById('oamount').value=(0.01*n/100).toFixed(4);total()}
-function setSide(s){side=s;document.getElementById('buytab').classList.toggle('active',s=='buy');document.getElementById('selltab').classList.toggle('active',s=='sell');
+function setSide(s){side=s;total();document.getElementById('buytab').classList.toggle('active',s=='buy');document.getElementById('selltab').classList.toggle('active',s=='sell');
 var b=document.getElementById('orderbtn');b.textContent=(s=='buy'?'Buy':'Sell')+' BTC';b.style.background=s=='buy'?'#16a34a':'#e11d48'}
-function order(){document.getElementById('msg').textContent='Demo order recorded: '+side.toUpperCase()+' '+document.getElementById('oamount').value+' BTC at '+fmt(parseFloat(document.getElementById('oprice').value)||price,2)+' USDT. No real trade was executed.'}
+function order(){document.getElementById('msg').textContent='Demo order recorded: '+side.toUpperCase()+' '+document.getElementById('oamount').value+' BTC at '+fmt(parseFloat(document.getElementById('odiscount').value)||price,2)+' USDT'+(side=='buy'?' (20% first-buy discount applied)':'')+'. No real trade was executed.'}
 async function loadPrice(){try{var r=await fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT');var d=await r.json();
 price=parseFloat(d.lastPrice);document.getElementById('change').textContent=parseFloat(d.priceChangePercent).toFixed(2)+'%';
 document.getElementById('change').className=parseFloat(d.priceChangePercent)>=0?'up':'down';
@@ -89,4 +91,12 @@ seed();renderPairs();renderBook();draw();total()}
 loadPrice();setInterval(loadPrice,30000);
 setInterval(function(){price*=1+(Math.random()-0.5)*0.0004;document.getElementById('lastprice').textContent=fmt(price,2);
 var c=candles[candles.length-1];if(c){c.c=price;c.h=Math.max(c.h,price);c.l=Math.min(c.l,price)}renderBook();draw()},2500);
+var myWallet=null;
+async function connectWallet(){var b=document.getElementById('connectwallet'),msg=document.getElementById('msg');
+if(!window.tronLink&&!window.tronWeb){msg.innerHTML='TronLink wallet is not installed on this browser. Install it first: <a href="https://www.tronlink.org" target="_blank" style="color:#c084fc">tronlink.org</a>';return}
+try{if(window.tronLink&&window.tronLink.request){await window.tronLink.request({method:'tron_requestAccounts'})}
+var tw=window.tronWeb;
+if(tw&&tw.defaultAddress&&tw.defaultAddress.base58){myWallet=tw.defaultAddress.base58;b.textContent=myWallet.slice(0,6)+'...'+myWallet.slice(-4);msg.textContent='Wallet connected ✅ '+myWallet}
+else msg.textContent='Wallet not connected; approve the connection in TronLink and try again.';
+}catch(e){msg.textContent='Wallet connection cancelled or failed: '+(e.message||e)}}
 </script></body></html>
