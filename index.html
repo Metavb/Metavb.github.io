@@ -164,7 +164,7 @@ window.addEventListener('load',function(){setTimeout(refreshVb,600)});
 <div id="authform">
 <input id="authemail" type="email" placeholder="ایمیل" dir="ltr" style="width:80%"><br><br>
 <input id="authpass" type="password" placeholder="رمز عبور (حداقل ۶ حرف)" style="width:80%"><br><br>
-<button onclick="signUp()">ثبت‌نام فوری</button> <button onclick="signIn()">ورود</button>
+<button onclick="signUp()">ثبت‌نام</button> <button onclick="signIn()">ورود</button>
 </div>
 <button id="signout" onclick="signOut()" style="display:none">خروج</button>
 <p id="authmsg" style="opacity:.9"></p></section>
@@ -174,9 +174,9 @@ var sb=window.supabase.createClient('https://eghojluowfcofbtpefyo.supabase.co','
 function authMsg(m){document.getElementById('authmsg').textContent=m}
 async function signUp(){var e=document.getElementById('authemail').value.trim(),p=document.getElementById('authpass').value;
 if(!e||p.length<6){authMsg('ایمیل و رمز عبور حداقل ۶ حرفی را وارد کن.');return}
-var r=await sb.auth.signUp({email:e,password:p});
+var r=await sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:location.origin+location.pathname}});
 if(r.error){authMsg('خطا: '+r.error.message);return}
-authMsg('ثبت‌نام انجام شد و وارد شدی ✅');refreshAuth();if(window.refreshVb)refreshVb()}
+authMsg(r.data.session?'ثبت‌نام انجام شد و وارد شدی ✅':'ثبت‌نام انجام شد؛ لینک تأیید به ایمیلت فرستاده شد. روی لینک داخل ایمیل بزن تا حسابت فعال و وارد شوی.');refreshAuth()}
 async function signIn(){var e=document.getElementById('authemail').value.trim(),p=document.getElementById('authpass').value;
 var r=await sb.auth.signInWithPassword({email:e,password:p});
 if(r.error){authMsg('خطا: '+r.error.message);return}
