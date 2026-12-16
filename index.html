@@ -29,10 +29,15 @@ input{width:100%;padding:12px;border-radius:8px;border:1px solid #3b1d63;backgro
 footer{padding:16px 18px;color:#8b7ab5;font-size:12px;border-top:1px solid #24123d}
 @media(max-width:1000px){.layout{grid-template-columns:1fr}nav{display:none}#chart{height:380px}}
 </style></head><body>
-<header><div class="logo">Meta</div>
+<header><div style="position:relative"><button class="btn" id="langbtn" onclick="toggleLang()">🌐 EN ▾</button>
+<div id="langmenu" style="display:none;position:absolute;top:44px;left:0;background:#14092a;border:1px solid #7c3aed;border-radius:10px;padding:6px;z-index:20;min-width:150px">
+<button class="btn" style="display:block;width:100%;margin:2px 0" onclick="setLang('en')">English</button>
+<button class="btn" style="display:block;width:100%;margin:2px 0" onclick="setLang('fa')">فارسی</button>
+<button class="btn" style="display:block;width:100%;margin:2px 0" onclick="setLang('ru')">Русский</button>
+</div></div><div class="logo">Meta</div>
 <nav><a href="#">Trade</a><a href="#">Spot</a><a href="#">Markets</a><a href="#">Earn</a><a href="#">Learn</a></nav>
 <div class="headbtns"><button class="btn" id="connectwallet" onclick="connectWallet()">Connect Wallet</button><button class="btn">Log In</button><button class="btn primary">Sign Up</button></div></header>
-<div style="background:linear-gradient(90deg,#4c1d95,#7c3aed);text-align:center;padding:10px;font-weight:700">🎉 First purchase: 20% OFF — خرید اول با ۲۰٪ تخفیف</div>
+<div style="background:linear-gradient(90deg,#4c1d95,#7c3aed);text-align:center;padding:10px;font-weight:700">🎉 First purchase: 10% OFF — خرید اول با ۱۰٪ تخفیف</div>
 <div class="ticker">
 <div><div class="pair">BTC / USDT</div><div class="stat">Spot</div></div>
 <div><div class="price" id="lastprice">—</div><div class="stat">Last Price</div></div>
@@ -42,7 +47,7 @@ footer{padding:16px 18px;color:#8b7ab5;font-size:12px;border-top:1px solid #2412
 <div class="stat">24h Volume<b id="volume">—</b></div>
 </div>
 <div class="layout">
-<aside class="panel"><h3>Markets</h3><div id="pairs"></div></aside>
+<aside class="panel"><h3>Markets</h3><div id="pairs" style="max-height:760px;overflow:auto"></div></aside>
 <main class="panel"><h3>BTC/USDT Chart</h3><canvas id="chart" width="1000" height="520"></canvas></main>
 <aside>
 <div class="panel" style="margin-bottom:8px"><h3>Order Book</h3><div id="asks"></div><div class="price" id="midprice" style="font-size:17px;margin:8px 0">—</div><div id="bids"></div></div>
@@ -51,8 +56,8 @@ footer{padding:16px 18px;color:#8b7ab5;font-size:12px;border-top:1px solid #2412
 <label>Price (USDT)</label><input id="oprice" type="number" step="0.01">
 <label>Amount (BTC)</label><input id="oamount" type="number" step="0.0001" value="0.001" oninput="total()">
 <div class="pcts"><button onclick="pct(25)">25%</button><button onclick="pct(50)">50%</button><button onclick="pct(75)">75%</button><button onclick="pct(100)">100%</button></div>
-<label>First-buy price with 20% OFF (USDT)</label><input id="odiscount" type="number" step="0.01" readonly>
-<label>Total with 20% OFF (USDT)</label><input id="ototal" type="number" step="0.01" readonly>
+<label>First-buy price with 10% OFF (USDT)</label><input id="odiscount" type="number" step="0.01" readonly>
+<label>Total with 10% OFF (USDT)</label><input id="ototal" type="number" step="0.01" readonly>
 <button id="orderbtn" onclick="order()">Buy BTC</button>
 <p id="msg">Demo interface. Prices are live market data; orders are not executed.</p>
 </div></aside>
@@ -75,11 +80,11 @@ var bw=W/candles.length;
 candles.forEach(function(c,i){var cx=i*bw+bw/2,y=function(v){return H-(v-lo)/(hi-lo)*H};var up=c.c>=c.o;x.strokeStyle=up?'#22c55e':'#f43f5e';x.fillStyle=x.strokeStyle;
 x.beginPath();x.moveTo(cx,y(c.h));x.lineTo(cx,y(c.l));x.stroke();var t=y(Math.max(c.o,c.c)),bt=y(Math.min(c.o,c.c));x.fillRect(i*bw+2,t,Math.max(3,bw-4),Math.max(2,bt-t))});
 var ly=H-(price-lo)/(hi-lo)*H;x.strokeStyle='#c084fc';x.setLineDash([5,5]);x.beginPath();x.moveTo(0,ly);x.lineTo(W,ly);x.stroke();x.setLineDash([])}
-function total(){var p=parseFloat(document.getElementById('oprice').value)||price,a=parseFloat(document.getElementById('oamount').value)||0;var dp=side=='buy'?p*0.8:p;document.getElementById('odiscount').value=dp.toFixed(2);document.getElementById('ototal').value=(dp*a).toFixed(2)}
+function total(){var p=parseFloat(document.getElementById('oprice').value)||price,a=parseFloat(document.getElementById('oamount').value)||0;var dp=side=='buy'?p*0.9:p;document.getElementById('odiscount').value=dp.toFixed(2);document.getElementById('ototal').value=(dp*a).toFixed(2)}
 function pct(n){document.getElementById('oamount').value=(0.01*n/100).toFixed(4);total()}
 function setSide(s){side=s;total();document.getElementById('buytab').classList.toggle('active',s=='buy');document.getElementById('selltab').classList.toggle('active',s=='sell');
-var b=document.getElementById('orderbtn');b.textContent=(s=='buy'?'Buy':'Sell')+' BTC';b.style.background=s=='buy'?'#16a34a':'#e11d48'}
-function order(){document.getElementById('msg').textContent='Demo order recorded: '+side.toUpperCase()+' '+document.getElementById('oamount').value+' BTC at '+fmt(parseFloat(document.getElementById('odiscount').value)||price,2)+' USDT'+(side=='buy'?' (20% first-buy discount applied)':'')+'. No real trade was executed.'}
+var b=document.getElementById('orderbtn');b.textContent=(s=='buy'?'Buy':'Sell')+' '+(window.curSym||'BTC');b.style.background=s=='buy'?'#16a34a':'#e11d48'}
+function order(){document.getElementById('msg').textContent='Demo order recorded: '+side.toUpperCase()+' '+document.getElementById('oamount').value+' BTC at '+fmt(parseFloat(document.getElementById('odiscount').value)||price,2)+' USDT'+(side=='buy'?' (10% first-buy discount applied)':'')+'. No real trade was executed.'}
 async function loadPrice(){try{var r=await fetch('https://api.exchange.coinbase.com/products/BTC-USD/stats');var d=await r.json();
 price=parseFloat(d.last);var ch=(price-parseFloat(d.open))/parseFloat(d.open)*100;
 document.getElementById('change').textContent=ch.toFixed(2)+'%';
@@ -100,4 +105,35 @@ var tw=window.tronWeb;
 if(tw&&tw.defaultAddress&&tw.defaultAddress.base58){myWallet=tw.defaultAddress.base58;b.textContent=myWallet.slice(0,6)+'...'+myWallet.slice(-4);msg.textContent='Wallet connected ✅ '+myWallet}
 else msg.textContent='Wallet not connected; approve the connection in TronLink and try again.';
 }catch(e){msg.textContent='Wallet connection cancelled or failed: '+(e.message||e)}}
+var I18N={
+en:{trade:'Trade',spot:'Spot',markets:'Markets',earn:'Earn',learn:'Learn',login:'Log In',signup:'Sign Up',connect:'Connect Wallet',banner:'🎉 First purchase: 10% OFF',last:'Last Price',change:'24h Change',high:'24h High',low:'24h Low',volume:'24h Volume',chart:'Chart',book:'Order Book',buy:'Buy',sell:'Sell',price:'Price (USDT)',amount:'Amount',disc:'First-buy price with 10% OFF (USDT)',total:'Total with 10% OFF (USDT)'},
+fa:{trade:'معامله',spot:'اسپات',markets:'بازارها',earn:'درآمد',learn:'آموزش',login:'ورود',signup:'ثبت‌نام',connect:'وصل کردن کیف پول',banner:'🎉 خرید اول با ۱۰٪ تخفیف',last:'آخرین قیمت',change:'تغییر ۲۴ ساعته',high:'بیشترین ۲۴ ساعته',low:'کمترین ۲۴ ساعته',volume:'حجم ۲۴ ساعته',chart:'نمودار',book:'دفتر سفارش',buy:'خرید',sell:'فروش',price:'قیمت (تتر)',amount:'مقدار',disc:'قیمت خرید اول با ۱۰٪ تخفیف (تتر)',total:'مجموع با ۱۰٪ تخفیف (تتر)'},
+ru:{trade:'Торговля',spot:'Спот',markets:'Рынки',earn:'Заработок',learn:'Обучение',login:'Войти',signup:'Регистрация',connect:'Подключить кошелёк',banner:'🎉 Первая покупка: скидка 10%',last:'Последняя цена',change:'Изменение за 24ч',high:'Макс. за 24ч',low:'Мин. за 24ч',volume:'Объём за 24ч',chart:'График',book:'Стакан ордеров',buy:'Купить',sell:'Продать',price:'Цена (USDT)',amount:'Количество',disc:'Цена первой покупки со скидкой 10% (USDT)',total:'Итого со скидкой 10% (USDT)'}};
+function toggleLang(){var m=document.getElementById('langmenu');m.style.display=m.style.display=='block'?'none':'block'}
+function setLang(l){var t=I18N[l];document.documentElement.lang=l;document.documentElement.dir=l=='fa'?'rtl':'ltr';
+document.getElementById('langbtn').textContent='🌐 '+l.toUpperCase()+' ▾';document.getElementById('langmenu').style.display='none';
+var nav=document.querySelectorAll('nav a');[t.trade,t.spot,t.markets,t.earn,t.learn].forEach(function(v,i){if(nav[i])nav[i].textContent=v});
+var hb=document.querySelectorAll('.headbtns .btn');if(hb[0]&&!myWallet)hb[0].textContent=t.connect;if(hb[1])hb[1].textContent=t.login;if(hb[2])hb[2].textContent=t.signup;
+var banner=document.querySelector('div[style*="linear-gradient(90deg,#4c1d95"]');if(banner)banner.textContent=t.banner;
+var stats=document.querySelectorAll('.ticker .stat');if(stats[1])stats[1].lastChild.textContent=t.last;
+var labels=document.querySelectorAll('label');if(labels[0])labels[0].textContent=t.price;if(labels[1])labels[1].textContent=t.amount+' ('+curSym+')';if(labels[2])labels[2].textContent=t.disc;if(labels[3])labels[3].textContent=t.total;
+document.getElementById('buytab').textContent=t.buy;document.getElementById('selltab').textContent=t.sell;
+var h3=document.querySelectorAll('.panel h3');if(h3[0])h3[0].textContent=t.markets;if(h3[1])h3[1].textContent=curSym+'/USDT '+t.chart;if(h3[2])h3[2].textContent=t.book;if(h3[3])h3[3].textContent=t.spot;
+setSide(side)}
+var curSym='BTC';
+async function loadCoins(){try{var r=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1');var d=await r.json();
+pairData=d.map(function(c){return [c.symbol.toUpperCase()+'/USDT',c.current_price,c.symbol.toUpperCase()]});
+renderPairs()}catch(e){}}
+var _renderPairs=renderPairs;
+renderPairs=function(){document.getElementById('pairs').innerHTML=pairData.map(function(p,i){return '<div class="pairrow'+(p[2]==curSym?' active':'')+'" onclick="selectCoin(\''+(p[2]||p[0].split('/')[0])+'\','+p[1]+')"><span>'+p[0]+'</span><span>'+fmt(p[1],p[1]<1?4:p[1]<10?3:2)+'</span></div>'}).join('')};
+async function selectCoin(sym,p){curSym=sym;price=p;document.querySelector('.pair').textContent=sym+'/USDT';
+document.title='Meta | '+sym+'/USDT Spot Trading';
+try{var r=await fetch('https://api.exchange.coinbase.com/products/'+sym+'-USD/stats');var d=await r.json();
+if(d.last){price=parseFloat(d.last);var ch=(price-parseFloat(d.open))/parseFloat(d.open)*100;
+document.getElementById('change').textContent=ch.toFixed(2)+'%';document.getElementById('change').className=ch>=0?'up':'down';
+document.getElementById('high').textContent=fmt(d.high,2);document.getElementById('low').textContent=fmt(d.low,2);
+document.getElementById('volume').textContent=fmt(d.volume,2)+' '+sym}}catch(e){}
+document.getElementById('lastprice').textContent=fmt(price,price<1?4:2);document.getElementById('oprice').value=price;
+seed();renderPairs();renderBook();draw();total();setSide(side)}
+loadCoins();setInterval(loadCoins,60000);
 </script></body></html>
