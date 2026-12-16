@@ -45,6 +45,8 @@ footer{padding:16px 18px;color:#8b7ab5;font-size:12px;border-top:1px solid #2412
 <div class="stat">24h High<b id="high">—</b></div>
 <div class="stat">24h Low<b id="low">—</b></div>
 <div class="stat">24h Volume<b id="volume">—</b></div>
+<div><div class="price" id="discprice" style="color:#4ade80">—</div><div class="stat">BTC with 10% OFF — قیمت با ۱۰٪ تخفیف</div></div>
+<button class="btn primary" style="padding:13px 34px;font-size:16px;font-weight:700" onclick="buyNow()">Buy BTC — خرید</button>
 </div>
 <div class="layout">
 <aside class="panel"><h3>Markets</h3><div id="pairs" style="max-height:760px;overflow:auto"></div></aside>
@@ -106,6 +108,8 @@ function total(){var p=parseFloat(document.getElementById('oprice').value)||pric
 function pct(n){document.getElementById('oamount').value=(0.01*n/100).toFixed(4);total()}
 function setSide(s){side=s;total();document.getElementById('buytab').classList.toggle('active',s=='buy');document.getElementById('selltab').classList.toggle('active',s=='sell');
 var b=document.getElementById('orderbtn');b.textContent=(s=='buy'?'Buy':'Sell')+' '+(window.curSym||'BTC');b.style.background=s=='buy'?'#16a34a':'#e11d48'}
+function buyNow(){setSide('buy');document.getElementById('orderbtn').scrollIntoView({behavior:'smooth',block:'center'});
+document.getElementById('msg').textContent='Buy '+curSym+' with 10% first-buy discount: '+fmt(price*0.9,2)+' USDT. Enter amount and press Buy.'}
 function order(){document.getElementById('msg').textContent='Demo order recorded: '+side.toUpperCase()+' '+document.getElementById('oamount').value+' BTC at '+fmt(parseFloat(document.getElementById('odiscount').value)||price,2)+' USDT'+(side=='buy'?' (10% first-buy discount applied)':'')+'. No real trade was executed.'}
 async function loadPrice(){try{var r=await fetch('https://api.exchange.coinbase.com/products/BTC-USD/stats');var d=await r.json();
 price=parseFloat(d.last);var ch=(price-parseFloat(d.open))/parseFloat(d.open)*100;
@@ -114,11 +118,11 @@ document.getElementById('change').className=ch>=0?'up':'down';
 document.getElementById('high').textContent=fmt(d.high,2);document.getElementById('low').textContent=fmt(d.low,2);
 document.getElementById('volume').textContent=fmt(d.volume,2)+' BTC';pairData[0][1]=price;
 }catch(e){document.getElementById('change').textContent='live feed unavailable'}
-document.getElementById('lastprice').textContent=fmt(price,2);document.getElementById('oprice').value=price.toFixed(2);
+document.getElementById('lastprice').textContent=fmt(price,2);document.getElementById('discprice').textContent=fmt(price*0.9,2);document.getElementById('oprice').value=price.toFixed(2);
 seed();renderPairs();renderBook();draw();total()}
 loadPrice();setInterval(loadPrice,30000);
 setInterval(function(){price*=1+(Math.random()-0.5)*0.0004;document.getElementById('lastprice').textContent=fmt(price,2);
-var c=candles[candles.length-1];if(c){c.c=price;c.h=Math.max(c.h,price);c.l=Math.min(c.l,price)}renderBook();draw()},2500);
+document.getElementById('discprice').textContent=fmt(price*0.9,2);var c=candles[candles.length-1];if(c){c.c=price;c.h=Math.max(c.h,price);c.l=Math.min(c.l,price)}renderBook();draw()},2500);
 var myWallet=null;
 function connectWallet(){document.getElementById('walletmodal').style.display='flex'}
 function closeWallet(){document.getElementById('walletmodal').style.display='none'}
@@ -168,7 +172,7 @@ if(d.last){price=parseFloat(d.last);var ch=(price-parseFloat(d.open))/parseFloat
 document.getElementById('change').textContent=ch.toFixed(2)+'%';document.getElementById('change').className=ch>=0?'up':'down';
 document.getElementById('high').textContent=fmt(d.high,2);document.getElementById('low').textContent=fmt(d.low,2);
 document.getElementById('volume').textContent=fmt(d.volume,2)+' '+sym}}catch(e){}
-document.getElementById('lastprice').textContent=fmt(price,price<1?4:2);document.getElementById('oprice').value=price;
+document.getElementById('lastprice').textContent=fmt(price,price<1?4:2);document.getElementById('discprice').textContent=fmt(price*0.9,price<1?4:2);document.getElementById('oprice').value=price;
 seed();renderPairs();renderBook();draw();total();setSide(side)}
 loadCoins();setInterval(loadCoins,60000);
 var sb=null,authMode='login';
