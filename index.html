@@ -74,6 +74,15 @@ footer{padding:16px 18px;color:#8b7ab5;font-size:12px;border-top:1px solid #2412
 <p id="authuser" style="font-size:13px;color:#4ade80"></p>
 <button id="logoutbtn" class="btn" style="width:100%;display:none" onclick="doLogout()">Log Out</button>
 </div></div>
+<div id="walletmodal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:50;align-items:center;justify-content:center">
+<div style="background:#120826;border:1px solid #7c3aed;border-radius:16px;padding:26px;width:min(92vw,380px)">
+<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Connect Wallet</h3><button class="btn" onclick="closeWallet()">✕</button></div>
+<p style="font-size:13px;color:#9d8fc2">Choose your wallet — همه ارزها: اتریوم، بایننس، ترون، سولانا و...</p>
+<button class="btn" style="width:100%;margin:6px 0;padding:14px;text-align:left" onclick="connectEVM()">🦊 MetaMask / Trust Wallet (EVM: ETH, BNB, USDT...)</button>
+<button class="btn" style="width:100%;margin:6px 0;padding:14px;text-align:left" onclick="connectTron()">🔴 TronLink (TRX, USDT-TRC20)</button>
+<button class="btn" style="width:100%;margin:6px 0;padding:14px;text-align:left" onclick="connectPhantom()">👻 Phantom (Solana)</button>
+<p id="walletmsg" style="font-size:13px;color:#c4b5fd;line-height:1.7;word-break:break-all"></p>
+</div></div>
 <footer>Meta © 2026 — Spot trading interface. Demo only, not a licensed exchange.</footer>
 <script>
 var price=97000,side='buy',candles=[];
@@ -110,13 +119,26 @@ loadPrice();setInterval(loadPrice,30000);
 setInterval(function(){price*=1+(Math.random()-0.5)*0.0004;document.getElementById('lastprice').textContent=fmt(price,2);
 var c=candles[candles.length-1];if(c){c.c=price;c.h=Math.max(c.h,price);c.l=Math.min(c.l,price)}renderBook();draw()},2500);
 var myWallet=null;
-async function connectWallet(){var b=document.getElementById('connectwallet'),msg=document.getElementById('msg');
-if(!window.tronLink&&!window.tronWeb){msg.innerHTML='TronLink wallet is not installed on this browser. Install it first: <a href="https://www.tronlink.org" target="_blank" style="color:#c084fc">tronlink.org</a>';return}
+function connectWallet(){document.getElementById('walletmodal').style.display='flex'}
+function closeWallet(){document.getElementById('walletmodal').style.display='none'}
+function walletDone(addr,label){myWallet=addr;var b=document.getElementById('connectwallet');
+b.textContent=addr.slice(0,6)+'...'+addr.slice(-4);
+document.getElementById('walletmsg').textContent='✅ '+label+' connected: '+addr;
+document.getElementById('msg').textContent='Wallet connected ✅ '+label+' '+addr}
+async function connectEVM(){var m=document.getElementById('walletmsg');
+if(!window.ethereum){m.innerHTML='MetaMask / Trust Wallet is not installed. Install: <a href="https://metamask.io" target="_blank" style="color:#c084fc">metamask.io</a> or <a href="https://trustwallet.com" target="_blank" style="color:#c084fc">trustwallet.com</a>';return}
+try{var acc=await window.ethereum.request({method:'eth_requestAccounts'});
+if(acc&&acc[0])walletDone(acc[0],'EVM wallet')}catch(e){m.textContent='Connection cancelled or failed: '+(e.message||e)}}
+async function connectTron(){var m=document.getElementById('walletmsg');
+if(!window.tronLink&&!window.tronWeb){m.innerHTML='TronLink is not installed. Install: <a href="https://www.tronlink.org" target="_blank" style="color:#c084fc">tronlink.org</a>';return}
 try{if(window.tronLink&&window.tronLink.request){await window.tronLink.request({method:'tron_requestAccounts'})}
 var tw=window.tronWeb;
-if(tw&&tw.defaultAddress&&tw.defaultAddress.base58){myWallet=tw.defaultAddress.base58;b.textContent=myWallet.slice(0,6)+'...'+myWallet.slice(-4);msg.textContent='Wallet connected ✅ '+myWallet}
-else msg.textContent='Wallet not connected; approve the connection in TronLink and try again.';
-}catch(e){msg.textContent='Wallet connection cancelled or failed: '+(e.message||e)}}
+if(tw&&tw.defaultAddress&&tw.defaultAddress.base58)walletDone(tw.defaultAddress.base58,'TronLink');
+else m.textContent='Approve the connection in TronLink and try again.';
+}catch(e){m.textContent='Connection cancelled or failed: '+(e.message||e)}}
+async function connectPhantom(){var m=document.getElementById('walletmsg');var ph=window.phantom&&window.phantom.solana;
+if(!ph){m.innerHTML='Phantom is not installed. Install: <a href="https://phantom.app" target="_blank" style="color:#c084fc">phantom.app</a>';return}
+try{var r=await ph.connect();walletDone(r.publicKey.toString(),'Phantom')}catch(e){m.textContent='Connection cancelled or failed: '+(e.message||e)}}
 var I18N={
 en:{trade:'Trade',spot:'Spot',markets:'Markets',earn:'Earn',learn:'Learn',login:'Log In',signup:'Sign Up',connect:'Connect Wallet',banner:'🎉 First purchase: 10% OFF',last:'Last Price',change:'24h Change',high:'24h High',low:'24h Low',volume:'24h Volume',chart:'Chart',book:'Order Book',buy:'Buy',sell:'Sell',price:'Price (USDT)',amount:'Amount',disc:'First-buy price with 10% OFF (USDT)',total:'Total with 10% OFF (USDT)'},
 fa:{trade:'معامله',spot:'اسپات',markets:'بازارها',earn:'درآمد',learn:'آموزش',login:'ورود',signup:'ثبت‌نام',connect:'وصل کردن کیف پول',banner:'🎉 خرید اول با ۱۰٪ تخفیف',last:'آخرین قیمت',change:'تغییر ۲۴ ساعته',high:'بیشترین ۲۴ ساعته',low:'کمترین ۲۴ ساعته',volume:'حجم ۲۴ ساعته',chart:'نمودار',book:'دفتر سفارش',buy:'خرید',sell:'فروش',price:'قیمت (تتر)',amount:'مقدار',disc:'قیمت خرید اول با ۱۰٪ تخفیف (تتر)',total:'مجموع با ۱۰٪ تخفیف (تتر)'},
