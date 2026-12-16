@@ -80,10 +80,11 @@ function pct(n){document.getElementById('oamount').value=(0.01*n/100).toFixed(4)
 function setSide(s){side=s;total();document.getElementById('buytab').classList.toggle('active',s=='buy');document.getElementById('selltab').classList.toggle('active',s=='sell');
 var b=document.getElementById('orderbtn');b.textContent=(s=='buy'?'Buy':'Sell')+' BTC';b.style.background=s=='buy'?'#16a34a':'#e11d48'}
 function order(){document.getElementById('msg').textContent='Demo order recorded: '+side.toUpperCase()+' '+document.getElementById('oamount').value+' BTC at '+fmt(parseFloat(document.getElementById('odiscount').value)||price,2)+' USDT'+(side=='buy'?' (20% first-buy discount applied)':'')+'. No real trade was executed.'}
-async function loadPrice(){try{var r=await fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT');var d=await r.json();
-price=parseFloat(d.lastPrice);document.getElementById('change').textContent=parseFloat(d.priceChangePercent).toFixed(2)+'%';
-document.getElementById('change').className=parseFloat(d.priceChangePercent)>=0?'up':'down';
-document.getElementById('high').textContent=fmt(d.highPrice,2);document.getElementById('low').textContent=fmt(d.lowPrice,2);
+async function loadPrice(){try{var r=await fetch('https://api.exchange.coinbase.com/products/BTC-USD/stats');var d=await r.json();
+price=parseFloat(d.last);var ch=(price-parseFloat(d.open))/parseFloat(d.open)*100;
+document.getElementById('change').textContent=ch.toFixed(2)+'%';
+document.getElementById('change').className=ch>=0?'up':'down';
+document.getElementById('high').textContent=fmt(d.high,2);document.getElementById('low').textContent=fmt(d.low,2);
 document.getElementById('volume').textContent=fmt(d.volume,2)+' BTC';pairData[0][1]=price;
 }catch(e){document.getElementById('change').textContent='live feed unavailable'}
 document.getElementById('lastprice').textContent=fmt(price,2);document.getElementById('oprice').value=price.toFixed(2);
