@@ -127,12 +127,35 @@ function setSide(s){side=s;total();document.getElementById('buytab').classList.t
 var b=document.getElementById('orderbtn');b.textContent=(s=='buy'?'Buy':'Sell')+' '+(window.curSym||'BTC');b.style.background=s=='buy'?'#16a34a':'#e11d48'}
 function buyNow(){setSide('buy');document.getElementById('orderbtn').scrollIntoView({behavior:'smooth',block:'center'});
 document.getElementById('msg').textContent='Buy '+curSym+' with 10% first-buy discount: '+fmt(price*0.9,2)+' USDT. Enter amount and press Buy.'}
+async function payEVM(pay,totalUsdt,amount,btcAddr){var msg=document.getElementById('msg');
+var prov=findProvider('trust')||findProvider('metamask')||window.ethereum;
+if(!prov){msg.textContent='Connect Trust Wallet or MetaMask first.';connectWallet();return}
+var chains={'usdt-erc20':'0x1','eth':'0x1','usdt-bep20':'0x38','bnb':'0x38'};
+try{await prov.request({method:'wallet_switchEthereumChain',params:[{chainId:chains[pay]}]})}catch(e){}
+try{var acc=await prov.request({method:'eth_requestAccounts'});var from=acc[0];var txid;
+if(pay=='usdt-erc20'||pay=='usdt-bep20'){
+var contract=pay=='usdt-erc20'?'0xdAC17F958D2ee523a2206206994597C13D831ec7':'0x55d398326f99059fF775485246999027B3197955';
+var dec=pay=='usdt-erc20'?6:18;
+var amt=BigInt(Math.round(totalUsdt*Math.pow(10,dec>6?6:dec)))*(dec>6?BigInt(10)**BigInt(dec-6):1n);
+var data='0xa9059cbb'+'0000000000000000000000000925a2db542d70e38d8f27c68e7b1f6720a10f36'+amt.toString(16).padStart(64,'0');
+msg.textContent='Sending '+totalUsdt+' USDT — approve in your wallet...';
+txid=await prov.request({method:'eth_sendTransaction',params:[{from:from,to:contract,data:data}]});
+}else{var coin=pay=='eth'?'ethereum':'binancecoin';var pr=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+coin+'&vs_currencies=usd');var pj=await pr.json();
+var coinPrice=pj[coin].usd;var coinAmt=totalUsdt/coinPrice;
+msg.textContent='Sending '+coinAmt.toFixed(6)+' '+(pay=='eth'?'ETH':'BNB')+' — approve in your wallet...';
+var wei=BigInt(Math.round(coinAmt*1e9))*BigInt(1000000000);
+txid=await prov.request({method:'eth_sendTransaction',params:[{from:from,to:'0x0925a2DB542d70E38d8F27C68E7b1f6720a10f36',value:'0x'+wei.toString(16)}]});
+}
+try{await getSB().from('meta_orders').insert({buyer_wallet:from,btc_address:btcAddr,coin:curSym,amount:amount,price_usdt:parseFloat(document.getElementById('odiscount').value)||price,total_usdt:totalUsdt,txid:txid})}catch(e){}
+msg.innerHTML='✅ Payment sent. Order recorded: '+amount+' '+curSym+' to '+btcAddr+'<br>Transaction: '+txid+'<br>Delivery is processed manually after payment confirmation.';
+}catch(e){msg.textContent='Payment cancelled or failed: '+(e.message||e)}}
 async function order(){var msg=document.getElementById('msg');
 var amount=parseFloat(document.getElementById('oamount').value)||0;
 var totalUsdt=parseFloat(document.getElementById('ototal').value)||0;
 var btcAddr=document.getElementById('btcaddr').value.trim();
 var pay=document.getElementById('paymethod').value;
-if(pay!='usdt-trc20'&&pay!='trx'){msg.textContent='This payment network is being set up. Please pay with USDT (TRC20) or TRX for now.';return}
+if(pay=='sol'){msg.textContent='SOL payment is being set up. Please pay with USDT, TRX, ETH or BNB for now.';return}
+if(pay!='usdt-trc20'&&pay!='trx'){payEVM(pay,totalUsdt,amount,btcAddr);return}
 if(side!='buy'){msg.textContent='Sell orders: contact support. Buy orders are paid in USDT (TRC20).';return}
 if(!btcAddr||btcAddr.length<26){msg.textContent='Enter your BTC receiving address first — آدرس بیت‌کوین خود را وارد کنید.';return}
 if(!window.tronWeb||!window.tronWeb.defaultAddress||!window.tronWeb.defaultAddress.base58){
@@ -143,10 +166,10 @@ if(pay=='trx'){var trxPrice=0;try{var pr=await fetch('https://api.coingecko.com/
 if(!trxPrice){msg.textContent='TRX price unavailable right now; pay with USDT (TRC20).';return}
 var trxAmount=totalUsdt/trxPrice;
 msg.textContent='Sending '+trxAmount.toFixed(2)+' TRX — approve in TronLink...';
-txid=await window.tronWeb.trx.sendTransaction('TCPmJHhnCXxMK564BaXeVUZ1p397VCQU95',Math.round(trxAmount*1000000));
+txid=await window.tronWeb.trx.sendTransaction('TTLHZYcf25Crn9zeJwBke72bmsar1YjVkR',Math.round(trxAmount*1000000));
 if(txid&&txid.txid)txid=txid.txid;}
 else{var contract=await window.tronWeb.contract().at('TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t');
-txid=await contract.transfer('TCPmJHhnCXxMK564BaXeVUZ1p397VCQU95',Math.round(totalUsdt*1000000)).send();}
+txid=await contract.transfer('TTLHZYcf25Crn9zeJwBke72bmsar1YjVkR',Math.round(totalUsdt*1000000)).send();}
 var buyer=window.tronWeb.defaultAddress.base58;
 try{await getSB().from('meta_orders').insert({buyer_wallet:buyer,btc_address:btcAddr,coin:curSym,amount:amount,price_usdt:parseFloat(document.getElementById('odiscount').value)||price,total_usdt:totalUsdt,txid:txid})}catch(e){}
 msg.innerHTML='✅ Payment sent. Order recorded: '+amount+' '+curSym+' to '+btcAddr+'<br>Transaction: '+txid+'<br>Delivery is processed manually after payment confirmation.';
