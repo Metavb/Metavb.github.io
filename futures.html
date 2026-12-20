@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meta | معاملات فیوچرز — Futures</title>
+<meta name="description" content="Meta Futures — معاملات فیوچرز دائمی USDT با اهرم تا 100 برابر، قیمت لحظه‌ای، نمودار کندلی و دفتر سفارش. ۱۰٪ تخفیف اولین خرید در بخش اسپات.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Meta">
+<meta property="og:title" content="Meta | Futures">
+<meta property="og:description" content="USDT perpetual futures on Meta — live prices, leverage up to 100x, 10% off your first spot buy.">
+<meta property="og:url" content="https://metavb.github.io/futures.html">
+<meta property="og:image" content="https://metavb.github.io/og.png">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#050308;--panel:#0b0616;--panel2:#120a22;--line:#24123d;--line2:#2a1745;--txt:#f3efff;--mut:#9d8fc2;--mut2:#cfc4ea;--pur:#7c3aed;--pur2:#a855f7;--lav:#c084fc;--grn:#22c55e;--red:#f43f5e;--grnbg:rgba(34,197,94,.13);--redbg:rgba(244,63,94,.13)}
+body{margin:0;font-family:Tahoma,Arial,Helvetica,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+.num{direction:ltr;unicode-bidi:embed;font-variant-numeric:tabular-nums}
+.up{color:var(--grn)!important}.down{color:var(--red)!important}
+header{height:58px;display:flex;align-items:center;gap:22px;padding:0 18px;background:#0a0614;border-bottom:1px solid var(--line2);position:sticky;top:0;z-index:50}
+.logo{font-size:28px;font-weight:800;background:linear-gradient(90deg,#c084fc,#7c3aed,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{display:flex;gap:18px;font-size:14px;color:var(--mut2)}
+nav a{padding:6px 2px}nav a:hover{color:#fff}nav a.active{color:#fff;border-bottom:2px solid var(--pur2)}
+.headbtns{margin-inline-start:auto;display:flex;gap:10px;align-items:center}
+.btn{border:1px solid var(--pur);background:transparent;color:#e9d5ff;padding:8px 16px;border-radius:8px;font-size:13px}
+.btn.primary{background:linear-gradient(90deg,var(--pur),var(--pur2));color:#fff;border:0}
+.discount{background:linear-gradient(90deg,#2a1052,#1c0f33);border:1px solid var(--pur);color:#e9d5ff;border-radius:999px;padding:6px 14px;font-size:12.5px;white-space:nowrap}
+.discount b{color:var(--lav)}
+.ticker{display:flex;gap:26px;align-items:center;padding:10px 18px;background:#08040f;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pairsel{background:var(--panel2);color:var(--txt);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font-size:15px;font-weight:700;direction:ltr}
+.perp{font-size:11px;color:var(--lav);border:1px solid var(--pur);border-radius:5px;padding:1px 6px;vertical-align:middle}
+.price{font-size:23px;font-weight:800;color:var(--lav)}
+.stat{font-size:11.5px;color:var(--mut)}.stat b{display:block;font-size:13.5px;color:var(--txt);margin-top:2px;font-weight:600}
+.layout{display:grid;grid-template-columns:215px minmax(0,1fr) 300px 320px;gap:8px;padding:8px;align-items:start}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px}
+.panel h3{margin:0 0 11px;font-size:13.5px;color:#c4b5fd;font-weight:700}
+.search{width:100%;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;color:var(--txt);padding:8px 10px;margin-bottom:8px;font-size:13px}
+.pairhead,.pairrow{display:grid;grid-template-columns:1.25fr 1fr .8fr;gap:4px;padding:6px 7px;font-size:12px}
+.pairhead{color:var(--mut);border-bottom:1px solid var(--line)}
+.pairrow{border-radius:7px;cursor:pointer;direction:ltr;text-align:left}
+.pairrow:hover,.pairrow.active{background:#1c0f33}
+.pairrow .sym{font-weight:700}.pairrow .sym small{color:var(--mut);font-weight:400}
+.pairrow span:nth-child(2){text-align:right}.pairrow span:nth-child(3){text-align:right}
+.tfbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.tf{background:transparent;border:1px solid var(--line2);color:var(--mut2);border-radius:6px;padding:4px 10px;font-size:12px}
+.tf.active{background:var(--pur);color:#fff;border-color:var(--pur)}
+.ohlc{font-size:11.5px;color:var(--mut);margin-inline-start:auto;direction:ltr}
+#chart{width:100%;height:460px;display:block;background:radial-gradient(circle at 70% 10%,#2a1052 0,#0b0616 55%);border-radius:6px}
+.bookhead,.bookrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;font-size:11.5px;padding:2.5px 6px;direction:ltr;text-align:right;position:relative}
+.bookhead{color:var(--mut);border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:4px}
+.bookrow{cursor:pointer;border-radius:4px}.bookrow:hover{background:#1c0f33}
+.bookrow .depth{position:absolute;top:0;bottom:0;right:0;border-radius:4px;pointer-events:none}
+.bookrow.ask .depth{background:var(--redbg)}.bookrow.bid .depth{background:var(--grnbg)}
+.bookrow span{position:relative;z-index:1}
+.bookrow .bp-ask{color:var(--red)}.bookrow .bp-bid{color:var(--grn)}
+.spread{text-align:center;padding:6px 0;font-size:13px;font-weight:700;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:4px 0;direction:ltr}
+.traderow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;font-size:11.5px;padding:2.5px 6px;direction:ltr;text-align:right}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:10px;flex-wrap:wrap}
+.tab{background:transparent;border:0;color:var(--mut);padding:8px 12px;font-size:13px;border-bottom:2px solid transparent}
+.tab.active{color:#fff;border-bottom-color:var(--pur2);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{color:var(--mut);font-weight:500;text-align:start;padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid #180d2c;white-space:nowrap}
+.tblwrap{overflow-x:auto}
+.empty{text-align:center;color:var(--mut);padding:26px 0;font-size:13px}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:3px;gap:3px}
+.seg button{flex:1;background:transparent;border:0;color:var(--mut2);padding:7px 4px;border-radius:6px;font-size:12.5px}
+.seg button.active{background:var(--pur);color:#fff;font-weight:700}
+.field{margin-top:11px}
+.field label{display:block;font-size:12px;color:var(--mut);margin-bottom:5px}
+.inwrap{display:flex;align-items:center;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.inwrap input{flex:1;min-width:0;background:transparent;border:0;color:var(--txt);padding:10px;font-size:14px;outline:none;direction:ltr;text-align:left}
+.inwrap .unit{padding:0 10px;color:var(--mut);font-size:12px;white-space:nowrap}
+.inwrap select{background:transparent;border:0;color:var(--lav);padding:0 6px;font-size:12.5px;outline:none}
+.levrow{display:flex;align-items:center;gap:10px;margin-top:11px}
+.levval{font-size:19px;font-weight:800;color:var(--lav);min-width:56px;text-align:center;direction:ltr}
+input[type=range]{flex:1;accent-color:var(--pur2);height:26px}
+.levbtns{display:flex;gap:5px;margin-top:6px}
+.levbtns button,.pctbtns button{flex:1;background:var(--panel2);border:1px solid var(--line2);color:var(--mut2);border-radius:6px;padding:5px 0;font-size:11.5px}
+.levbtns button.active,.pctbtns button.active{background:var(--pur);color:#fff;border-color:var(--pur)}
+.pctbtns{display:flex;gap:5px;margin-top:6px}
+.tpsl{display:flex;gap:8px}.tpsl .field{flex:1}
+.chk{display:flex;align-items:center;gap:7px;margin-top:12px;font-size:12.5px;color:var(--mut2);cursor:pointer}
+.chk input{accent-color:var(--pur2);width:15px;height:15px}
+.calc{margin-top:13px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12.5px}
+.calc div{display:flex;justify-content:space-between;padding:3.5px 0;color:var(--mut2)}
+.calc div b{color:var(--txt);font-weight:600}
+.lsbtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.lsbtns button{border:0;border-radius:9px;padding:13px 6px;font-size:15px;font-weight:800;color:#fff;line-height:1.35}
+.lsbtns button small{display:block;font-size:11px;font-weight:500;opacity:.9;direction:ltr}
+#btnLong{background:linear-gradient(180deg,#16a34a,#15803d)}
+#btnShort{background:linear-gradient(180deg,#e11d48,#be123c)}
+.assets div{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;color:var(--mut2);border-bottom:1px solid #180d2c}
+.assets div:last-child{border-bottom:0}
+.assets b{color:var(--txt)}
+.assets .total{font-size:15px}.assets .total b{color:var(--lav);font-size:17px}
+.mini{background:var(--panel2);border:1px solid var(--line2);color:var(--mut2);border-radius:6px;padding:4px 12px;font-size:12px}
+.mini:hover{color:#fff;border-color:var(--pur)}
+.side-long{color:var(--grn);font-weight:700}.side-short{color:var(--red);font-weight:700}
+#toast{position:fixed;bottom:26px;inset-inline-start:50%;transform:translateX(50%);background:#1c0f33;border:1px solid var(--pur);color:#fff;padding:12px 24px;border-radius:10px;font-size:14px;z-index:99;opacity:0;pointer-events:none;transition:opacity .25s;box-shadow:0 8px 30px rgba(0,0,0,.55);max-width:92vw;text-align:center}
+html[dir=ltr] #toast{transform:translateX(-50%)}
+#toast.show{opacity:1}
+footer{padding:20px 18px;color:var(--mut);font-size:12.5px;border-top:1px solid var(--line);display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+@media(max-width:1280px){.layout{grid-template-columns:200px minmax(0,1fr) 300px}.col-book{display:none}}
+@media(max-width:900px){
+ .layout{grid-template-columns:1fr}
+ .col-pairs{order:2}.col-main{order:1}.col-order{order:3}
+ #chart{height:330px}
+ nav{gap:12px}.discount{display:none}
+ header{gap:14px;padding:0 12px}.logo{font-size:24px}
+ .ticker{gap:16px;padding:10px 12px}.price{font-size:20px}
+}
+
+/* app-like bottom nav (Tabdeal-style structure, Meta colors) */
+body{padding-bottom:86px}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#0a0614f2;border-top:1px solid #2a1745;display:flex;justify-content:space-around;align-items:flex-end;padding:6px 4px 8px;backdrop-filter:blur(8px)}
+.bottomnav a{flex:1;text-align:center;font-size:12px;color:#9d8fc2;padding:4px 0}
+.bottomnav a .ic{display:block;font-size:21px;line-height:1.2}
+.bottomnav a.on{color:#c084fc;font-weight:700}
+.bottomnav a.center .ic{width:54px;height:54px;margin:-26px auto 2px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 6px 20px #7c3aed66}
+.badge100{background:#7c3aed;color:#fff;border-radius:8px;font-size:10px;padding:1px 5px;vertical-align:top}
+.apphead{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.apphead .icons{display:flex;gap:16px;font-size:21px}
+.apphead .icons button{background:none;border:0;color:#e9d5ff;font-size:21px;cursor:pointer;position:relative}
+.assetcard{background:linear-gradient(135deg,#160a2e,#0b0616);border:1px solid #2a1745;border-radius:18px;padding:18px;margin:0 14px}
+.assetcard .amt{font-size:30px;font-weight:800;margin-top:6px}
+.tgl{display:inline-flex;border:1px solid #3b1d63;border-radius:9px;overflow:hidden}
+.tgl button{background:transparent;border:0;color:#9d8fc2;padding:6px 16px;cursor:pointer;font-size:14px}
+.tgl button.on{background:#2a1052;color:#e9d5ff;font-weight:700}
+.icongrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:18px 10px;text-align:center}
+.icongrid button,.icongrid a{background:none;border:0;color:#e9d5ff;font-size:13px;cursor:pointer;padding:6px 2px}
+.icongrid .ic{display:block;font-size:27px;margin-bottom:6px}
+.pricecards{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px}
+.pricecard{border-radius:16px;padding:16px;border:1px solid #2a1745;background:#0d1a12;cursor:pointer;text-align:right}
+.pricecard.gold{background:#1d1608}
+.pricecard b{font-size:19px}
+.modalx{position:fixed;inset:0;background:#000a;z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
+.modalx .box{background:#0b0616;border:1px solid #3b1d63;border-radius:18px;padding:22px;max-width:480px;width:100%;max-height:88vh;overflow:auto}
+.addrrow{display:flex;gap:8px;align-items:center;margin:10px 0;font-size:12px;word-break:break-all}
+.addrrow button{flex:none}
+.wheel{width:230px;height:230px;border-radius:50%;margin:14px auto;border:8px solid #7c3aed;background:conic-gradient(#7c3aed 0 60deg,#2a1052 60deg 120deg,#a855f7 120deg 180deg,#160a2e 180deg 240deg,#c026d3 240deg 300deg,#2a1052 300deg 360deg);display:flex;align-items:center;justify-content:center;font-size:34px;transition:transform 3.2s cubic-bezier(.15,.9,.25,1)}
+@media(max-width:640px){.pricecards{grid-template-columns:1fr 1fr}.assetcard .amt{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="index.html">Meta</a>
+  <nav>
+    <a href="index.html" data-i18n="spot">اسپات</a>
+    <a href="futures.html" class="active" data-i18n="futures">فیوچرز</a>
+    <a href="markets.html" data-i18n="markets">بازارها</a>
+  </nav>
+  <div class="headbtns">
+    <span class="discount" data-i18n-html="discount">🎁 <b>۱۰٪ تخفیف</b> اولین خرید اسپات</span>
+    <button class="btn" id="langBtn">EN</button>
+    <a class="btn primary" href="index.html" data-i18n="buySpot">خرید اسپات</a>
+  </div>
+</header>
+
+<div class="ticker">
+  <span>
+    <select class="pairsel" id="pairSel" aria-label="pair"></select>
+    <span class="perp">PERP</span>
+  </span>
+  <span class="price num" id="livePrice">—</span>
+  <span class="stat"><span data-i18n="chg24">تغییر ۲۴ ساعته</span><b class="num" id="chg24">—</b></span>
+  <span class="stat"><span data-i18n="high24">بیشترین ۲۴ ساعته</span><b class="num" id="high24">—</b></span>
+  <span class="stat"><span data-i18n="low24">کمترین ۲۴ ساعته</span><b class="num" id="low24">—</b></span>
+  <span class="stat"><span data-i18n="vol24">حجم ۲۴ ساعته</span><b class="num" id="vol24">—</b></span>
+  <span class="stat"><span data-i18n="funding">نرخ فاندینگ</span><b class="num" id="funding">0.0100%</b></span>
+  <span class="stat"><span data-i18n="markPrice">قیمت مارک</span><b class="num" id="markPrice">—</b></span>
+</div>
+
+<div class="layout">
+  <!-- pairs -->
+  <div class="col col-pairs">
+    <div class="panel">
+      <h3 data-i18n="pairsTitle">جفت‌ارزهای فیوچرز</h3>
+      <input class="search" id="pairSearch" data-i18n-ph="searchPh" placeholder="جستجوی ارز…">
+      <div class="pairhead"><span data-i18n="pair">جفت‌ارز</span><span data-i18n="price">قیمت</span><span>24h%</span></div>
+      <div id="pairList"></div>
+    </div>
+    <div class="panel assets">
+      <h3 data-i18n="assets">دارایی‌ها</h3>
+      <div class="total"><span data-i18n="equity">موجودی کل (USDT)</span><b class="num" id="asEquity">0.00</b></div>
+      <div><span data-i18n="available">قابل استفاده</span><b class="num" id="asAvail">0.00</b></div>
+      <div><span data-i18n="marginUsed">مارجین درگیر</span><b class="num" id="asMargin">0.00</b></div>
+      <div><span data-i18n="upnl">سود/زیان باز</span><b class="num" id="asUpnl">0.00</b></div>
+      <div><span data-i18n="walletBal">موجودی کیف پول</span><b class="num" id="asWallet">0.00</b></div>
+    </div>
+  </div>
+
+  <!-- chart + positions -->
+  <div class="col col-main">
+    <div class="panel">
+      <div class="tfbar" id="tfBar">
+        <button class="tf" data-tf="1m">1m</button>
+        <button class="tf" data-tf="5m">5m</button>
+        <button class="tf active" data-tf="15m">15m</button>
+        <button class="tf" data-tf="1h">1h</button>
+        <button class="tf" data-tf="4h">4h</button>
+        <button class="tf" data-tf="1d">1d</button>
+        <span class="ohlc" id="ohlc"></span>
+      </div>
+      <canvas id="chart"></canvas>
+    </div>
+    <div class="panel">
+      <div class="tabs" id="posTabs">
+        <button class="tab active" data-tab="positions"><span data-i18n="positions">پوزیشن‌ها</span> (<span class="num" id="posCount">0</span>)</button>
+        <button class="tab" data-tab="orders"><span data-i18n="openOrders">سفارش‌های باز</span> (<span class="num" id="ordCount">0</span>)</button>
+        <button class="tab" data-tab="history" data-i18n="history">تاریخچه سفارش‌ها</button>
+      </div>
+      <div class="tblwrap" id="tabBody"></div>
+    </div>
+  </div>
+
+  <!-- order book + trades -->
+  <div class="col col-book">
+    <div class="panel">
+      <h3 data-i18n="orderBook">دفتر سفارش</h3>
+      <div class="bookhead"><span data-i18n="priceUsdt">قیمت (USDT)</span><span data-i18n="amount">مقدار</span><span data-i18n="total">مجموع</span></div>
+      <div id="asks"></div>
+      <div class="spread num" id="spread">—</div>
+      <div id="bids"></div>
+    </div>
+    <div class="panel">
+      <h3 data-i18n="recentTrades">معاملات اخیر</h3>
+      <div class="bookhead"><span data-i18n="priceUsdt">قیمت (USDT)</span><span data-i18n="amount">مقدار</span><span data-i18n="time">زمان</span></div>
+      <div id="trades"></div>
+    </div>
+  </div>
+
+  <!-- order panel -->
+  <div class="col col-order">
+    <div class="panel">
+      <div class="seg" id="marginMode">
+        <button data-mode="cross" class="active" data-i18n="cross">کراس</button>
+        <button data-mode="isolated" data-i18n="isolated">ایزوله</button>
+      </div>
+      <div class="levrow">
+        <span style="font-size:12px;color:var(--mut)" data-i18n="leverage">اهرم</span>
+        <input type="range" id="levRange" min="1" max="100" step="1" value="10">
+        <span class="levval" id="levVal">10x</span>
+      </div>
+      <div class="levbtns" id="levBtns">
+        <button data-lev="1">1x</button><button data-lev="5">5x</button><button data-lev="10" class="active">10x</button><button data-lev="20">20x</button><button data-lev="50">50x</button><button data-lev="75">75x</button><button data-lev="100">100x</button>
+      </div>
+      <div class="tabs" id="orderType" style="margin-top:14px">
+        <button class="tab active" data-type="market" data-i18n="market">بازار</button>
+        <button class="tab" data-type="limit" data-i18n="limit">محدود</button>
+        <button class="tab" data-type="stop" data-i18n="stop">استاپ</button>
+      </div>
+      <div class="field" id="priceField" style="display:none">
+        <label id="priceLabel" data-i18n="limitPrice">قیمت سفارش</label>
+        <div class="inwrap"><input id="ordPrice" type="number" min="0" step="any" placeholder="0.00"><span class="unit">USDT</span></div>
+      </div>
+      <div class="field">
+        <label data-i18n="amount">مقدار</label>
+        <div class="inwrap">
+          <input id="ordAmount" type="number" min="0" step="any" placeholder="0.00">
+          <select id="amtUnit"><option value="USDT">USDT</option><option value="COIN" id="amtCoinOpt">BTC</option></select>
+        </div>
+        <div class="pctbtns" id="pctBtns">
+          <button data-pct="10">10%</button><button data-pct="25">25%</button><button data-pct="50">50%</button><button data-pct="75">75%</button><button data-pct="100">100%</button>
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="tpslChk"> <span data-i18n="tpsl">حد سود / حد ضرر (TP/SL)</span></label>
+      <div class="tpsl" id="tpslFields" style="display:none">
+        <div class="field"><label data-i18n="tp">حد سود (TP)</label><div class="inwrap"><input id="tpPrice" type="number" min="0" step="any" placeholder="0.00"><span class="unit">USDT</span></div></div>
+        <div class="field"><label data-i18n="sl">حد ضرر (SL)</label><div class="inwrap"><input id="slPrice" type="number" min="0" step="any" placeholder="0.00"><span class="unit">USDT</span></div></div>
+      </div>
+      <div class="calc">
+        <div><span data-i18n="availBal">موجودی قابل استفاده</span><b class="num" id="cAvail">0.00 USDT</b></div>
+        <div><span data-i18n="notional">ارزش پوزیشن</span><b class="num" id="cNotional">0.00 USDT</b></div>
+        <div><span data-i18n="reqMargin">مارجین موردنیاز</span><b class="num" id="cMargin">0.00 USDT</b></div>
+        <div><span data-i18n="estFee">کارمزد تخمینی</span><b class="num" id="cFee">0.00 USDT</b></div>
+        <div><span data-i18n="liqLong">قیمت لیکویید (لانگ)</span><b class="num" id="cLiqL">—</b></div>
+        <div><span data-i18n="liqShort">قیمت لیکویید (شورت)</span><b class="num" id="cLiqS">—</b></div>
+        <div><span data-i18n="maxLev">حداکثر اهرم</span><b class="num">100x</b></div>
+      </div>
+      <div class="lsbtns">
+        <button id="btnLong"><span data-i18n="long">لانگ / خرید</span><small id="longPx">—</small></button>
+        <button id="btnShort"><span data-i18n="short">شورت / فروش</span><small id="shortPx">—</small></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <a class="logo" style="font-size:20px" href="index.html">Meta</a>
+  <a href="index.html" data-i18n="spot">اسپات</a>
+  <a href="futures.html" data-i18n="futures">فیوچرز</a>
+  <span data-i18n-html="discount">🎁 <b>۱۰٪ تخفیف</b> اولین خرید اسپات</span>
+  <span style="margin-inline-start:auto">Meta © 2026</span>
+</footer>
+<div id="toast"></div>
+<script>
+/* ===== Meta Futures engine: pure position / PnL / liquidation math =====
+   State: { balance, positions:[], orders:[], history:[] }
+   balance = available USDT. Margin is deducted on open and returned on close.
+   No funding path exists in the UI; balance only changes through recorded orders. */
+var MetaFuturesEngine = (function () {
+  var TAKER_FEE = 0.0005;   // 0.05%
+  var MAKER_FEE = 0.0002;   // 0.02%
+  var MMR = 0.005;          // maintenance margin rate 0.5%
+  var MAX_LEVERAGE = 100;
+  var idSeq = 1;
+  function nextId() { return Date.now() * 1000 + (idSeq++ % 1000); }
+  function clampLeverage(lev) { lev = Math.round(+lev || 1); return Math.max(1, Math.min(MAX_LEVERAGE, lev)); }
+  function notional(qty, price) { return Math.abs(qty) * price; }
+  function requiredMargin(qty, price, leverage) { return notional(qty, price) / clampLeverage(leverage); }
+  function fee(qty, price, isMaker) { return notional(qty, price) * (isMaker ? MAKER_FEE : TAKER_FEE); }
+  function pnl(side, entry, mark, qty) {
+    var dir = side === 'long' ? 1 : -1;
+    return dir * (mark - entry) * Math.abs(qty);
+  }
+  function roe(side, entry, mark, qty, margin) {
+    if (!margin) return 0;
+    return pnl(side, entry, mark, qty) / margin * 100;
+  }
+  /* Isolated liquidation price: mark where remaining margin = maintenance margin.
+     long : entry * (1 - 1/lev + mmr)      short: entry * (1 + 1/lev - mmr)   */
+  function liquidationPrice(side, entry, leverage, mmr) {
+    var lev = clampLeverage(leverage), m = (mmr == null ? MMR : mmr);
+    if (!(entry > 0)) return 0;
+    return side === 'long' ? entry * (1 - 1 / lev + m) : entry * (1 + 1 / lev - m);
+  }
+  /* Cross liquidation price: whole available balance backs the position. */
+  function crossLiquidationPrice(side, entry, qty, balance, margin, mmr) {
+    var m = (mmr == null ? MMR : mmr), q = Math.abs(qty);
+    if (!(entry > 0) || !q) return 0;
+    var buffer = (balance + margin - m * q * entry) / q; // price distance the equity can absorb
+    var liq = side === 'long' ? entry - buffer : entry + buffer;
+    return Math.max(0, liq);
+  }
+  function positionLiqPrice(pos, balance) {
+    if (pos.marginMode === 'cross')
+      return crossLiquidationPrice(pos.side, pos.entry, pos.qty, balance, pos.margin);
+    return liquidationPrice(pos.side, pos.entry, pos.leverage);
+  }
+  function isLiquidated(pos, mark, balance) {
+    var liq = positionLiqPrice(pos, balance);
+    if (!liq || !(mark > 0)) return false;
+    return pos.side === 'long' ? mark <= liq : mark >= liq;
+  }
+  function tpSlHit(pos, mark) {
+    if (!(mark > 0)) return null;
+    if (pos.side === 'long') {
+      if (pos.tp > 0 && mark >= pos.tp) return 'tp';
+      if (pos.sl > 0 && mark <= pos.sl) return 'sl';
+    } else {
+      if (pos.tp > 0 && mark <= pos.tp) return 'tp';
+      if (pos.sl > 0 && mark >= pos.sl) return 'sl';
+    }
+    return null;
+  }
+  function orderTriggered(order, mark) {
+    if (!(mark > 0) || !(order.price > 0)) return false;
+    if (order.type === 'limit') return order.side === 'long' ? mark <= order.price : mark >= order.price;
+    if (order.type === 'stop')  return order.side === 'long' ? mark >= order.price : mark <= order.price;
+    return true; // market
+  }
+  function emptyState() { return { balance: 0, positions: [], orders: [], history: [] }; }
+  function record(state, row) {
+    row.id = row.id || nextId(); row.time = row.time || Date.now();
+    state.history.unshift(row);
+    if (state.history.length > 200) state.history.length = 200;
+    return row;
+  }
+  /* Place an order. req: {symbol, side, type, price, qty, leverage, marginMode, tp, sl}
+     mark = current market price. Returns {ok, error?, position?, order?}. */
+  function placeOrder(state, req, mark) {
+    var lev = clampLeverage(req.leverage);
+    var qty = Math.abs(+req.qty || 0);
+    var type = req.type || 'market';
+    var execPrice = type === 'market' ? mark : (+req.price || 0);
+    if (!req.symbol || (req.side !== 'long' && req.side !== 'short')) return { ok: false, error: 'invalid' };
+    if (!(qty > 0) || !(execPrice > 0)) return { ok: false, error: 'invalid_amount' };
+    var margin = requiredMargin(qty, execPrice, lev);
+    var openFee = fee(qty, execPrice, type === 'limit');
+    if (margin + openFee > state.balance) return { ok: false, error: 'insufficient_balance' };
+    var base = {
+      id: nextId(), symbol: req.symbol, side: req.side, type: type, qty: qty,
+      leverage: lev, marginMode: req.marginMode === 'isolated' ? 'isolated' : 'cross',
+      margin: margin, tp: +req.tp || 0, sl: +req.sl || 0, time: Date.now()
+    };
+    if (type !== 'market' && !orderTriggered({ type: type, side: req.side, price: execPrice }, mark)) {
+      base.price = execPrice; base.status = 'open';
+      state.balance -= (margin + openFee); // reserve margin + fee while order rests
+      base.reserved = margin + openFee;
+      state.orders.unshift(base);
+      record(state, { symbol: base.symbol, side: base.side, type: type, qty: qty, price: execPrice, leverage: lev, status: 'open', pnl: null });
+      return { ok: true, order: base };
+    }
+    state.balance -= (margin + openFee);
+    base.entry = type === 'market' ? mark : execPrice;
+    base.feePaid = openFee; base.status = 'open';
+    state.positions.unshift(base);
+    record(state, { symbol: base.symbol, side: base.side, type: type, qty: qty, price: base.entry, leverage: lev, status: 'filled', pnl: null });
+    return { ok: true, position: base };
+  }
+  function fillOrder(state, order, mark) {
+    var idx = state.orders.indexOf(order);
+    if (idx < 0) return null;
+    state.orders.splice(idx, 1);
+    var pos = {
+      id: order.id, symbol: order.symbol, side: order.side, type: order.type, qty: order.qty,
+      leverage: order.leverage, marginMode: order.marginMode, margin: order.margin,
+      tp: order.tp, sl: order.sl, entry: order.price, feePaid: fee(order.qty, order.price, order.type === 'limit'),
+      status: 'open', time: Date.now()
+    };
+    state.positions.unshift(pos);
+    record(state, { symbol: pos.symbol, side: pos.side, type: order.type, qty: pos.qty, price: pos.entry, leverage: pos.leverage, status: 'filled', pnl: null });
+    return pos;
+  }
+  function cancelOrder(state, orderId) {
+    for (var i = 0; i < state.orders.length; i++) {
+      if (state.orders[i].id === orderId) {
+        var o = state.orders.splice(i, 1)[0];
+        state.balance += (o.reserved || o.margin);
+        record(state, { symbol: o.symbol, side: o.side, type: o.type, qty: o.qty, price: o.price, leverage: o.leverage, status: 'cancelled', pnl: null });
+        return { ok: true, order: o };
+      }
+    }
+    return { ok: false, error: 'not_found' };
+  }
+  function closePosition(state, posId, mark, reason) {
+    for (var i = 0; i < state.positions.length; i++) {
+      if (state.positions[i].id === posId) {
+        var pos = state.positions.splice(i, 1)[0];
+        var gross = pnl(pos.side, pos.entry, mark, pos.qty);
+        var closeFee = fee(pos.qty, mark, false);
+        var returned = pos.margin + gross - closeFee;
+        if (returned < 0) returned = 0; // loss capped at posted margin (isolated-style floor)
+        state.balance += returned;
+        var net = returned - pos.margin;
+        record(state, { symbol: pos.symbol, side: pos.side, type: 'close', qty: pos.qty, price: mark, leverage: pos.leverage, status: reason || 'closed', pnl: net });
+        return { ok: true, position: pos, pnl: net, returned: returned, fee: closeFee };
+      }
+    }
+    return { ok: false, error: 'not_found' };
+  }
+  /* Advance the book against latest marks {SYMBOL: price}: fill resting orders,
+     then TP/SL, then liquidation. Returns list of events. */
+  function tick(state, marks) {
+    var events = [];
+    state.orders.slice().forEach(function (o) {
+      var mark = marks[o.symbol];
+      if (mark > 0 && orderTriggered(o, mark)) {
+        var pos = fillOrder(state, o, mark);
+        if (pos) events.push({ kind: 'filled', position: pos });
+      }
+    });
+    state.positions.slice().forEach(function (pos) {
+      var mark = marks[pos.symbol];
+      if (!(mark > 0)) return;
+      var hit = tpSlHit(pos, mark);
+      if (hit) {
+        var r = closePosition(state, pos.id, mark, hit);
+        if (r.ok) events.push({ kind: hit, position: pos, pnl: r.pnl });
+        return;
+      }
+      if (isLiquidated(pos, mark, state.balance)) {
+        var liq = positionLiqPrice(pos, state.balance);
+        var r2 = closePosition(state, pos.id, liq, 'liquidated');
+        if (r2.ok) events.push({ kind: 'liquidated', position: pos, pnl: r2.pnl });
+      }
+    });
+    return events;
+  }
+  function equity(state, marks) {
+    var upnl = 0, marginUsed = 0;
+    state.positions.forEach(function (p) {
+      marginUsed += p.margin;
+      var mark = marks && marks[p.symbol];
+      if (mark > 0) upnl += pnl(p.side, p.entry, mark, p.qty);
+    });
+    state.orders.forEach(function (o) { marginUsed += o.margin; });
+    return { available: state.balance, marginUsed: marginUsed, upnl: upnl, total: state.balance + marginUsed + upnl };
+  }
+  return {
+    TAKER_FEE: TAKER_FEE, MAKER_FEE: MAKER_FEE, MMR: MMR, MAX_LEVERAGE: MAX_LEVERAGE,
+    clampLeverage: clampLeverage, notional: notional, requiredMargin: requiredMargin, fee: fee,
+    pnl: pnl, roe: roe, liquidationPrice: liquidationPrice, crossLiquidationPrice: crossLiquidationPrice,
+    positionLiqPrice: positionLiqPrice, isLiquidated: isLiquidated, tpSlHit: tpSlHit,
+    orderTriggered: orderTriggered, emptyState: emptyState, placeOrder: placeOrder,
+    fillOrder: fillOrder, cancelOrder: cancelOrder, closePosition: closePosition, tick: tick, equity: equity
+  };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = MetaFuturesEngine;
+</script>
+<script>
+(function () {
+'use strict';
+var E = MetaFuturesEngine;
+var $ = function (id) { return document.getElementById(id); };
+
+/* ---------- i18n ---------- */
+var I18N = {
+fa:{spot:'اسپات',futures:'فیوچرز',markets:'بازارها',buySpot:'خرید اسپات',discount:'🎁 <b>۱۰٪ تخفیف</b> اولین خرید اسپات',
+chg24:'تغییر ۲۴ ساعته',high24:'بیشترین ۲۴ ساعته',low24:'کمترین ۲۴ ساعته',vol24:'حجم ۲۴ ساعته',funding:'نرخ فاندینگ',markPrice:'قیمت مارک',
+pairsTitle:'جفت‌ارزهای فیوچرز',searchPh:'جستجوی ارز…',pair:'جفت‌ارز',price:'قیمت',assets:'دارایی‌ها',equity:'موجودی کل (USDT)',
+available:'قابل استفاده',marginUsed:'مارجین درگیر',upnl:'سود/زیان باز',walletBal:'موجودی کیف پول',positions:'پوزیشن‌ها',
+openOrders:'سفارش‌های باز',history:'تاریخچه سفارش‌ها',orderBook:'دفتر سفارش',recentTrades:'معاملات اخیر',priceUsdt:'قیمت (USDT)',
+amount:'مقدار',total:'مجموع',time:'زمان',cross:'کراس',isolated:'ایزوله',leverage:'اهرم',market:'بازار',limit:'محدود',stop:'استاپ',
+limitPrice:'قیمت سفارش',stopPrice:'قیمت فعال‌سازی',tpsl:'حد سود / حد ضرر (TP/SL)',tp:'حد سود (TP)',sl:'حد ضرر (SL)',
+availBal:'موجودی قابل استفاده',notional:'ارزش پوزیشن',reqMargin:'مارجین موردنیاز',estFee:'کارمزد تخمینی',
+liqLong:'قیمت لیکویید (لانگ)',liqShort:'قیمت لیکویید (شورت)',maxLev:'حداکثر اهرم',long:'لانگ / خرید',short:'شورت / فروش',
+insufficient:'موجودی کافی نیست',enterAmount:'مقدار را وارد کنید',enterPrice:'قیمت را وارد کنید',priceLoading:'قیمت در حال دریافت است…',
+orderPlaced:'سفارش ثبت شد',posOpened:'پوزیشن باز شد',posClosed:'پوزیشن بسته شد',orderCancelled:'سفارش لغو شد',
+noPositions:'پوزیشن بازی وجود ندارد',noOrders:'سفارش بازی وجود ندارد',noHistory:'تاریخچه‌ای وجود ندارد',
+thSymbol:'جفت‌ارز',thSide:'جهت',thSize:'حجم',thEntry:'قیمت ورود',thMark:'قیمت مارک',thLiq:'قیمت لیکویید',thMargin:'مارجین',
+thPnl:'سود/زیان',thType:'نوع',thPrice:'قیمت',thStatus:'وضعیت',thTime:'زمان',thAction:'عملیات',close:'بستن',cancel:'لغو',
+longSide:'لانگ',shortSide:'شورت',stOpen:'باز',stFilled:'انجام‌شده',stClosed:'بسته‌شده',stCancelled:'لغوشده',
+stTp:'حد سود',stSl:'حد ضرر',stLiquidated:'لیکویید',lev:'اهرم'},
+en:{spot:'Spot',futures:'Futures',markets:'Markets',buySpot:'Buy Spot',discount:'🎁 <b>10% off</b> your first spot buy',
+chg24:'24h Change',high24:'24h High',low24:'24h Low',vol24:'24h Volume',funding:'Funding Rate',markPrice:'Mark Price',
+pairsTitle:'Futures Pairs',searchPh:'Search coin…',pair:'Pair',price:'Price',assets:'Assets',equity:'Total Equity (USDT)',
+available:'Available',marginUsed:'Margin Used',upnl:'Unrealized PnL',walletBal:'Wallet Balance',positions:'Positions',
+openOrders:'Open Orders',history:'Order History',orderBook:'Order Book',recentTrades:'Recent Trades',priceUsdt:'Price (USDT)',
+amount:'Amount',total:'Total',time:'Time',cross:'Cross',isolated:'Isolated',leverage:'Leverage',market:'Market',limit:'Limit',stop:'Stop',
+limitPrice:'Order Price',stopPrice:'Trigger Price',tpsl:'Take Profit / Stop Loss (TP/SL)',tp:'Take Profit (TP)',sl:'Stop Loss (SL)',
+availBal:'Available Balance',notional:'Position Value',reqMargin:'Required Margin',estFee:'Estimated Fee',
+liqLong:'Liquidation Price (Long)',liqShort:'Liquidation Price (Short)',maxLev:'Max Leverage',long:'Long / Buy',short:'Short / Sell',
+insufficient:'Insufficient balance',enterAmount:'Enter an amount',enterPrice:'Enter a price',priceLoading:'Loading price…',
+orderPlaced:'Order placed',posOpened:'Position opened',posClosed:'Position closed',orderCancelled:'Order cancelled',
+noPositions:'No open positions',noOrders:'No open orders',noHistory:'No order history',
+thSymbol:'Pair',thSide:'Side',thSize:'Size',thEntry:'Entry Price',thMark:'Mark Price',thLiq:'Liq. Price',thMargin:'Margin',
+thPnl:'PnL',thType:'Type',thPrice:'Price',thStatus:'Status',thTime:'Time',thAction:'Action',close:'Close',cancel:'Cancel',
+longSide:'Long',shortSide:'Short',stOpen:'Open',stFilled:'Filled',stClosed:'Closed',stCancelled:'Cancelled',
+stTp:'Take Profit',stSl:'Stop Loss',stLiquidated:'Liquidated',lev:'Leverage'}
+};
+var lang = localStorage.getItem('meta_futures_lang') || 'fa';
+function t(k) { return (I18N[lang] && I18N[lang][k]) || I18N.fa[k] || k; }
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-html]').forEach(function (el) { el.innerHTML = t(el.getAttribute('data-i18n-html')); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-i18n-ph')); });
+  $('langBtn').textContent = lang === 'fa' ? 'EN' : 'فارسی';
+  $('priceLabel').textContent = ui.orderType === 'stop' ? t('stopPrice') : t('limitPrice');
+  renderTabs(); renderCalc();
+}
+
+/* ---------- pairs & market data ---------- */
+var PAIRS = [
+ ['BTC','bitcoin'],['ETH','ethereum'],['SOL','solana'],['XRP','ripple'],['DOGE','dogecoin'],
+ ['ADA','cardano'],['BNB','binancecoin'],['LINK','chainlink'],['AVAX','avalanche-2'],['LTC','litecoin'],
+ ['DOT','polkadot'],['NEAR','near'],['UNI','uniswap'],['ATOM','cosmos'],['ARB','arbitrum'],
+ ['OP','optimism'],['INJ','injective-protocol'],['SUI','sui'],['PEPE','pepe'],['TRX','tron']
+];
+var market = {}; // SYM -> {price, chg, high, low, vol}
+PAIRS.forEach(function (p) { market[p[0]] = { id: p[1], price: 0, chg: 0, high: 0, low: 0, vol: 0 }; });
+var ui = { symbol: 'BTC', marginMode: 'cross', leverage: 10, orderType: 'market', tab: 'positions', tf: '15m' };
+
+/* ---------- persisted account state (balance starts at 0) ---------- */
+var LS_KEY = 'meta_futures_state_v1';
+var state = E.emptyState();
+try {
+  var saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+  if (saved && typeof saved.balance === 'number' && Array.isArray(saved.positions) &&
+      Array.isArray(saved.orders) && Array.isArray(saved.history)) state = saved;
+} catch (e) { state = E.emptyState(); }
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+
+/* ---------- formatting ---------- */
+function fmt(n, d) {
+  if (!isFinite(n)) return '—';
+  d = d == null ? 2 : d;
+  return Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+function fmtPrice(n) {
+  if (!(n > 0)) return '—';
+  var d = n >= 1000 ? 2 : n >= 10 ? 3 : n >= 1 ? 4 : n >= 0.01 ? 5 : 8;
+  return fmt(n, d);
+}
+function fmtQty(n) { return fmt(n, Math.abs(n) >= 100 ? 2 : Math.abs(n) >= 1 ? 4 : 6); }
+function marks() { var m = {}; PAIRS.forEach(function (p) { if (market[p[0]].price > 0) m[p[0]] = market[p[0]].price; }); return m; }
+function cur() { return market[ui.symbol]; }
+var toastTimer = null;
+function toast(msg) {
+  var el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+}
+
+/* ---------- live prices: CoinGecko, Coinbase fallback ---------- */
+function fetchCoinGecko() {
+  var ids = PAIRS.map(function (p) { return p[1]; }).join(',');
+  return fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=' + ids + '&price_change_percentage=24h')
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (rows) {
+      rows.forEach(function (row) {
+        var sym = row.symbol.toUpperCase();
+        if (!market[sym]) return;
+        market[sym].price = row.current_price || market[sym].price;
+        market[sym].chg = row.price_change_percentage_24h || 0;
+        market[sym].high = row.high_24h || 0;
+        market[sym].low = row.low_24h || 0;
+        market[sym].vol = row.total_volume || 0;
+      });
+      onPrices();
+    });
+}
+function fetchCoinbase(sym) {
+  return fetch('https://api.exchange.coinbase.com/products/' + sym + '-USD/ticker')
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) {
+      var price = parseFloat(d.price);
+      if (price > 0) { market[sym].price = price; }
+      return fetch('https://api.exchange.coinbase.com/products/' + sym + '-USD/stats')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (s) {
+          if (s) {
+            var open = parseFloat(s.open);
+            market[sym].high = parseFloat(s.high) || market[sym].high;
+            market[sym].low = parseFloat(s.low) || market[sym].low;
+            market[sym].vol = (parseFloat(s.volume) || 0) * price;
+            if (open > 0) market[sym].chg = (price - open) / open * 100;
+          }
+          onPrices();
+        });
+    });
+}
+function refreshPrices() {
+  fetchCoinGecko().catch(function () {
+    fetchCoinbase(ui.symbol).catch(function () {});
+    PAIRS.slice(0, 6).forEach(function (p) { if (p[0] !== ui.symbol) fetchCoinbase(p[0]).catch(function () {}); });
+  });
+}
+function refreshCurrent() { fetchCoinbase(ui.symbol).catch(function () { fetchCoinGecko().catch(function () {}); }); }
+
+/* ---------- candlestick chart ---------- */
+var candles = [], chartSeededFor = '';
+function seedCandles() {
+  var price = cur().price;
+  if (!(price > 0)) { candles = []; return; }
+  var vol = { '1m': 0.0006, '5m': 0.0012, '15m': 0.002, '1h': 0.004, '4h': 0.008, '1d': 0.02 }[ui.tf] || 0.002;
+  var n = 90, walk = [price], p = price;
+  for (var i = 1; i < n; i++) { p = p / (1 + (Math.random() - 0.495) * vol * 2); walk.unshift(p); }
+  candles = walk.map(function (close, i) {
+    var open = i === 0 ? close * (1 + (Math.random() - 0.5) * vol) : walk[i - 1];
+    var hi = Math.max(open, close) * (1 + Math.random() * vol * 0.7);
+    var lo = Math.min(open, close) * (1 - Math.random() * vol * 0.7);
+    return { o: open, h: hi, l: lo, c: close, v: 0.3 + Math.random() };
+  });
+  chartSeededFor = ui.symbol + '|' + ui.tf;
+}
+function tickCandle(price) {
+  if (!candles.length) { seedCandles(); return; }
+  var last = candles[candles.length - 1];
+  last.c = price; last.h = Math.max(last.h, price); last.l = Math.min(last.l, price);
+  last.v += Math.random() * 0.05;
+  if (Math.random() < 0.06) { // roll a new candle occasionally
+    candles.push({ o: price, h: price, l: price, c: price, v: 0.2 + Math.random() * 0.5 });
+    if (candles.length > 110) candles.shift();
+  }
+}
+function drawChart() {
+  var cv = $('chart'), dpr = window.devicePixelRatio || 1;
+  var W = cv.clientWidth, H = cv.clientHeight;
+  if (!W || !H) return;
+  if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+  var ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  if (!candles.length) {
+    ctx.fillStyle = '#9d8fc2'; ctx.font = '14px Tahoma,Arial'; ctx.textAlign = 'center';
+    ctx.fillText(t('priceLoading'), W / 2, H / 2); return;
+  }
+  var padR = 74, padT = 14, volH = H * 0.13, chartH = H - padT - volH - 8;
+  var hi = -Infinity, lo = Infinity, vmax = 0;
+  candles.forEach(function (c) { hi = Math.max(hi, c.h); lo = Math.min(lo, c.l); vmax = Math.max(vmax, c.v); });
+  var range = (hi - lo) || hi * 0.01; hi += range * 0.06; lo -= range * 0.06; range = hi - lo;
+  var y = function (p) { return padT + (hi - p) / range * chartH; };
+  var step = (W - padR - 8) / candles.length, bw = Math.max(2, step * 0.62);
+  ctx.font = '11px Arial'; ctx.textAlign = 'left';
+  for (var g = 0; g <= 5; g++) {
+    var gp = lo + range * g / 5, gy = y(gp);
+    ctx.strokeStyle = 'rgba(124,58,237,.14)'; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+    ctx.fillStyle = '#9d8fc2'; ctx.fillText(fmtPrice(gp), W - padR + 6, gy + 4);
+  }
+  candles.forEach(function (c, i) {
+    var x = 4 + i * step + step / 2, up = c.c >= c.o, col = up ? '#22c55e' : '#f43f5e';
+    ctx.strokeStyle = col; ctx.fillStyle = col;
+    ctx.beginPath(); ctx.moveTo(x, y(c.h)); ctx.lineTo(x, y(c.l)); ctx.stroke();
+    var top = y(Math.max(c.o, c.c)), hgt = Math.max(1.5, Math.abs(y(c.o) - y(c.c)));
+    ctx.fillRect(x - bw / 2, top, bw, hgt);
+    ctx.globalAlpha = 0.45;
+    var vh = c.v / vmax * volH;
+    ctx.fillRect(x - bw / 2, H - 4 - vh, bw, vh);
+    ctx.globalAlpha = 1;
+  });
+  var last = candles[candles.length - 1], ly = y(last.c);
+  ctx.strokeStyle = 'rgba(192,132,252,.8)'; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(W - padR, ly); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#7c3aed'; ctx.fillRect(W - padR + 2, ly - 10, padR - 4, 20);
+  ctx.fillStyle = '#fff'; ctx.fillText(fmtPrice(last.c), W - padR + 7, ly + 4);
+  $('ohlc').textContent = ui.symbol + '/USDT ' + ui.tf + '  O ' + fmtPrice(last.o) + '  H ' + fmtPrice(last.h) +
+    '  L ' + fmtPrice(last.l) + '  C ' + fmtPrice(last.c);
+}
+window.addEventListener('resize', drawChart);
+
+
+/* ---------- order book & recent trades (derived from live price) ---------- */
+var bookSeed = {};
+function bookLevels(side, price) {
+  var rows = [], total = 0, tick = price * 0.00012;
+  for (var i = 1; i <= 11; i++) {
+    var p = side === 'ask' ? price + tick * i * (0.7 + Math.random() * 0.8)
+                           : price - tick * i * (0.7 + Math.random() * 0.8);
+    var qty = (Math.random() * 900 + 40) / price * (price > 100 ? 60 : 1);
+    total += qty;
+    rows.push({ p: p, q: qty, total: total });
+  }
+  return rows;
+}
+function renderBook() {
+  var price = cur().price;
+  if (!(price > 0)) { $('asks').innerHTML = ''; $('bids').innerHTML = ''; $('spread').textContent = '—'; return; }
+  var asks = bookLevels('ask', price), bids = bookLevels('bid', price);
+  var maxT = Math.max(asks[asks.length - 1].total, bids[bids.length - 1].total);
+  function row(r, side) {
+    var w = Math.min(100, r.total / maxT * 100);
+    return '<div class="bookrow ' + side + '" data-price="' + r.p + '"><span class="depth" style="width:' + w + '%"></span>' +
+      '<span class="bp-' + side + '">' + fmtPrice(r.p) + '</span><span>' + fmtQty(r.q) + '</span><span>' + fmtQty(r.total) + '</span></div>';
+  }
+  $('asks').innerHTML = asks.slice().reverse().map(function (r) { return row(r, 'ask'); }).join('');
+  $('bids').innerHTML = bids.map(function (r) { return row(r, 'bid'); }).join('');
+  $('spread').innerHTML = fmtPrice(price) + ' <span style="color:var(--mut);font-size:11px">≈ $' + fmtPrice(price) + '</span>';
+  document.querySelectorAll('.bookrow').forEach(function (el) {
+    el.addEventListener('click', function () {
+      if (ui.orderType !== 'market') $('ordPrice').value = (+el.getAttribute('data-price')).toFixed(6).replace(/0+$/, '').replace(/\.$/, '');
+      renderCalc();
+    });
+  });
+}
+var tradeRows = [];
+function pushTrade(price) {
+  var qty = (Math.random() * 700 + 15) / price * (price > 100 ? 60 : 1);
+  var now = new Date();
+  var time = [now.getHours(), now.getMinutes(), now.getSeconds()].map(function (x) { return String(x).padStart(2, '0'); }).join(':');
+  tradeRows.unshift({ p: price * (1 + (Math.random() - 0.5) * 0.0004), q: qty, time: time, up: Math.random() > 0.5 });
+  if (tradeRows.length > 18) tradeRows.length = 18;
+  $('trades').innerHTML = tradeRows.map(function (r) {
+    return '<div class="traderow"><span class="' + (r.up ? 'up' : 'down') + '">' + fmtPrice(r.p) + '</span><span>' +
+      fmtQty(r.q) + '</span><span style="color:var(--mut)">' + r.time + '</span></div>';
+  }).join('');
+}
+
+/* ---------- ticker / pairs / assets ---------- */
+function renderTicker() {
+  var m = cur();
+  $('livePrice').textContent = fmtPrice(m.price);
+  $('livePrice').className = 'price num ' + (m.chg >= 0 ? 'up' : 'down');
+  $('chg24').textContent = m.price > 0 ? (m.chg >= 0 ? '+' : '') + fmt(m.chg) + '%' : '—';
+  $('chg24').className = 'num ' + (m.chg >= 0 ? 'up' : 'down');
+  $('high24').textContent = fmtPrice(m.high);
+  $('low24').textContent = fmtPrice(m.low);
+  $('vol24').textContent = m.vol > 0 ? fmt(m.vol / 1e6, 2) + 'M USDT' : '—';
+  $('markPrice').textContent = fmtPrice(m.price);
+  $('longPx').textContent = fmtPrice(m.price);
+  $('shortPx').textContent = fmtPrice(m.price);
+  $('funding').textContent = (0.01 + Math.sin(Date.now() / 36e5) * 0.004).toFixed(4) + '%';
+}
+function renderPairs() {
+  var q = ($('pairSearch').value || '').trim().toUpperCase();
+  $('pairList').innerHTML = PAIRS.filter(function (p) { return !q || p[0].indexOf(q) >= 0; }).map(function (p) {
+    var m = market[p[0]];
+    return '<div class="pairrow' + (p[0] === ui.symbol ? ' active' : '') + '" data-sym="' + p[0] + '">' +
+      '<span class="sym">' + p[0] + '<small>/USDT</small></span><span>' + fmtPrice(m.price) + '</span>' +
+      '<span class="' + (m.chg >= 0 ? 'up' : 'down') + '">' + (m.price > 0 ? (m.chg >= 0 ? '+' : '') + fmt(m.chg) + '%' : '—') + '</span></div>';
+  }).join('');
+  document.querySelectorAll('.pairrow').forEach(function (el) {
+    el.addEventListener('click', function () { selectSymbol(el.getAttribute('data-sym')); });
+  });
+}
+function renderAssets() {
+  var eq = E.equity(state, marks());
+  $('asEquity').textContent = fmt(eq.total);
+  $('asAvail').textContent = fmt(eq.available);
+  $('asMargin').textContent = fmt(eq.marginUsed);
+  $('asUpnl').textContent = (eq.upnl > 0 ? '+' : '') + fmt(eq.upnl);
+  $('asUpnl').className = 'num ' + (eq.upnl > 0 ? 'up' : eq.upnl < 0 ? 'down' : '');
+  $('asWallet').textContent = fmt(eq.available + eq.marginUsed);
+  $('posCount').textContent = state.positions.length;
+  $('ordCount').textContent = state.orders.length;
+}
+
+/* ---------- calculator ---------- */
+function orderInputs() {
+  var price = cur().price;
+  var execPrice = ui.orderType === 'market' ? price : (parseFloat($('ordPrice').value) || 0);
+  var amount = parseFloat($('ordAmount').value) || 0;
+  var qty = 0;
+  if (amount > 0 && execPrice > 0) qty = $('amtUnit').value === 'USDT' ? amount / execPrice : amount;
+  return { execPrice: execPrice, amount: amount, qty: qty };
+}
+function renderCalc() {
+  var inp = orderInputs(), lev = ui.leverage;
+  var notional = E.notional(inp.qty, inp.execPrice);
+  var margin = E.requiredMargin(inp.qty, inp.execPrice, lev);
+  var fee = E.fee(inp.qty, inp.execPrice, ui.orderType === 'limit');
+  $('cAvail').textContent = fmt(state.balance) + ' USDT';
+  $('cNotional').textContent = fmt(notional) + ' USDT';
+  $('cMargin').textContent = fmt(margin) + ' USDT';
+  $('cFee').textContent = fmt(fee, 4) + ' USDT';
+  var ref = inp.execPrice > 0 ? inp.execPrice : cur().price;
+  if (ref > 0) {
+    var liqL = ui.marginMode === 'cross' && inp.qty > 0
+      ? E.crossLiquidationPrice('long', ref, inp.qty, state.balance, margin)
+      : E.liquidationPrice('long', ref, lev);
+    var liqS = ui.marginMode === 'cross' && inp.qty > 0
+      ? E.crossLiquidationPrice('short', ref, inp.qty, state.balance, margin)
+      : E.liquidationPrice('short', ref, lev);
+    $('cLiqL').textContent = fmtPrice(liqL) + ' USDT';
+    $('cLiqS').textContent = fmtPrice(liqS) + ' USDT';
+  } else { $('cLiqL').textContent = '—'; $('cLiqS').textContent = '—'; }
+}
+
+/* ---------- positions / orders / history tabs ---------- */
+function sideCell(side) {
+  return '<span class="side-' + side + '">' + t(side === 'long' ? 'longSide' : 'shortSide') + '</span>';
+}
+function statusText(s) {
+  return t({ open: 'stOpen', filled: 'stFilled', closed: 'stClosed', cancelled: 'stCancelled',
+             tp: 'stTp', sl: 'stSl', liquidated: 'stLiquidated' }[s] || 'stOpen');
+}
+function timeText(ts) {
+  var d = new Date(ts);
+  return d.toLocaleDateString(lang === 'fa' ? 'fa-IR' : 'en-GB') + ' ' +
+    [d.getHours(), d.getMinutes()].map(function (x) { return String(x).padStart(2, '0'); }).join(':');
+}
+function renderTabs() {
+  var body = $('tabBody'), m = marks();
+  if (ui.tab === 'positions') {
+    if (!state.positions.length) { body.innerHTML = '<div class="empty">' + t('noPositions') + '</div>'; return; }
+    body.innerHTML = '<table><tr><th>' + t('thSymbol') + '</th><th>' + t('thSide') + '</th><th>' + t('thSize') + '</th><th>' +
+      t('thEntry') + '</th><th>' + t('thMark') + '</th><th>' + t('thLiq') + '</th><th>' + t('thMargin') + '</th><th>' +
+      t('thPnl') + '</th><th>TP/SL</th><th>' + t('thAction') + '</th></tr>' +
+      state.positions.map(function (p) {
+        var mark = m[p.symbol] || p.entry;
+        var pnl = E.pnl(p.side, p.entry, mark, p.qty), roe = E.roe(p.side, p.entry, mark, p.qty, p.margin);
+        return '<tr><td class="num">' + p.symbol + '/USDT</td><td>' + sideCell(p.side) +
+          ' <span class="num" style="color:var(--lav)">' + p.leverage + 'x</span></td>' +
+          '<td class="num">' + fmtQty(p.qty) + ' ' + p.symbol + '</td><td class="num">' + fmtPrice(p.entry) + '</td>' +
+          '<td class="num">' + fmtPrice(mark) + '</td><td class="num">' + fmtPrice(E.positionLiqPrice(p, state.balance)) + '</td>' +
+          '<td class="num">' + fmt(p.margin) + ' USDT</td>' +
+          '<td class="num ' + (pnl >= 0 ? 'up' : 'down') + '">' + (pnl >= 0 ? '+' : '') + fmt(pnl) + ' (' + (roe >= 0 ? '+' : '') + fmt(roe) + '%)</td>' +
+          '<td class="num">' + (p.tp > 0 ? fmtPrice(p.tp) : '—') + ' / ' + (p.sl > 0 ? fmtPrice(p.sl) : '—') + '</td>' +
+          '<td><button class="mini" data-close="' + p.id + '">' + t('close') + '</button></td></tr>';
+      }).join('') + '</table>';
+    body.querySelectorAll('[data-close]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var pos = state.positions.filter(function (p) { return String(p.id) === b.getAttribute('data-close'); })[0];
+        if (!pos) return;
+        var r = E.closePosition(state, pos.id, m[pos.symbol] || pos.entry, 'closed');
+        if (r.ok) { save(); toast(t('posClosed')); refreshAll(); }
+      });
+    });
+  } else if (ui.tab === 'orders') {
+    if (!state.orders.length) { body.innerHTML = '<div class="empty">' + t('noOrders') + '</div>'; return; }
+    body.innerHTML = '<table><tr><th>' + t('thSymbol') + '</th><th>' + t('thSide') + '</th><th>' + t('thType') + '</th><th>' +
+      t('thPrice') + '</th><th>' + t('thSize') + '</th><th>' + t('thMargin') + '</th><th>TP/SL</th><th>' + t('thTime') + '</th><th>' + t('thAction') + '</th></tr>' +
+      state.orders.map(function (o) {
+        return '<tr><td class="num">' + o.symbol + '/USDT</td><td>' + sideCell(o.side) +
+          ' <span class="num" style="color:var(--lav)">' + o.leverage + 'x</span></td><td>' + t(o.type) + '</td>' +
+          '<td class="num">' + fmtPrice(o.price) + '</td><td class="num">' + fmtQty(o.qty) + ' ' + o.symbol + '</td>' +
+          '<td class="num">' + fmt(o.margin) + ' USDT</td>' +
+          '<td class="num">' + (o.tp > 0 ? fmtPrice(o.tp) : '—') + ' / ' + (o.sl > 0 ? fmtPrice(o.sl) : '—') + '</td>' +
+          '<td>' + timeText(o.time) + '</td>' +
+          '<td><button class="mini" data-cancel="' + o.id + '">' + t('cancel') + '</button></td></tr>';
+      }).join('') + '</table>';
+    body.querySelectorAll('[data-cancel]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var r = E.cancelOrder(state, +b.getAttribute('data-cancel'));
+        if (r.ok) { save(); toast(t('orderCancelled')); refreshAll(); }
+      });
+    });
+  } else {
+    if (!state.history.length) { body.innerHTML = '<div class="empty">' + t('noHistory') + '</div>'; return; }
+    body.innerHTML = '<table><tr><th>' + t('thTime') + '</th><th>' + t('thSymbol') + '</th><th>' + t('thSide') + '</th><th>' +
+      t('thType') + '</th><th>' + t('thPrice') + '</th><th>' + t('thSize') + '</th><th>' + t('lev') + '</th><th>' +
+      t('thStatus') + '</th><th>' + t('thPnl') + '</th></tr>' +
+      state.history.map(function (h) {
+        return '<tr><td>' + timeText(h.time) + '</td><td class="num">' + h.symbol + '/USDT</td><td>' + sideCell(h.side) + '</td>' +
+          '<td>' + (h.type === 'close' ? t('close') : t(h.type)) + '</td><td class="num">' + fmtPrice(h.price) + '</td>' +
+          '<td class="num">' + fmtQty(h.qty) + ' ' + h.symbol + '</td><td class="num">' + h.leverage + 'x</td>' +
+          '<td>' + statusText(h.status) + '</td>' +
+          '<td class="num ' + (h.pnl == null ? '' : h.pnl >= 0 ? 'up' : 'down') + '">' +
+          (h.pnl == null ? '—' : (h.pnl >= 0 ? '+' : '') + fmt(h.pnl) + ' USDT') + '</td></tr>';
+      }).join('') + '</table>';
+  }
+}
+
+/* ---------- place order ---------- */
+function place(side) {
+  var price = cur().price;
+  if (!(price > 0)) { toast(t('priceLoading')); return; }
+  var inp = orderInputs();
+  if (!(inp.amount > 0)) { toast(t('enterAmount')); return; }
+  if (ui.orderType !== 'market' && !(inp.execPrice > 0)) { toast(t('enterPrice')); return; }
+  var useTpSl = $('tpslChk').checked;
+  var r = E.placeOrder(state, {
+    symbol: ui.symbol, side: side, type: ui.orderType, price: inp.execPrice, qty: inp.qty,
+    leverage: ui.leverage, marginMode: ui.marginMode,
+    tp: useTpSl ? (parseFloat($('tpPrice').value) || 0) : 0,
+    sl: useTpSl ? (parseFloat($('slPrice').value) || 0) : 0
+  }, price);
+  if (!r.ok) {
+    toast(r.error === 'insufficient_balance' ? t('insufficient') : t('enterAmount'));
+    return;
+  }
+  save();
+  toast(r.position ? t('posOpened') : t('orderPlaced'));
+  refreshAll();
+}
+
+/* ---------- wiring ---------- */
+function selectSymbol(sym) {
+  if (!market[sym]) return;
+  ui.symbol = sym;
+  $('pairSel').value = sym;
+  $('amtCoinOpt').textContent = sym;
+  candles = []; tradeRows = []; $('trades').innerHTML = '';
+  if (cur().price > 0) { seedCandles(); }
+  refreshCurrent();
+  refreshAll();
+}
+function refreshAll() { renderTicker(); renderPairs(); renderAssets(); renderCalc(); renderTabs(); drawChart(); }
+function onPrices() {
+  var price = cur().price;
+  if (price > 0) {
+    if (chartSeededFor !== ui.symbol + '|' + ui.tf || !candles.length) seedCandles();
+    else tickCandle(price);
+    pushTrade(price);
+  }
+  var events = E.tick(state, marks());
+  if (events.length) { save(); }
+  renderTicker(); renderPairs(); renderBook(); renderAssets(); renderCalc(); renderTabs(); drawChart();
+}
+
+var sel = $('pairSel');
+sel.innerHTML = PAIRS.map(function (p) { return '<option value="' + p[0] + '">' + p[0] + '/USDT</option>'; }).join('');
+sel.value = ui.symbol;
+sel.addEventListener('change', function () { selectSymbol(sel.value); });
+$('pairSearch').addEventListener('input', renderPairs);
+$('langBtn').addEventListener('click', function () {
+  lang = lang === 'fa' ? 'en' : 'fa';
+  localStorage.setItem('meta_futures_lang', lang);
+  applyLang(); refreshAll();
+});
+document.querySelectorAll('#tfBar .tf').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('#tfBar .tf').forEach(function (x) { x.classList.remove('active'); });
+    b.classList.add('active'); ui.tf = b.getAttribute('data-tf');
+    seedCandles(); drawChart();
+  });
+});
+document.querySelectorAll('#marginMode button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('#marginMode button').forEach(function (x) { x.classList.remove('active'); });
+    b.classList.add('active'); ui.marginMode = b.getAttribute('data-mode'); renderCalc();
+  });
+});
+function setLeverage(lev) {
+  ui.leverage = E.clampLeverage(lev);
+  $('levRange').value = ui.leverage;
+  $('levVal').textContent = ui.leverage + 'x';
+  document.querySelectorAll('#levBtns button').forEach(function (b) {
+    b.classList.toggle('active', +b.getAttribute('data-lev') === ui.leverage);
+  });
+  renderCalc();
+}
+$('levRange').addEventListener('input', function () { setLeverage(+this.value); });
+document.querySelectorAll('#levBtns button').forEach(function (b) {
+  b.addEventListener('click', function () { setLeverage(+b.getAttribute('data-lev')); });
+});
+document.querySelectorAll('#orderType .tab').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('#orderType .tab').forEach(function (x) { x.classList.remove('active'); });
+    b.classList.add('active'); ui.orderType = b.getAttribute('data-type');
+    $('priceField').style.display = ui.orderType === 'market' ? 'none' : 'block';
+    $('priceLabel').textContent = ui.orderType === 'stop' ? t('stopPrice') : t('limitPrice');
+    if (ui.orderType !== 'market' && cur().price > 0 && !$('ordPrice').value)
+      $('ordPrice').value = cur().price;
+    renderCalc();
+  });
+});
+document.querySelectorAll('#pctBtns button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('#pctBtns button').forEach(function (x) { x.classList.remove('active'); });
+    b.classList.add('active');
+    var pct = +b.getAttribute('data-pct') / 100;
+    var usdt = state.balance * pct * ui.leverage; // % of available margin capacity
+    if ($('amtUnit').value === 'USDT') $('ordAmount').value = usdt ? usdt.toFixed(2) : '0';
+    else $('ordAmount').value = cur().price > 0 && usdt ? (usdt / cur().price).toFixed(6) : '0';
+    renderCalc();
+  });
+});
+['ordAmount', 'ordPrice', 'tpPrice', 'slPrice'].forEach(function (id) {
+  $(id).addEventListener('input', renderCalc);
+});
+$('amtUnit').addEventListener('change', renderCalc);
+$('tpslChk').addEventListener('change', function () {
+  $('tpslFields').style.display = this.checked ? 'flex' : 'none';
+});
+document.querySelectorAll('#posTabs .tab').forEach(function (b) {
+  b.addEventListener('click', function () {
+    document.querySelectorAll('#posTabs .tab').forEach(function (x) { x.classList.remove('active'); });
+    b.classList.add('active'); ui.tab = b.getAttribute('data-tab'); renderTabs();
+  });
+});
+$('btnLong').addEventListener('click', function () { place('long'); });
+$('btnShort').addEventListener('click', function () { place('short'); });
+
+applyLang();
+refreshAll();
+refreshPrices();
+setInterval(refreshCurrent, 10000);
+setInterval(refreshPrices, 60000);
+setInterval(function () { if (cur().price > 0) { renderBook(); } }, 4000);
+})();
+</script>
+<nav class="bottomnav"><a class="" href="index.html"><span class="ic">🏠</span>خانه</a><a class="" href="markets.html"><span class="ic">📊</span>بازارها</a><a class="center" href="trade.html"><span class="ic">⇅</span>معامله</a><a class="on " href="futures.html"><span class="ic">🚀</span>اهرم حرفه‌ای <span class="badge100">100x</span></a><a class="" href="wallet.html"><span class="ic">👛</span>کیف پول</a></nav><script>
+// mode/pair from URL + bottom nav rtl
+(function(){var q=new URLSearchParams(location.search);var pair=q.get('pair'),mode=q.get('mode');
+document.addEventListener('DOMContentLoaded',function(){
+ if(pair){var sel=document.querySelector('select');document.querySelectorAll('[data-pair],.pairrow,button,div').forEach(function(e){if(e.textContent.trim().replace('/','')==pair&&e.onclick)e.click()});
+  var inp=document.querySelector('input[type=search],input[placeholder*="جستجو"]');if(inp){inp.value=pair.replace('USDT','');inp.dispatchEvent(new Event('input',{bubbles:true}))}}
+ if(mode){var lev={classic:10,easy:20,pro:100}[mode];var r=document.querySelector('input[type=range]');if(r&&lev){r.value=lev;r.dispatchEvent(new Event('input',{bubbles:true}))}
+  document.title='Meta | '+(mode=='classic'?'اهرم کلاسیک':mode=='easy'?'اهرم آسان':'اهرم حرفه‌ای')+' '+ (pair||'BTCUSDT');}
+});})();
+</script><style>.bottomnav{direction:rtl}header{flex-wrap:wrap}input,select{font-size:16px}</style></body>
+</html>
