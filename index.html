@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Meta | BTC/USDT Spot Trading</title>
 <meta name="description" content="Meta — live prices for 100+ cryptocurrencies, 10% off your first buy. Pay with USDT, TRX, ETH, BNB, SOL or BTC. English, فارسی, Русский, العربية.">
 <meta property="og:type" content="website">
@@ -1133,4 +1133,47 @@ renderLang();
 })();
 </script>
 <!-- /meta-assistant-stats -->
+
+<!-- meta-qa-fix v1 -->
+<style>
+:focus-visible{outline:2px solid #c084fc;outline-offset:2px}
+.bottomnav a{min-height:52px}
+@media(max-width:760px){
+ button,.tab,.chip{min-height:40px}
+ input,select,textarea{font-size:16px!important}
+ #metaAsstPanel{max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 150px)!important}
+ .tblwrap,table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
+#metaPriceNotice{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:9998;background:#2a1450;color:#fff;border:1px solid #7c3aed;border-radius:999px;padding:8px 16px;font-size:13px;display:none;box-shadow:0 6px 24px rgba(0,0,0,.45);max-width:92vw;text-align:center}
+</style>
+<div id="metaPriceNotice" role="status" aria-live="polite"></div>
+<script>
+(function(){
+/* safe scrollIntoView for older browsers */
+if(window.HTMLElement&&!HTMLElement.prototype.scrollIntoView){HTMLElement.prototype.scrollIntoView=function(){try{window.scrollTo(0,this.getBoundingClientRect().top+window.pageYOffset-80)}catch(e){}}}
+/* external links safety */
+function fixLinks(){document.querySelectorAll('a[target="_blank"]').forEach(function(a){var r=(a.getAttribute('rel')||'').split(/\s+/);if(r.indexOf('noopener')<0)r.push('noopener');if(r.indexOf('noreferrer')<0)r.push('noreferrer');a.setAttribute('rel',r.join(' ').trim())})}
+/* images: lazy + hide broken */
+function fixImgs(){document.querySelectorAll('img').forEach(function(i){if(!i.getAttribute('loading'))i.setAttribute('loading','lazy');if(!i.hasAttribute('alt'))i.setAttribute('alt','');i.addEventListener('error',function(){i.style.display='none'},{once:true})})}
+/* number inputs: no negatives, decimal keypad */
+function fixInputs(){document.querySelectorAll('input[type="number"]').forEach(function(i){if(!i.hasAttribute('min'))i.setAttribute('min','0');i.setAttribute('inputmode','decimal');
+ i.addEventListener('change',function(){var v=parseFloat(i.value);if(!isNaN(v)&&v<0){i.value='0';i.dispatchEvent(new Event('input',{bubbles:true}))}})})}
+fixLinks();fixImgs();fixInputs();
+try{new MutationObserver(function(){fixLinks();fixImgs()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+/* Escape closes assistant + language menus safely */
+document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;
+ ['metaAsstPanel','metalangmenu','langmenu'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display='none'})});
+/* price-feed failure notice (4 languages), auto-hide on recovery */
+var MSG={fa:'قیمت‌ها در حال به‌روزرسانی است؛ چند لحظه صبر کنید…',en:'Prices are updating; please wait a moment…',ru:'Цены обновляются; подождите немного…',ar:'الأسعار قيد التحديث؛ انتظر لحظة…'};
+var fails=0,notice=document.getElementById('metaPriceNotice');
+function showNotice(){var l=(localStorage.getItem('meta-lang')||document.documentElement.lang||'fa');notice.textContent=MSG[l]||MSG.fa;notice.style.display='block'}
+function hideNotice(){notice.style.display='none'}
+if(window.fetch&&!window.__metaFetchWrapped){window.__metaFetchWrapped=true;var of=window.fetch;
+ window.fetch=function(u,o){var url=String(u&&u.url||u);var price=/coingecko|coinbase|wallex/.test(url);
+  return of.apply(this,arguments).then(function(r){if(price){if(r&&r.ok){fails=0;hideNotice()}else{fails++;if(fails>=2)showNotice()}}return r},
+   function(err){if(price){fails++;if(fails>=2)showNotice()}throw err})}}
+setInterval(function(){if(notice.style.display==='block')showNotice()},5000);
+})();
+</script>
+<!-- /meta-qa-fix -->
 </body></html>
