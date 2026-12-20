@@ -151,7 +151,7 @@ body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;overflow-x:hidden}
 <button class="btn primary" style="padding:13px 34px;font-size:16px;font-weight:700" onclick="buyNow()">Buy BTC — خرید</button>
 </div>
 <div class="layout">
-<aside class="panel" id="markets"><h3>Markets — بازارها</h3><input id="pairsearch" type="search" placeholder="🔍 جستجوی ارز… بیت‌کوین / BTC / Bitcoin" oninput="renderPairs()" style="width:100%;padding:10px 12px;border-radius:9px;border:1px solid #3b1d63;background:#07030f;color:#fff;font-size:14px;margin-bottom:8px" autocomplete="off"><div id="pairs" style="max-height:760px;overflow:auto"></div></aside>
+<aside class="panel" id="markets"><h3>بازارها</h3><input id="pairsearch" type="search" placeholder="🔍 جستجوی ارز… بیت‌کوین / BTC / Bitcoin" oninput="renderPairs()" style="width:100%;padding:10px 12px;border-radius:9px;border:1px solid #3b1d63;background:#07030f;color:#fff;font-size:14px;margin-bottom:8px" autocomplete="off"><div id="pairs" style="max-height:760px;overflow:auto"></div></aside>
 <main class="panel"><h3>BTC/USDT Chart</h3><canvas id="chart" width="1000" height="520"></canvas></main>
 <aside>
 <div class="panel" style="margin-bottom:8px"><h3>Order Book</h3><div id="asks"></div><div class="price" id="midprice" style="font-size:17px;margin:8px 0">—</div><div id="bids"></div></div>
@@ -896,4 +896,241 @@ setInterval(function(){var p=pairData.find(function(x){return x[2]==curSym});if(
 document.addEventListener('DOMContentLoaded',async function(){try{var sb=getSB();if(sb){var r=await sb.auth.getSession();
  if(r&&r.data&&r.data.session){var hb=document.querySelectorAll('#bottombtns .btn');if(hb[1])hb[1].textContent=r.data.session.user.email.split('@')[0];if(hb[2])hb[2].textContent='خروج / Log Out'}}}catch(e){}});
 })();
-</script><nav class="bottomnav"><a class="" " href="index.html"><span class="ic">🏠</span>خانه</a><a class="" href="markets.html"><span class="ic">📊</span>بازارها</a><a class="center" href="trade.html" data-on="1"><span class="ic">⇅</span>معامله</a><a class="" href="futures.html"><span class="ic">🚀</span>اهرم حرفه‌ای <span class="badge100">100x</span></a><a class="" href="wallet.html"><span class="ic">👛</span>کیف پول</a></nav><script>document.addEventListener('DOMContentLoaded',()=>{let KEEP=['spot'];document.querySelectorAll('section').forEach(s=>{if(!KEEP.includes(s.id))s.style.display='none'});document.querySelectorAll('.hero,#apphome').forEach(e=>e.style.display='none');})</script></body></html>
+</script><nav class="bottomnav"><a class="" " href="index.html"><span class="ic">🏠</span>خانه</a><a class="" href="markets.html"><span class="ic">📊</span>بازارها</a><a class="center" href="trade.html" data-on="1"><span class="ic">⇅</span>معامله</a><a class="" href="futures.html"><span class="ic">🚀</span>اهرم حرفه‌ای <span class="badge100">100x</span></a><a class="" href="wallet.html"><span class="ic">👛</span>کیف پول</a></nav><script>document.addEventListener('DOMContentLoaded',()=>{let KEEP=['spot'];document.querySelectorAll('section').forEach(s=>{if(!KEEP.includes(s.id))s.style.display='none'});document.querySelectorAll('.hero,#apphome').forEach(e=>e.style.display='none');})</script>
+<style>#metalangwrap{position:relative;display:inline-flex}.metalangbtn{background:#1c0f33;border:1px solid #7c3aed;color:#e9d5ff;border-radius:9px;padding:6px 10px;font-size:13px;cursor:pointer;white-space:nowrap}#metalangmenu{position:absolute;top:40px;inset-inline-end:0;background:#14092a;border:1px solid #7c3aed;border-radius:10px;padding:6px;z-index:200;min-width:150px;display:none;box-shadow:0 10px 30px #000c}#metalangmenu button{display:block;width:100%;margin:2px 0;background:transparent;border:1px solid #3b1d63;color:#e9d5ff;border-radius:8px;padding:9px;cursor:pointer;text-align:start}#metalangmenu button:hover{background:#2a1052}</style>
+<script>
+(function(){
+var E=[["خانه", "Home", "Главная", "الرئيسية"], ["بازارها", "Markets", "Рынки", "الأسواق"], ["معامله", "Trade", "Торговля", "التداول"], ["اهرم حرفه‌ای", "Pro Leverage", "Проф. плечо", "الرافعة الاحترافية"], ["کیف پول", "Wallet", "Кошелёк", "المحفظة"], ["خرید و فروش", "Buy & Sell", "Покупка и продажа", "الشراء والبيع"], ["قیمت ارز دیجیتال", "Crypto Prices", "Цены криптовалют", "أسعار العملات الرقمية"], ["ابزارهای معاملاتی", "Trading Tools", "Торговые инструменты", "أدوات التداول"], ["اصلی (اسپات)", "Spot", "Спот", "الفوري"], ["اسپات", "Spot", "Спот", "الفوري"], ["آموزش", "Learn", "Обучение", "التعلم"], ["پشتیبانی", "Support", "Поддержка", "الدعم"], ["ارزش تقریبی کل دارایی", "Total Assets Value", "Общая стоимость активов", "القيمة الإجمالية للأصول"], ["تومان", "Toman", "Туман", "تومان"], ["تتر", "Tether", "Tether", "تيثر"], ["با خرید اول ۱۰٪ تخفیف بگیرید", "Get 10% off your first buy", "Скидка 10% на первую покупку", "احصل على خصم 10٪ على أول شراء"], ["۰ تومان", "0 Toman", "0 туманов", "0 تومان"], ["واریز", "Deposit", "Пополнение", "إيداع"], ["اهرم کلاسیک", "Classic Leverage", "Классическое плечо", "الرافعة الكلاسيكية"], ["خرید آسان", "Easy Buy", "Лёгкая покупка", "شراء سهل"], ["گردونه شانس", "Lucky Wheel", "Колесо удачи", "عجلة الحظ"], ["درآمد ثابت", "Fixed Income", "Фиксированный доход", "الدخل الثابت"], ["اهرم آسان", "Easy Leverage", "Лёгкое плечо", "الرافعة السهلة"], ["بیشتر", "More", "Ещё", "المزيد"], ["تتر (یک دلار) ₮", "Tether (one dollar) ₮", "Tether (один доллар) ₮", "تيثر (دولار واحد) ₮"], ["طلای دیجیتال 🏆", "Digital Gold 🏆", "Цифровое золото 🏆", "الذهب الرقمي 🏆"], ["طلای دیجیتال", "Digital Gold", "Цифровое золото", "الذهب الرقمي"], ["🎉 خرید اول با ۱۰٪ تخفیف — First purchase: 10% OFF", "🎉 First purchase: 10% OFF", "🎉 Первая покупка: скидка 10%", "🎉 أول عملية شراء: خصم 10٪"], ["🎉 First purchase: 10% OFF — خرید اول با ۱۰٪ تخفیف", "🎉 First purchase: 10% OFF", "🎉 Первая покупка: скидка 10%", "🎉 أول عملية شراء: خصم 10٪"], ["خرید", "Buy", "Купить", "شراء"], ["فروش", "Sell", "Продать", "بيع"], ["تبدیل", "Swap", "Обмен", "تبديل"], ["تبدیل Swap", "Swap", "Обмен", "تبديل"], ["فروش آسان", "Easy Sell", "Лёгкая продажа", "بيع سهل"], ["خرید و فروش آسان", "Easy Buy & Sell", "Лёгкая покупка и продажа", "شراء وبيع سهل"], ["🔍 جستجوی ارز… بیت‌کوین / BTC / Bitcoin", "🔍 Search coin… Bitcoin / BTC", "🔍 Поиск монеты… Bitcoin / BTC", "🔍 ابحث عن عملة… Bitcoin / BTC"], ["جستجوی ارز…", "Search coin…", "Поиск монеты…", "ابحث عن عملة…"], ["جستجوی ارز… Search coin", "Search coin…", "Поиск монеты…", "ابحث عن عملة…"], ["جستجو در سوالات…", "Search questions…", "Поиск вопросов…", "ابحث في الأسئلة…"], ["از ارز (می‌فرستید) — From coin", "From coin (you send)", "Из монеты (отправляете)", "من عملة (ترسلها)"], ["به ارز (دریافت می‌کنید) — To coin", "To coin (you receive)", "В монету (получаете)", "إلى عملة (تستلمها)"], ["از ارز", "From coin", "Из монеты", "من عملة"], ["به ارز", "To coin", "В монету", "إلى عملة"], ["مقداری که دریافت می‌کنید — You receive", "You receive", "Вы получите", "ستستلم"], ["نرخ تبدیل زنده — Live rate", "Live rate", "Живой курс", "السعر المباشر"], ["آدرس شما برای دریافت ارز مقصد — Your receiving address", "Your receiving address", "Ваш адрес получения", "عنوان الاستلام الخاص بك"], ["آدرس تتر شما برای دریافت — Your USDT receiving address", "Your USDT receiving address", "Ваш адрес получения USDT", "عنوان استلام USDT الخاص بك"], ["شبکه دریافت تتر — USDT payout network", "USDT payout network", "Сеть выплаты USDT", "شبكة دفع USDT"], ["شبکه تتر — USDT network", "USDT network", "Сеть USDT", "شبكة USDT"], ["ارز را به این آدرس Meta بفرستید — Send your coin to this Meta address", "Send your coin to this Meta address", "Отправьте монету на этот адрес Meta", "أرسل عملتك إلى عنوان Meta هذا"], ["ارز مبدأ را به این آدرس Meta بفرستید — Send the from-coin to this Meta address", "Send the from-coin to this Meta address", "Отправьте исходную монету на этот адрес Meta", "أرسل العملة المصدر إلى عنوان Meta هذا"], ["شناسه تراکنش ارسال شما (اگر دستی فرستادید) — Your send transaction ID (manual send)", "Your send transaction ID (manual send)", "ID вашей транзакции (ручная отправка)", "معرّف معاملة الإرسال (إرسال يدوي)"], ["کپی", "Copy", "Копировать", "نسخ"], ["بستن", "Close", "Закрыть", "إغلاق"], ["مبلغ (USDT)", "Amount (USDT)", "Сумма (USDT)", "المبلغ (USDT)"], ["مقدار", "Amount", "Количество", "الكمية"], ["ارز", "Coin", "Монета", "العملة"], ["نماد", "Symbol", "Символ", "الرمز"], ["قیمت ↕", "Price ↕", "Цена ↕", "السعر ↕"], ["قیمت با ۱۰٪ تخفیف", "Price with 10% OFF", "Цена со скидкой 10%", "السعر بخصم 10٪"], ["تغییرات ۲۴h ↕", "24h Change ↕", "Изменение за 24ч ↕", "تغير 24 ساعة ↕"], ["حجم ۲۴ ساعت ↕", "24h Volume ↕", "Объём за 24ч ↕", "حجم 24 ساعة ↕"], ["لیست ارزها", "Coin List", "Список монет", "قائمة العملات"], ["لیست ارزها — قیمت زنده", "Coin List — Live Prices", "Список монет — живые цены", "قائمة العملات — أسعار مباشرة"], ["همه ارزها", "All Coins", "Все монеты", "كل العملات"], ["استیبل کوین", "Stablecoins", "Стейблкоины", "العملات المستقرة"], ["میم کوین", "Meme Coins", "Мем-монеты", "عملات الميم"], ["بیشترین رشد", "Top Gainers", "Лидеры роста", "الأكثر ارتفاعًا"], ["بیشترین ریزش", "Top Losers", "Лидеры падения", "الأكثر انخفاضًا"], ["بیشترین حجم", "Highest Volume", "Наибольший объём", "الأعلى حجمًا"], ["Meta — خرید و فروش امن و آسان ارز دیجیتال", "Meta — Safe & Easy Crypto Trading", "Meta — безопасная и лёгкая торговля криптой", "Meta — تداول عملات رقمية آمن وسهل"], ["خرید و فروش ارز دیجیتال با قیمت زنده و ۱۰٪ تخفیف خرید اول.", "Buy and sell crypto at live prices with 10% off your first buy.", "Покупайте и продавайте крипту по живым ценам со скидкой 10% на первую покупку.", "اشترِ وبع العملات الرقمية بأسعار مباشرة مع خصم 10٪ على أول شراء."], ["قیمت زنده بیش از ۱۰۰ ارز، خرید آسان و اسپات، با", "Live prices for 100+ coins, easy & spot buying, with", "Живые цены 100+ монет, лёгкая и спотовая покупка, с", "أسعار مباشرة لأكثر من 100 عملة، شراء سهل وفوري، مع"], ["۱۰٪ تخفیف خرید اول", "10% off first buy", "скидкой 10% на первую покупку", "خصم 10٪ على أول شراء"], ["شروع معامله — Start Trading", "Start Trading", "Начать торговлю", "ابدأ التداول"], ["خرید در ۳ قدم", "Buy in 3 Steps", "Покупка в 3 шага", "الشراء في 3 خطوات"], ["۱) ارز را انتخاب کنید. ۲) مقدار و روش پرداخت را مشخص کنید. ۳) پرداخت کنید و آدرس دریافت را وارد کنید.", "1) Choose a coin. 2) Set amount and payment method. 3) Pay and enter your receiving address.", "1) Выберите монету. 2) Укажите сумму и способ оплаты. 3) Оплатите и введите адрес получения.", "1) اختر عملة. 2) حدد المبلغ وطريقة الدفع. 3) ادفع وأدخل عنوان الاستلام."], ["ابزارهای معاملاتی Meta", "Meta Trading Tools", "Торговые инструменты Meta", "أدوات تداول Meta"], ["ابزارها", "Tools", "Инструменты", "الأدوات"], ["امکانات", "Features", "Возможности", "المزايا"], ["انتقال و کیف پول", "Transfer & Wallet", "Перевод и кошелёк", "التحويل والمحفظة"], ["لینک‌های مفید", "Useful Links", "Полезные ссылки", "روابط مفيدة"], ["پشتیبانی و بازار", "Support & Market", "Поддержка и рынок", "الدعم والسوق"], ["آدرس‌های واریز Meta — شبکه را درست انتخاب کنید:", "Meta deposit addresses — choose the right network:", "Адреса пополнения Meta — выберите верную сеть:", "عناوين إيداع Meta — اختر الشبكة الصحيحة:"], ["بچرخانید و کد تخفیف یا امتیاز بگیرید", "Spin and win a discount code or points", "Крутите и выигрывайте промокод или баллы", "أدر واربح كود خصم أو نقاطًا"], ["چرخاندن", "Spin", "Крутить", "أدر"], ["درآمد ثابت / استیکینگ", "Fixed Income / Staking", "Фиксированный доход / стейкинг", "الدخل الثابت / الستيكينغ"], ["نرخ سالانه ٪", "Annual rate %", "Годовая ставка %", "المعدل السنوي ٪"], ["مدت (روز)", "Duration (days)", "Срок (дни)", "المدة (أيام)"], ["محاسبه", "Calculate", "Рассчитать", "احسب"], ["ماشین حساب", "Calculator", "Калькулятор", "الحاسبة"], ["ماشین حساب ارز دیجیتال", "Crypto Calculator", "Криптокалькулятор", "حاسبة العملات الرقمية"], ["ماشین حساب و تبدیل ارز", "Calculator & Coin Swap", "Калькулятор и обмен монет", "الحاسبة وتبديل العملات"], ["تبدیل ارزها به هم با قیمت زنده در بخش ماشین‌حساب.", "Swap coins at live prices in the calculator section.", "Обменивайте монеты по живым ценам в разделе калькулятора.", "بدّل العملات بأسعار مباشرة في قسم الحاسبة."], ["تبدیل جفت‌ارز", "Coin Pair Swap", "Обмен пары монет", "تبديل زوج العملات"], ["هر ارزی را به ارز دیگر تبدیل کنید؛ ارز مبدأ را بفرستید و ارز مقصد را در کیف پولتان دریافت کنید.", "Swap any coin to another; send the from-coin and receive the to-coin in your wallet.", "Обменивайте любую монету на другую; отправьте исходную и получите целевую в кошелёк.", "بدّل أي عملة بأخرى؛ أرسل العملة المصدر واستلم العملة الهدف في محفظتك."], ["هشدار قیمت", "Price Alert", "Оповещение о цене", "تنبيه السعر"], ["قیمت هدف (تتر)", "Target price (USDT)", "Целевая цена (USDT)", "السعر المستهدف (USDT)"], ["ثبت هشدار", "Set Alert", "Установить оповещение", "تعيين التنبيه"], ["قیمت هدف بگذارید؛ وقتی رسید روی همین صفحه هشدار می‌بینید.", "Set a target price; you'll see an alert on this page when it's reached.", "Установите целевую цену; при достижении увидите оповещение на этой странице.", "حدد سعرًا مستهدفًا؛ سترى تنبيهًا في هذه الصفحة عند الوصول إليه."], ["سفارش‌های من", "My Orders", "Мои заказы", "طلباتي"], ["نمایش سفارش‌ها", "Show Orders", "Показать заказы", "عرض الطلبات"], ["سفارش‌های ثبت‌شده در حساب شما نمایش داده می‌شود.", "Your registered orders are shown here.", "Здесь показываются ваши зарегистрированные заказы.", "تظهر هنا طلباتك المسجلة."], ["بعد از اتصال کیف پول پرداخت‌کننده، سفارش‌های ثبت‌شده‌تان را ببینید.", "Connect your paying wallet to see your registered orders.", "Подключите кошелёк оплаты, чтобы увидеть свои заказы.", "اربط محفظة الدفع لرؤية طلباتك المسجلة."], ["کیف پول / دارایی‌ها", "Wallet / Assets", "Кошелёк / Активы", "المحفظة / الأصول"], ["اتصال Trust، MetaMask، Phantom و TronLink و دیدن آدرس کیف پول.", "Connect Trust, MetaMask, Phantom and TronLink and view your wallet address.", "Подключите Trust, MetaMask, Phantom и TronLink и посмотрите адрес кошелька.", "اربط Trust وMetaMask وPhantom وTronLink واعرض عنوان محفظتك."], ["آکادمی", "Academy", "Академия", "الأكاديمية"], ["آکادمی Meta — آموزش", "Meta Academy — Learn", "Академия Meta — обучение", "أكاديمية Meta — التعلم"], ["آکادمی و آموزش", "Academy & Learning", "Академия и обучение", "الأكاديمية والتعلم"], ["راهنمای گام‌به‌گام خرید و امنیت کیف پول.", "Step-by-step guide to buying and wallet security.", "Пошаговое руководство по покупке и безопасности кошелька.", "دليل خطوة بخطوة للشراء وأمان المحفظة."], ["آموزش استیکینگ و درآمد ثابت و آشنایی با روش‌های کسب درآمد از ارز دیجیتال در آکادمی Meta.", "Learn staking, fixed income and ways to earn from crypto at Meta Academy.", "Изучите стейкинг, фиксированный доход и способы заработка на крипте в Академии Meta.", "تعلّم الستيكينغ والدخل الثابت وطرق الربح من العملات الرقمية في أكاديمية Meta."], ["اخبار و اطلاعیه‌ها", "News & Announcements", "Новости и объявления", "الأخبار والإعلانات"], ["آخرین تغییرات بازار از جدول قیمت‌های زنده.", "Latest market moves from the live price table.", "Последние движения рынка из таблицы живых цен.", "أحدث تحركات السوق من جدول الأسعار المباشرة."], ["تغییرات ۲۴ ساعته و بیشترین رشد و ریزش در جدول بازارها.", "24h changes and top gainers/losers in the markets table.", "Изменения за 24ч и лидеры роста/падения в таблице рынков.", "تغيرات 24 ساعة والأكثر ارتفاعًا/انخفاضًا في جدول الأسواق."], ["دعوت دوستان", "Invite Friends", "Пригласить друзей", "دعوة الأصدقاء"], ["لینک سایت را برای دوستان بفرستید و آن‌ها را به Meta دعوت کنید.", "Send the site link to friends and invite them to Meta.", "Отправьте ссылку друзьям и пригласите их в Meta.", "أرسل رابط الموقع للأصدقاء وادعهم إلى Meta."], ["اپلیکیشن موبایل", "Mobile App", "Мобильное приложение", "تطبيق الجوال"], ["سایت روی موبایل و داخل برنامه کیف پول موبایل باز می‌شود.", "The site opens on mobile and inside wallet apps.", "Сайт открывается на телефоне и внутри приложений кошельков.", "يفتح الموقع على الجوال وداخل تطبيقات المحافظ."], ["سیگنال", "Signals", "Сигналы", "الإشارات"], ["مستندات API", "API Docs", "Документация API", "وثائق API"], ["قوانین و کارمزد", "Rules & Fees", "Правила и комиссии", "القواعد والرسوم"], ["حریم خصوصی", "Privacy", "Конфиденциальность", "الخصوصية"], ["امنیت کیف پول", "Wallet Security", "Безопасность кошелька", "أمان المحفظة"], ["پشتیبانی ۲۴ ساعته", "24/7 Support", "Поддержка 24/7", "دعم على مدار الساعة"], ["سوالات متداول و پشتیبانی", "FAQ & Support", "Вопросы и поддержка", "الأسئلة الشائعة والدعم"], ["سوالات متداول", "FAQ", "Частые вопросы", "الأسئلة الشائعة"], ["سوالات متداول و راهنمای خرید در بخش پشتیبانی.", "FAQ and buying guide in the support section.", "Частые вопросы и руководство по покупке в разделе поддержки.", "الأسئلة الشائعة ودليل الشراء في قسم الدعم."], ["چطور خرید کنم؟", "How do I buy?", "Как купить?", "كيف أشتري؟"], ["ارز و مقدار را انتخاب کنید، با USDT، TRX، ETH، BNB، SOL یا BTC پرداخت کنید و آدرس دریافت را وارد کنید.", "Choose a coin and amount, pay with USDT, TRX, ETH, BNB, SOL or BTC, and enter your receiving address.", "Выберите монету и сумму, оплатите USDT, TRX, ETH, BNB, SOL или BTC и введите адрес получения.", "اختر عملة ومبلغًا، وادفع بـ USDT أو TRX أو ETH أو BNB أو SOL أو BTC، وأدخل عنوان الاستلام."], ["فروش چطور انجام می‌شود؟", "How does selling work?", "Как работает продажа?", "كيف يتم البيع؟"], ["در پنل معامله «فروش» را بزنید، ارز و مقدار را انتخاب کنید، آدرس تتر خود را وارد کنید و ارز را به آدرس Meta بفرستید؛ تتر به آدرس شما واریز می‌شود.", "Tap Sell in the trade panel, choose coin and amount, enter your USDT address and send the coin to the Meta address; USDT will be sent to you.", "Нажмите «Продать» в панели торговли, выберите монету и сумму, введите адрес USDT и отправьте монету на адрес Meta; USDT придёт вам.", "اضغط «بيع» في لوحة التداول، اختر العملة والمبلغ، أدخل عنوان USDT وأرسل العملة إلى عنوان Meta؛ سيصلك USDT."], ["تبدیل جفت‌ارز چطور انجام می‌شود؟", "How does coin swap work?", "Как работает обмен монет?", "كيف يتم تبديل العملات؟"], ["در پنل معامله «تبدیل» را بزنید، ارز مبدأ و مقصد و مقدار را انتخاب کنید، آدرس دریافت ارز مقصد را وارد کنید و ارز مبدأ را به آدرس Meta بفرستید؛ ارز مقصد به آدرس شما واریز می‌شود.", "Tap Swap in the trade panel, choose from/to coins and amount, enter your receiving address and send the from-coin to the Meta address; the to-coin will be sent to you.", "Нажмите «Обмен» в панели торговли, выберите монеты и сумму, введите адрес получения и отправьте исходную монету на адрес Meta; целевая монета придёт вам.", "اضغط «تبديل» في لوحة التداول، اختر العملتين والمبلغ، أدخل عنوان الاستلام وأرسل العملة المصدر إلى عنوان Meta؛ ستصلك العملة الهدف."], ["تخفیف ۱۰٪ چطور اعمال می‌شود؟", "How is the 10% discount applied?", "Как применяется скидка 10%?", "كيف يُطبق خصم 10٪؟"], ["قیمت خرید اول به‌صورت خودکار ۱۰٪ کمتر از قیمت بازار محاسبه می‌شود.", "Your first-buy price is automatically calculated 10% below market price.", "Цена первой покупки автоматически рассчитывается на 10% ниже рыночной.", "يُحسب سعر أول شراء تلقائيًا أقل بنسبة 10٪ من سعر السوق."], ["تخفیف خرید اول", "First-Buy Discount", "Скидка на первую покупку", "خصم أول شراء"], ["اولین خرید شما با ۱۰٪ تخفیف نسبت به قیمت بازار انجام می‌شود.", "Your first buy is done at 10% below market price.", "Ваша первая покупка — на 10% ниже рыночной цены.", "يتم أول شراء لك بأقل بنسبة 10٪ من سعر السوق."], ["اهرم و استیکینگ دارید؟", "Do you have leverage & staking?", "Есть ли плечо и стейкинг?", "هل لديكم رافعة وستيكينغ؟"], ["پنل اهرم Meta را از کارت «اهرم حرفه‌ای» در بخش ابزارهای معاملاتی باز کنید:", "Open the Meta leverage panel from the Pro Leverage card in Trading Tools:", "Откройте панель плеча Meta из карточки «Проф. плечо» в торговых инструментах:", "افتح لوحة رافعة Meta من بطاقة «الرافعة الاحترافية» في أدوات التداول:"], ["باز کردن پنل اهرم", "Open Leverage Panel", "Открыть панель плеча", "فتح لوحة الرافعة"], ["— آموزش استیکینگ هم در آکادمی Meta هست.", "— Staking lessons are also in Meta Academy.", "— Уроки стейкинга также есть в Академии Meta.", "— دروس الستيكينغ موجودة أيضًا في أكاديمية Meta."], ["خرید توکن طلا مثل PAXG از لیست بازارها با قیمت زنده.", "Buy gold tokens like PAXG from the markets list at live prices.", "Покупайте золотые токены, например PAXG, из списка рынков по живым ценам.", "اشترِ رموز الذهب مثل PAXG من قائمة الأسواق بأسعار مباشرة."], ["عبارت بازیابی را هرگز به هیچ‌کس ندهید؛ Meta هیچ‌وقت آن را نمی‌خواهد.", "Never give your recovery phrase to anyone; Meta will never ask for it.", "Никогда не давайте никому фразу восстановления; Meta никогда её не попросит.", "لا تعطِ عبارة الاسترداد لأي شخص أبدًا؛ Meta لن تطلبها أبدًا."], ["اتصال کیف پول و تحویل ارز خریداری‌شده به آدرس دریافت شما.", "Connect your wallet and receive purchased coins at your address.", "Подключите кошелёк и получите купленные монеты на свой адрес.", "اربط محفظتك واستلم العملات المشتراة على عنوانك."], ["خرید سریع ارز و فروش ارز به Meta و دریافت تتر.", "Quickly buy coins and sell coins to Meta for USDT.", "Быстро покупайте монеты и продавайте монеты Meta за USDT.", "اشترِ العملات بسرعة وبعها إلى Meta مقابل USDT."], ["پنل معاملات اهرم‌دار Meta را باز کنید و بازارها و اهرم‌ها را بررسی کنید.", "Open the Meta leveraged trading panel and explore markets and leverage.", "Откройте панель торговли с плечом Meta и изучите рынки и плечо.", "افتح لوحة تداول Meta بالرافعة واستكشف الأسواق والرافعة."], ["اهرم حرفه‌ای 100x / اهرم آسان / کلاسیک", "Pro Leverage 100x / Easy / Classic", "Проф. плечо 100x / лёгкое / классическое", "الرافعة الاحترافية 100x / السهلة / الكلاسيكية"], ["باز کردن", "Open", "Открыть", "فتح"], ["فعال", "Active", "Активно", "نشط"], ["ارز دیجیتال", "Cryptocurrency", "Криптовалюта", "العملات الرقمية"], ["پرداخت کریپتویی", "Crypto Payment", "Оплата криптой", "الدفع بالعملات الرقمية"], ["۸ روش", "8 methods", "8 способов", "8 طرق"], ["فیوچرز", "Futures", "Фьючерсы", "العقود الآجلة"], ["خرید اسپات", "Buy Spot", "Купить спот", "شراء فوري"], ["اولین خرید اسپات", "first spot buy", "первую спотовую покупку", "أول شراء فوري"], ["۱۰٪ تخفیف", "10% off", "скидка 10%", "خصم 10٪"], ["تغییر ۲۴ ساعته", "24h Change", "Изменение за 24ч", "تغير 24 ساعة"], ["بیشترین ۲۴ ساعته", "24h High", "Макс. за 24ч", "أعلى 24 ساعة"], ["کمترین ۲۴ ساعته", "24h Low", "Мин. за 24ч", "أدنى 24 ساعة"], ["حجم ۲۴ ساعته", "24h Volume", "Объём за 24ч", "حجم 24 ساعة"], ["نرخ فاندینگ", "Funding Rate", "Ставка финансирования", "معدل التمويل"], ["قیمت مارک", "Mark Price", "Маркировочная цена", "سعر العلامة"], ["جفت‌ارزهای فیوچرز", "Futures Pairs", "Фьючерсные пары", "أزواج العقود الآجلة"], ["جفت‌ارز", "Pair", "Пара", "الزوج"], ["قیمت", "Price", "Цена", "السعر"], ["دارایی‌ها", "Assets", "Активы", "الأصول"], ["موجودی کل (USDT)", "Total Equity (USDT)", "Общий баланс (USDT)", "إجمالي الرصيد (USDT)"], ["قابل استفاده", "Available", "Доступно", "المتاح"], ["مارجین درگیر", "Margin Used", "Использованная маржа", "الهامش المستخدم"], ["سود/زیان باز", "Unrealized PnL", "Нереализованный PnL", "الربح/الخسارة غير المحققة"], ["موجودی کیف پول", "Wallet Balance", "Баланс кошелька", "رصيد المحفظة"], ["پوزیشن‌ها", "Positions", "Позиции", "المراكز"], ["سفارش‌های باز", "Open Orders", "Открытые ордера", "الأوامر المفتوحة"], ["تاریخچه سفارش‌ها", "Order History", "История ордеров", "سجل الأوامر"], ["دفتر سفارش", "Order Book", "Стакан ордеров", "دفتر الأوامر"], ["معاملات اخیر", "Recent Trades", "Последние сделки", "الصفقات الأخيرة"], ["قیمت (USDT)", "Price (USDT)", "Цена (USDT)", "السعر (USDT)"], ["مجموع", "Total", "Итого", "المجموع"], ["زمان", "Time", "Время", "الوقت"], ["کراس", "Cross", "Кросс", "متقاطع"], ["ایزوله", "Isolated", "Изолированная", "معزول"], ["اهرم", "Leverage", "Плечо", "الرافعة"], ["بازار", "Market", "Рынок", "السوق"], ["محدود", "Limit", "Лимит", "محدود"], ["استاپ", "Stop", "Стоп", "وقف"], ["قیمت سفارش", "Order Price", "Цена ордера", "سعر الأمر"], ["حد سود / حد ضرر (TP/SL)", "Take Profit / Stop Loss (TP/SL)", "Тейк-профит / стоп-лосс (TP/SL)", "جني الربح / وقف الخسارة (TP/SL)"], ["حد سود (TP)", "Take Profit (TP)", "Тейк-профит (TP)", "جني الربح (TP)"], ["حد ضرر (SL)", "Stop Loss (SL)", "Стоп-лосс (SL)", "وقف الخسارة (SL)"], ["موجودی قابل استفاده", "Available Balance", "Доступный баланс", "الرصيد المتاح"], ["ارزش پوزیشن", "Position Value", "Стоимость позиции", "قيمة المركز"], ["مارجین موردنیاز", "Required Margin", "Требуемая маржа", "الهامش المطلوب"], ["کارمزد تخمینی", "Estimated Fee", "Примерная комиссия", "الرسوم التقديرية"], ["قیمت لیکویید (لانگ)", "Liquidation Price (Long)", "Цена ликвидации (лонг)", "سعر التصفية (شراء)"], ["قیمت لیکویید (شورت)", "Liquidation Price (Short)", "Цена ликвидации (шорт)", "سعر التصفية (بيع)"], ["حداکثر اهرم", "Max Leverage", "Макс. плечо", "أقصى رافعة"], ["لانگ / خرید", "Long / Buy", "Лонг / купить", "شراء"], ["شورت / فروش", "Short / Sell", "Шорт / продать", "بيع"], ["پروفایل", "Profile", "Профиль", "الملف الشخصي"], ["اعلان‌ها", "Notifications", "Уведомления", "الإشعارات"], ["پنهان کردن دارایی", "Hide assets", "Скрыть активы", "إخفاء الأصول"], ["بازارها", "Markets", "Рынки", "الأسواق"], ["Choose your wallet — همه ارزها: اتریوم، بایننس، ترون، سولانا و...", "Choose your wallet — all coins: Ethereum, BNB, Tron, Solana...", "Выберите кошелёк — все монеты: Ethereum, BNB, Tron, Solana...", "اختر محفظتك — كل العملات: Ethereum وBNB وTron وSolana..."], ["On phone? Open this site inside your wallet app — با گوشی هستی؟ سایت را داخل برنامه کیف پولت باز کن:", "On phone? Open this site inside your wallet app:", "С телефона? Откройте сайт в приложении кошелька:", "على الهاتف؟ افتح الموقع داخل تطبيق محفظتك:"], ["Pay with — پرداخت با", "Pay with", "Оплата через", "الدفع بـ"], ["Receiving address", "Receiving address", "Адрес получения", "عنوان الاستلام"], ["USDT address", "USDT address", "Адрес USDT", "عنوان USDT"]],MAP={},IDX={fa:0,en:1,ru:2,ar:3};
+E.forEach(function(e){e.forEach(function(v){if(v)MAP[v]=e})});
+var cur='fa';try{cur=localStorage.getItem('meta-lang')||localStorage.getItem('meta_futures_lang')||'fa'}catch(e){}
+if(!IDX.hasOwnProperty(cur))cur='fa';
+function trText(s,l){
+ var t=s.trim();if(!t)return s;
+ if(MAP[t])return s.replace(t,MAP[t][IDX[l]]);
+ var m;
+ if(m=t.match(/^Amount \(([A-Z0-9]+)\)$/))return s.replace(t,{fa:'مقدار ('+m[1]+')',en:t,ru:'Количество ('+m[1]+')',ar:'الكمية ('+m[1]+')'}[l]);
+ if(m=t.match(/^مقدار \(([A-Z0-9]+)\)$/))return s.replace(t,{fa:t,en:'Amount ('+m[1]+')',ru:'Количество ('+m[1]+')',ar:'الكمية ('+m[1]+')'}[l]);
+ if(m=t.match(/^(?:Buy|خرید) ([A-Z0-9]+)(?: — خرید)?$/))return s.replace(t,{fa:'خرید '+m[1],en:'Buy '+m[1],ru:'Купить '+m[1],ar:'شراء '+m[1]}[l]);
+ if(m=t.match(/^([A-Z0-9]+)\/USDT Chart$/))return s.replace(t,m[1]+'/USDT '+{fa:'نمودار',en:'Chart',ru:'График',ar:'الرسم البياني'}[l]);
+ if(m=t.match(/^Your ([A-Z0-9]+) receiving address.*$/))return s.replace(t,{fa:'آدرس '+m[1]+' شما برای تحویل',en:'Your '+m[1]+' receiving address',ru:'Ваш адрес получения '+m[1],ar:'عنوان استلام '+m[1]+' الخاص بك'}[l]);
+ if(m=t.match(/^([A-Z0-9]+) with 10% OFF.*$/))return s.replace(t,{fa:m[1]+' با ۱۰٪ تخفیف',en:m[1]+' with 10% OFF',ru:m[1]+' со скидкой 10%',ar:m[1]+' بخصم 10٪'}[l]);
+ return s;
+}
+var busy=false;
+function translateAll(l){
+ if(busy)return;busy=true;
+ try{
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+   var p=n.parentNode;if(!p)return NodeFilter.FILTER_REJECT;
+   var tag=p.nodeName;if(tag=='SCRIPT'||tag=='STYLE'||tag=='TEXTAREA')return NodeFilter.FILTER_REJECT;
+   if(p.closest&&p.closest('#metalangmenu,#langmenu'))return NodeFilter.FILTER_REJECT;
+   return NodeFilter.FILTER_ACCEPT}});
+  var nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(function(n){var v=trText(n.nodeValue,l);if(v!==n.nodeValue)n.nodeValue=v});
+  document.querySelectorAll('[placeholder],[title],[aria-label]').forEach(function(el){
+   ['placeholder','title','aria-label'].forEach(function(a){if(el.hasAttribute(a)){var v=trText(el.getAttribute(a),l);if(v!==el.getAttribute(a))el.setAttribute(a,v)}})});
+  document.documentElement.lang=l;document.documentElement.dir=(l=='fa'||l=='ar')?'rtl':'ltr';
+  var ah=document.getElementById('apphome');if(ah)ah.setAttribute('dir',(l=='fa'||l=='ar')?'rtl':'ltr');
+  document.querySelectorAll('.bottomnav').forEach(function(b){b.style.direction=(l=='fa'||l=='ar')?'rtl':'ltr'});
+  var lb=document.getElementById('langbtn');if(lb&&lb.textContent!='🌐 '+l.toUpperCase()+' ▾')lb.textContent='🌐 '+l.toUpperCase()+' ▾';
+  var mb=document.getElementById('metalangbtn');if(mb&&mb.textContent!='🌐 '+l.toUpperCase()+' ▾')mb.textContent='🌐 '+l.toUpperCase()+' ▾';
+ }finally{busy=false}
+}
+window.metaSetLang=function(l){
+ cur=l;try{localStorage.setItem('meta-lang',l)}catch(e){}
+ var menu=document.getElementById('metalangmenu');if(menu)menu.style.display='none';
+ if(typeof window.applyLang=='function'&&document.getElementById('langBtn')){
+   window.lang=(l=='fa'?'fa':'en');try{localStorage.setItem('meta_futures_lang',window.lang)}catch(e){}
+   window.applyLang();
+ }else if(typeof window.setLang=='function'){
+   window.setLang(l);
+ }
+ translateAll(l);
+};
+function build(){
+ var wrap=document.createElement('span');wrap.id='metalangwrap';
+ wrap.innerHTML='<button class="metalangbtn" id="metalangbtn" aria-label="Language">🌐 '+cur.toUpperCase()+' ▾</button><span id="metalangmenu"><button data-l="fa">فارسی</button><button data-l="en">English</button><button data-l="ru">Русский</button><button data-l="ar">العربية</button></span>';
+ var icons=document.querySelector('.apphead .icons');
+ var fut=document.getElementById('langBtn');
+ if(icons){icons.insertBefore(wrap,icons.firstChild)}
+ else if(fut){fut.style.display='none';fut.parentNode.insertBefore(wrap,fut)}
+ else{document.body.insertBefore(wrap,document.body.firstChild)}
+ wrap.querySelector('#metalangbtn').addEventListener('click',function(e){e.stopPropagation();var m=document.getElementById('metalangmenu');m.style.display=m.style.display=='block'?'none':'block'});
+ wrap.querySelectorAll('#metalangmenu button').forEach(function(b){b.addEventListener('click',function(){window.metaSetLang(b.getAttribute('data-l'))})});
+ document.addEventListener('click',function(){var m=document.getElementById('metalangmenu');if(m)m.style.display='none'});
+}
+build();
+window.metaSetLang(cur);
+var obsT=null;
+var obs=new MutationObserver(function(){if(busy)return;clearTimeout(obsT);obsT=setTimeout(function(){obs.disconnect();translateAll(cur);obs.observe(document.body,{childList:true,subtree:true,characterData:true})},250)});
+obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+<!-- meta-assistant-stats v1 -->
+<style>
+#metaAsstBtn{position:fixed;inset-inline-end:14px;bottom:88px;z-index:9998;background:linear-gradient(135deg,#7c3aed,#4c1d95);color:#fff;border:2px solid #a78bfa;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+#metaAsstPanel{position:fixed;inset-inline-end:14px;bottom:146px;z-index:9999;width:min(340px,92vw);max-height:72vh;display:none;flex-direction:column;background:#150a2e;color:#f3efff;border:1px solid #7c3aed;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.6);overflow:hidden;font-size:14px}
+#metaAsstPanel.open{display:flex}
+#metaAsstHead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#2a1454;font-weight:800}
+#metaAsstHead button{background:none;border:none;color:#fff;font-size:18px;cursor:pointer}
+#metaAsstMsgs{padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;min-height:140px}
+.metaMsg{max-width:88%;padding:8px 11px;border-radius:12px;line-height:1.7;white-space:pre-wrap}
+.metaMsg.bot{background:#2a1454;align-self:flex-start}
+.metaMsg.me{background:#7c3aed;align-self:flex-end}
+.metaMsg a{color:#c4b5fd;font-weight:700}
+#metaAsstChips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 10px}
+#metaAsstChips button{background:#241047;color:#e9d5ff;border:1px solid #7c3aed;border-radius:999px;padding:5px 11px;cursor:pointer;font-size:13px}
+#metaAsstForm{display:flex;gap:6px;padding:10px 12px;border-top:1px solid #3b1d75}
+#metaAsstInput{flex:1;background:#0d0521;color:#fff;border:1px solid #7c3aed;border-radius:10px;padding:9px;font-size:14px;min-width:0}
+#metaAsstSend{background:#7c3aed;color:#fff;border:none;border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:700}
+#metaStatsPanel{position:fixed;inset:0;z-index:10000;background:rgba(5,2,15,.92);display:none;align-items:center;justify-content:center;padding:16px}
+#metaStatsPanel.open{display:flex}
+#metaStatsCard{background:#150a2e;color:#f3efff;border:1px solid #7c3aed;border-radius:16px;padding:22px;width:min(420px,94vw);max-height:88vh;overflow:auto;line-height:2}
+#metaStatsCard h2{margin:0 0 8px;font-size:19px}
+#metaStatsCard table{width:100%;border-collapse:collapse}
+#metaStatsCard td{border-bottom:1px solid #3b1d75;padding:4px 2px}
+#metaStatsCard button{margin-top:14px;background:#7c3aed;color:#fff;border:none;border-radius:10px;padding:9px 18px;cursor:pointer;font-weight:700}
+</style>
+<button id="metaAsstBtn" type="button" aria-label="Assistant">💬 <span id="metaAsstBtnTxt">دستیار</span></button>
+<div id="metaAsstPanel" role="dialog" aria-label="Meta assistant">
+  <div id="metaAsstHead"><span id="metaAsstTitle">دستیار Meta</span><button id="metaAsstClose" type="button" aria-label="Close">✕</button></div>
+  <div id="metaAsstMsgs"></div>
+  <div id="metaAsstChips"></div>
+  <form id="metaAsstForm"><input id="metaAsstInput" autocomplete="off"><button id="metaAsstSend" type="submit">➤</button></form>
+</div>
+<div id="metaStatsPanel"><div id="metaStatsCard"><h2>📊 آمار بازدید سایت Meta</h2><div id="metaStatsBody">در حال بارگذاری…</div><button id="metaStatsClose" type="button">بستن</button></div></div>
+<script>
+(function(){
+"use strict";
+var SB_URL='https://eghojluowfcofbtpefyo.supabase.co';
+var SB_KEY='sb_publishable_czz-eBpVXtmsT1XjeX8WAQ_VL4njHeK';
+var COUNT='https://countapi.mileshilliard.com/api/v1/';
+var page=(location.pathname.split('/').pop()||'index.html').replace('.html','')||'index';
+if(['index','markets','trade','futures','wallet'].indexOf(page)<0)page='index';
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}}
+function hit(key){return fetch(COUNT+'hit/'+key).then(function(r){return r.json()}).then(function(d){return d&&typeof d.value==='number'?d.value:null}).catch(function(){return null})}
+function getCount(key){return fetch(COUNT+'get/'+key).then(function(r){return r.json()}).then(function(d){return d&&typeof d.value==='number'?d.value:0}).catch(function(){return null})}
+function tehranDay(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/-/g,'')}catch(e){var d=new Date();return ''+d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)}}
+/* ---- anonymous visitor counting (nothing shown to customers) ---- */
+function countVisit(){
+  if(ss('meta-pv-'+page))return; ss('meta-pv-'+page,'1');
+  var sbFail=ls('meta-pv-sb-fail');
+  var sbTry=(!sbFail||(Date.now()-+sbFail>7*864e5));
+  function fallback(){
+    hit('metavb-total-views'); hit('metavb-page-'+page); hit('metavb-day-'+tehranDay());
+    if(!ls('meta-visitor-seen')){ls('meta-visitor-seen','1');hit('metavb-unique-visitors')}
+  }
+  if(!sbTry){fallback();return}
+  fetch(SB_URL+'/rest/v1/page_views',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({page:page})})
+  .then(function(r){if(r.ok){ls('meta-pv-sb-fail','')}else{ls('meta-pv-sb-fail',''+Date.now());fallback()}})
+  .catch(function(){ls('meta-pv-sb-fail',''+Date.now());fallback()});
+}
+try{countVisit()}catch(e){}
+/* ---- private stats view: ?stats=1 (not linked anywhere on the site) ---- */
+if(/[?&]stats=1(&|$)/.test(location.search)){
+  var sp=document.getElementById('metaStatsPanel'),sb2=document.getElementById('metaStatsBody');
+  sp.classList.add('open');
+  document.getElementById('metaStatsClose').onclick=function(){sp.classList.remove('open')};
+  var names={index:'خانه',markets:'بازارها',trade:'معامله',futures:'اهرم حرفه‌ای',wallet:'کیف پول'};
+  var keys=[['metavb-total-views','مجموع بازدیدها'],['metavb-unique-visitors','بازدیدکننده یکتا'],['metavb-day-'+tehranDay(),'بازدید امروز']];
+  ['index','markets','trade','futures','wallet'].forEach(function(p){keys.push(['metavb-page-'+p,'صفحه '+names[p]])});
+  Promise.all(keys.map(function(k){return getCount(k[0])})).then(function(vals){
+    var h='<table>';
+    keys.forEach(function(k,i){h+='<tr><td>'+k[1]+'</td><td style="text-align:left;font-weight:800">'+(vals[i]==null?'—':vals[i].toLocaleString('fa-IR'))+'</td></tr>'});
+    sb2.innerHTML=h+'</table><p style="font-size:12px;opacity:.75">شمارش ناشناس است؛ اطلاعات شخصی مشتری ذخیره نمی‌شود. این آمار فقط با همین لینک خصوصی دیده می‌شود.</p>';
+  }).catch(function(){sb2.textContent='آمار در دسترس نیست.'});
+}
+/* ---- small assistant ---- */
+var L={
+fa:{btn:'دستیار',title:'دستیار Meta',ph:'سوالت را بنویس…',hello:'سلام! 👋 من دستیار Meta هستم. درباره خرید، فروش، تبدیل ارز، تخفیف یا کیف پول بپرس.',chips:['چطور بخرم؟','چطور بفروشم؟','تبدیل ارز','تخفیف ۱۰٪','اتصال کیف پول','کارمزد','پشتیبانی'],
+buy:'برای خرید به صفحه معامله برو، ارز و مقدار را انتخاب کن، کیف پولت را وصل کن و پرداخت کن. بعد از تأیید پرداخت، ارز به کیف پولت ارسال می‌شود. 👉 <a href="trade.html">صفحه معامله</a>',
+sell:'برای فروش در صفحه معامله تب «فروش» را بزن، ارز و مقدار را انتخاب کن، ارز را به آدرس Meta بفرست و آدرس تتر خودت را بده تا تتر برایت واریز شود. 👉 <a href="trade.html">صفحه معامله</a>',
+swap:'برای تبدیل جفت‌ارز در صفحه معامله تب «تبدیل» را بزن: ارز مبدأ و مقصد را انتخاب کن، نرخ زنده را ببین، ارز مبدأ را بفرست و ارز مقصد را در کیف پولت بگیر. 👉 <a href="trade.html">صفحه معامله</a>',
+discount:'خرید اولت در Meta با ۱۰٪ تخفیف است؛ تخفیف خودکار روی قیمت خرید اول اعمال می‌شود. 🎁',
+wallet:'کیف پول‌های Trust، MetaMask، Phantom و TronLink وصل می‌شوند. در صفحه کیف پول دکمه اتصال را بزن. 👉 <a href="wallet.html">صفحه کیف پول</a>',
+fees:'قیمت نهایی قبل از پرداخت روی صفحه نشان داده می‌شود. کارمزد شبکه بلاک‌چین را کیف پول خودت هنگام ارسال نشان می‌دهد.',
+support:'پشتیبانی ۲۴ ساعته است. سوالات متداول را اینجا ببین: 👉 <a href="index.html#faq">پشتیبانی و سوالات متداول</a>',
+futures:'بخش اهرم در صفحه «اهرم حرفه‌ای» است؛ جفت‌ارزها، اهرم و نمودار را آنجا ببین. 👉 <a href="futures.html">اهرم حرفه‌ای</a>',
+price:'قیمت زنده همه ارزها در صفحه بازارها است و با سرچ می‌توانی هر ارزی را پیدا کنی. 👉 <a href="markets.html">بازارها</a>',
+fallback:'متوجه نشدم 🙏 درباره خرید، فروش، تبدیل، تخفیف، کیف پول یا کارمزد بپرس؛ یا از دکمه‌های پایین استفاده کن.'},
+en:{btn:'Assistant',title:'Meta Assistant',ph:'Type your question…',hello:'Hi! 👋 I am the Meta assistant. Ask me about buying, selling, swapping, the discount or wallets.',chips:['How to buy?','How to sell?','Swap coins','10% discount','Connect wallet','Fees','Support'],
+buy:'Go to the Trade page, pick a coin and amount, connect your wallet and pay. After payment is confirmed, the coin is sent to your wallet. 👉 <a href="trade.html">Trade page</a>',
+sell:'On the Trade page open the Sell tab, pick coin and amount, send the coin to the Meta address and give your USDT address to receive USDT. 👉 <a href="trade.html">Trade page</a>',
+swap:'On the Trade page open the Swap tab: choose from/to coins, see the live rate, send the from-coin and receive the to-coin in your wallet. 👉 <a href="trade.html">Trade page</a>',
+discount:'Your first buy on Meta gets a 10% discount, applied automatically to the first-buy price. 🎁',
+wallet:'Trust, MetaMask, Phantom and TronLink can connect. Use the connect button on the Wallet page. 👉 <a href="wallet.html">Wallet page</a>',
+fees:'The final price is shown before you pay. Your own wallet shows the blockchain network fee when sending.',
+support:'Support is 24/7. See the FAQ here: 👉 <a href="index.html#faq">Support & FAQ</a>',
+futures:'Leverage trading is on the Pro Leverage page with pairs, leverage and charts. 👉 <a href="futures.html">Pro Leverage</a>',
+price:'Live prices for all coins are on the Markets page; use search to find any coin. 👉 <a href="markets.html">Markets</a>',
+fallback:'I did not get that 🙏 Ask about buying, selling, swapping, discount, wallet or fees, or use the buttons below.'},
+ru:{btn:'Помощник',title:'Помощник Meta',ph:'Напишите вопрос…',hello:'Привет! 👋 Я помощник Meta. Спросите о покупке, продаже, обмене, скидке или кошельке.',chips:['Как купить?','Как продать?','Обмен','Скидка 10%','Кошелек','Комиссии','Поддержка'],
+buy:'Перейдите на страницу торговли, выберите монету и сумму, подключите кошелек и оплатите. После подтверждения монета придет в ваш кошелек. 👉 <a href="trade.html">Торговля</a>',
+sell:'На странице торговли откройте вкладку продажи, выберите монету и сумму, отправьте монету на адрес Meta и укажите свой адрес USDT. 👉 <a href="trade.html">Торговля</a>',
+swap:'На странице торговли откройте вкладку обмена: выберите монеты, посмотрите курс, отправьте одну монету и получите другую. 👉 <a href="trade.html">Торговля</a>',
+discount:'Первая покупка на Meta со скидкой 10%, она применяется автоматически. 🎁',
+wallet:'Подключаются Trust, MetaMask, Phantom и TronLink на странице кошелька. 👉 <a href="wallet.html">Кошелек</a>',
+fees:'Итоговая цена показана до оплаты. Комиссию сети показывает ваш кошелек при отправке.',
+support:'Поддержка 24/7. Вопросы и ответы: 👉 <a href="index.html#faq">Поддержка и FAQ</a>',
+futures:'Торговля с плечом на странице профессионального плеча. 👉 <a href="futures.html">Плечо</a>',
+price:'Живые цены всех монет на странице рынков, есть поиск. 👉 <a href="markets.html">Рынки</a>',
+fallback:'Не понял 🙏 Спросите о покупке, продаже, обмене, скидке, кошельке или комиссиях.'},
+ar:{btn:'المساعد',title:'مساعد Meta',ph:'اكتب سؤالك…',hello:'مرحباً! 👋 أنا مساعد Meta. اسألني عن الشراء أو البيع أو التحويل أو الخصم أو المحفظة.',chips:['كيف أشتري؟','كيف أبيع؟','تحويل العملات','خصم ١٠٪','ربط المحفظة','الرسوم','الدعم'],
+buy:'اذهب إلى صفحة التداول، اختر العملة والمبلغ، اربط محفظتك وادفع. بعد تأكيد الدفع تُرسل العملة إلى محفظتك. 👉 <a href="trade.html">صفحة التداول</a>',
+sell:'في صفحة التداول افتح تبويب البيع، اختر العملة والمبلغ، أرسل العملة إلى عنوان Meta وأعطِ عنوان USDT الخاص بك. 👉 <a href="trade.html">صفحة التداول</a>',
+swap:'في صفحة التداول افتح تبويب التحويل: اختر العملتين، شاهد السعر المباشر، أرسل عملة واستلم الأخرى. 👉 <a href="trade.html">صفحة التداول</a>',
+discount:'أول عملية شراء في Meta بخصم ١٠٪ يُطبق تلقائياً. 🎁',
+wallet:'يمكن ربط Trust وMetaMask وPhantom وTronLink من صفحة المحفظة. 👉 <a href="wallet.html">المحفظة</a>',
+fees:'السعر النهائي يظهر قبل الدفع. رسوم الشبكة تظهر في محفظتك عند الإرسال.',
+support:'الدعم على مدار الساعة. الأسئلة الشائعة: 👉 <a href="index.html#faq">الدعم والأسئلة</a>',
+futures:'التداول بالرافعة في صفحة الرافعة الاحترافية. 👉 <a href="futures.html">الرافعة</a>',
+price:'الأسعار المباشرة لكل العملات في صفحة الأسواق مع بحث. 👉 <a href="markets.html">الأسواق</a>',
+fallback:'لم أفهم 🙏 اسأل عن الشراء أو البيع أو التحويل أو الخصم أو المحفظة أو الرسوم.'}
+};
+var TOPICS=[
+['discount',['تخفیف','discount','скидк','خصم','10%','۱۰']],
+['swap',['تبدیل','جفت','swap','convert','обмен','تحويل','конверт']],
+['sell',['فروش','بفروش','sell','прода','بيع','أبيع']],
+['buy',['خرید','بخرم','buy','купи','покуп','شراء','أشتري']],
+['wallet',['کیف پول','کیف‌پول','wallet','connect','кошел','محفظة','ربط','اتصال','trust','metamask','phantom','tronlink']],
+['fees',['کارمزد','fee','комисси','رسوم']],
+['futures',['فیوچرز','اهرم','futures','leverage','плеч','رافعة']],
+['price',['قیمت','price','цен','سعر','بازار','market','рынок','أسواق']],
+['support',['پشتیبانی','support','поддержк','دعم','کمک','help','помощ','مساعدة']]
+];
+function lang(){var l=ls('meta-lang')||document.documentElement.lang||'fa';return L[l]?l:'fa'}
+var btn=document.getElementById('metaAsstBtn'),panel=document.getElementById('metaAsstPanel'),
+msgs=document.getElementById('metaAsstMsgs'),chips=document.getElementById('metaAsstChips'),
+input=document.getElementById('metaAsstInput'),greeted=false;
+function addMsg(html,who){var d=document.createElement('div');d.className='metaMsg '+who;d.innerHTML=html;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight}
+function answer(q){
+  var t=L[lang()],s=(''+q).toLowerCase();
+  for(var i=0;i<TOPICS.length;i++){var ks=TOPICS[i][1];
+    for(var j=0;j<ks.length;j++){if(s.indexOf(ks[j])>=0)return t[TOPICS[i][0]]}}
+  return t.fallback;
+}
+function renderLang(){
+  var t=L[lang()];
+  document.getElementById('metaAsstBtnTxt').textContent=t.btn;
+  document.getElementById('metaAsstTitle').textContent=t.title;
+  input.placeholder=t.ph;
+  panel.dir=(lang()=='fa'||lang()=='ar')?'rtl':'ltr';
+  chips.innerHTML='';
+  t.chips.forEach(function(c){var b=document.createElement('button');b.type='button';b.textContent=c;
+    b.onclick=function(){addMsg(c,'me');addMsg(answer(c),'bot')};chips.appendChild(b)});
+}
+btn.onclick=function(){panel.classList.toggle('open');renderLang();
+  if(panel.classList.contains('open')&&!greeted){greeted=true;addMsg(L[lang()].hello,'bot')}
+  if(panel.classList.contains('open'))input.focus()};
+document.getElementById('metaAsstClose').onclick=function(){panel.classList.remove('open')};
+document.getElementById('metaAsstForm').onsubmit=function(e){e.preventDefault();
+  var q=input.value.trim();if(!q)return;input.value='';addMsg(q.replace(/</g,'&lt;'),'me');
+  setTimeout(function(){addMsg(answer(q),'bot')},250)};
+if(typeof window.setLang==='function'){var _sl=window.setLang;
+  window.setLang=function(l){_sl(l);try{renderLang()}catch(e){}}}
+renderLang();
+})();
+</script>
+<!-- /meta-assistant-stats -->
+</body></html>
