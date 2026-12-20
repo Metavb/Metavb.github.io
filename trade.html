@@ -53,7 +53,7 @@ select.inp{width:100%;padding:12px;border-radius:8px;border:1px solid #3b1d63;ba
 @media(max-width:1000px){.layout{grid-template-columns:1fr}nav{display:none}#chart{height:380px}}
 @media(max-width:640px){.hero{padding:34px 14px 22px}.hero h1{font-size:29px}.hero p{font-size:16px}header{gap:12px;padding:0 12px}.ticker{gap:14px;padding:12px}.pair{font-size:17px}.price{font-size:19px}.layout{padding:6px}.panel{padding:12px}.wrap{padding:22px 14px}.sec h2{font-size:24px}#chart{height:320px}.btn{padding:9px 13px}td,th{padding:10px 8px}}
 
-/* app-like bottom nav (Tabdeal-style structure, Meta colors) */
+/* app-like bottom nav */
 body{padding-bottom:86px}
 .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#0a0614f2;border-top:1px solid #2a1745;display:flex;justify-content:space-around;align-items:flex-end;padding:6px 4px 8px;backdrop-filter:blur(8px)}
 .bottomnav a{flex:1;text-align:center;font-size:12px;color:#9d8fc2;padding:4px 0}
@@ -625,7 +625,7 @@ function calcStake(){let a=parseFloat(document.getElementById('stakeamt').value|
 if(document.getElementById('apphome')){loadHomePrices();setInterval(loadHomePrices,60000)}
 </script>
 <script>
-// --- Tabdeal-match fixes ---
+// --- layout fixes ---
 (function(){
 var _walletDone=walletDone;walletDone=function(a,l,p){_walletDone(a,l,p);closeWallet();try{localStorage.setItem('meta-wallet',myWallet)}catch(e){}};
 var _setLang=setLang;setLang=function(l){_setLang(l);var t=I18N[l];var labels=document.querySelectorAll('#buy label');
