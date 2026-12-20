@@ -151,12 +151,12 @@ body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;overflow-x:hidden}
 <button class="btn primary" style="padding:13px 34px;font-size:16px;font-weight:700" onclick="buyNow()">Buy BTC — خرید</button>
 </div>
 <div class="layout">
-<aside class="panel" id="markets"><h3>Markets</h3><div id="pairs" style="max-height:760px;overflow:auto"></div></aside>
+<aside class="panel" id="markets"><h3>Markets — بازارها</h3><input id="pairsearch" type="search" placeholder="🔍 جستجوی ارز… بیت‌کوین / BTC / Bitcoin" oninput="renderPairs()" style="width:100%;padding:10px 12px;border-radius:9px;border:1px solid #3b1d63;background:#07030f;color:#fff;font-size:14px;margin-bottom:8px" autocomplete="off"><div id="pairs" style="max-height:760px;overflow:auto"></div></aside>
 <main class="panel"><h3>BTC/USDT Chart</h3><canvas id="chart" width="1000" height="520"></canvas></main>
 <aside>
 <div class="panel" style="margin-bottom:8px"><h3>Order Book</h3><div id="asks"></div><div class="price" id="midprice" style="font-size:17px;margin:8px 0">—</div><div id="bids"></div></div>
 <div class="panel" id="buy"><h3>Spot</h3>
-<div class="tabs"><button class="tab buy active" id="buytab" onclick="setSide('buy')">Buy</button><button class="tab sell" id="selltab" onclick="setSide('sell')">Sell</button></div>
+<div class="tabs"><button class="tab buy active" id="buytab" onclick="setSide('buy')">Buy</button><button class="tab sell" id="selltab" onclick="setSide('sell')">Sell</button><button class="tab" id="swaptab" onclick="setSide('swap')">تبدیل Swap</button></div>
 <label>Price (USDT)</label><input id="oprice" type="number" step="0.01" readonly>
 <label>Amount (BTC)</label><input id="oamount" type="number" step="0.0001" value="0.001" oninput="total()">
 <div class="pcts"><button onclick="pct(25)">25%</button><button onclick="pct(50)">50%</button><button onclick="pct(75)">75%</button><button onclick="pct(100)">100%</button></div>
@@ -186,6 +186,25 @@ body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;overflow-x:hidden}
 <label id="selldep-label">ارز را به این آدرس Meta بفرستید — Send your coin to this Meta address</label>
 <div style="display:flex;gap:8px"><input id="selldep" type="text" readonly style="flex:1"><button class="btn" type="button" onclick="copySellDep()">کپی</button></div>
 <label>شناسه تراکنش ارسال شما (اگر دستی فرستادید) — Your send transaction ID (manual send)</label><input id="selltxid" type="text" placeholder="txid" autocomplete="off" spellcheck="false">
+</div>
+<div id="swapbox" style="display:none">
+<label>از ارز (می‌فرستید) — From coin</label>
+<select id="swapfrom" onchange="swapInfo()" style="width:100%;padding:12px;border-radius:8px;border:1px solid #3b1d63;background:#07030f;color:#fff;font-size:15px"></select>
+<label>به ارز (دریافت می‌کنید) — To coin</label>
+<select id="swapto" onchange="swapInfo()" style="width:100%;padding:12px;border-radius:8px;border:1px solid #3b1d63;background:#07030f;color:#fff;font-size:15px"></select>
+<label>نرخ تبدیل زنده — Live rate</label><input id="swaprate" type="text" readonly>
+<label>مقداری که دریافت می‌کنید — You receive</label><input id="swaprecv" type="text" readonly>
+<div id="swapnetbox" style="display:none"><label>شبکه تتر — USDT network</label>
+<select id="swapnet" onchange="swapInfo()" style="width:100%;padding:12px;border-radius:8px;border:1px solid #3b1d63;background:#07030f;color:#fff;font-size:15px">
+<option value="usdt-trc20">USDT — TRON (TRC20)</option>
+<option value="usdt-erc20">USDT — Ethereum (ERC20)</option>
+<option value="usdt-bep20">USDT — BNB Chain (BEP20)</option>
+<option value="usdt-sol">USDT — Solana</option>
+</select></div>
+<label id="swapaddr-label">آدرس شما برای دریافت ارز مقصد — Your receiving address</label><input id="swapaddr" type="text" placeholder="Receiving address" autocomplete="off" spellcheck="false">
+<label id="swapdep-label">ارز مبدأ را به این آدرس Meta بفرستید — Send the from-coin to this Meta address</label>
+<div style="display:flex;gap:8px"><input id="swapdep" type="text" readonly style="flex:1"><button class="btn" type="button" onclick="copySwapDep()">کپی</button></div>
+<label>شناسه تراکنش ارسال شما (اگر دستی فرستادید) — Your send transaction ID (manual send)</label><input id="swaptxid" type="text" placeholder="txid" autocomplete="off" spellcheck="false">
 </div>
 <button id="orderbtn" onclick="order()">Buy BTC</button>
 <p id="msg">Pay with USDT, TRX, ETH, BNB, SOL or BTC.</p>
@@ -220,7 +239,7 @@ body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;overflow-x:hidden}
 <p id="walletmsg" style="font-size:13px;color:#c4b5fd;line-height:1.7;word-break:break-all"></p>
 </div></div>
 
-<section class="wrap sec" id="tools"><h2>ابزارهای معاملاتی Meta</h2><div class="grid"><div class="card"><span class="tag">فعال</span><h3>خرید و فروش آسان</h3><p>خرید سریع ارز و فروش ارز به Meta و دریافت تتر.</p><button class="btn" onclick="buyNow()">خرید</button> <button class="btn" onclick="sellNow()">فروش</button></div><div class="card"><span class="tag">فعال</span><h3>اصلی (اسپات)</h3><p>نمودار، دفتر سفارش و پنل خرید و فروش اسپات.</p><button class="btn" onclick="document.getElementById('spot').scrollIntoView()">باز کردن</button></div><div class="card"><span class="tag">Futures</span><h3>اهرم حرفه‌ای 100x / اهرم آسان / کلاسیک</h3><p>پنل معاملات اهرم‌دار Meta را باز کنید و بازارها و اهرم‌ها را بررسی کنید.</p><a class="btn" href="futures.html" style="display:inline-block">باز کردن</a></div><div class="card"><span class="tag">فعال</span><h3>طلای دیجیتال</h3><p>خرید توکن طلا مثل PAXG از لیست بازارها با قیمت زنده.</p><button class="btn" onclick="pickCoin('PAXG')">باز کردن</button></div><div class="card"><span class="tag">Meta</span><h3>درآمد ثابت / استیکینگ</h3><p>آموزش استیکینگ و درآمد ثابت و آشنایی با روش‌های کسب درآمد از ارز دیجیتال در آکادمی Meta.</p><button class="btn" onclick="document.getElementById('academy').scrollIntoView()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>مستندات API</h3><p>قیمت‌های زنده بازار از API عمومی خوانده می‌شود و در جدول بازارها نمایش داده می‌شود.</p><button class="btn" onclick="document.getElementById('mtable').scrollIntoView()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>سیگنال</h3><p>تغییرات ۲۴ ساعته و بیشترین رشد و ریزش در جدول بازارها.</p><button class="btn" onclick="document.getElementById('mtable').scrollIntoView()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>انتقال و کیف پول</h3><p>اتصال کیف پول و تحویل ارز خریداری‌شده به آدرس دریافت شما.</p><button class="btn" onclick="connectWallet()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>دعوت دوستان</h3><p>لینک سایت را برای دوستان بفرستید و آن‌ها را به Meta دعوت کنید.</p><button class="btn" onclick="shareSite()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>ماشین حساب ارز دیجیتال</h3><p>تبدیل ارزها به هم با قیمت زنده در بخش ماشین‌حساب.</p><button class="btn" onclick="document.getElementById('calc').scrollIntoView()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>هشدار قیمت</h3><p>قیمت هدف بگذارید؛ وقتی رسید روی همین صفحه هشدار می‌بینید.</p><button class="btn" onclick="document.getElementById('alertbox').scrollIntoView()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>تبدیل ارزهای جهانی</h3><p>ماشین‌حساب تبدیل بین ارزهای دیجیتال و تتر.</p><button class="btn" onclick="document.getElementById('calc').scrollIntoView()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>کیف پول / دارایی‌ها</h3><p>اتصال Trust، MetaMask، Phantom و TronLink و دیدن آدرس کیف پول.</p><button class="btn" onclick="connectWallet()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>سفارش‌های من</h3><p>سفارش‌های ثبت‌شده در حساب شما نمایش داده می‌شود.</p><button class="btn" onclick="loadOrders()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>آکادمی و آموزش</h3><p>راهنمای گام‌به‌گام خرید و امنیت کیف پول.</p><button class="btn" onclick="document.getElementById('academy').scrollIntoView()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>اخبار و اطلاعیه‌ها</h3><p>آخرین تغییرات بازار از جدول قیمت‌های زنده.</p><button class="btn" onclick="document.getElementById('mtable').scrollIntoView()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>اپلیکیشن موبایل</h3><p>سایت روی موبایل و داخل برنامه کیف پول موبایل باز می‌شود.</p><button class="btn" onclick="connectWallet()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>پشتیبانی ۲۴ ساعته</h3><p>سوالات متداول و راهنمای خرید در بخش پشتیبانی.</p><button class="btn" onclick="document.getElementById('faq').scrollIntoView()">باز کردن</button></div></div><p id="soonmsg" style="color:#fbbf24"></p></section>
+<section class="wrap sec" id="tools"><h2>ابزارهای معاملاتی Meta</h2><div class="grid"><div class="card"><span class="tag">فعال</span><h3>خرید و فروش آسان</h3><p>خرید سریع ارز و فروش ارز به Meta و دریافت تتر.</p><button class="btn" onclick="buyNow()">خرید</button> <button class="btn" onclick="sellNow()">فروش</button> <button class="btn" onclick="swapNow()">تبدیل</button></div><div class="card"><span class="tag">فعال</span><h3>اصلی (اسپات)</h3><p>نمودار، دفتر سفارش و پنل خرید و فروش اسپات.</p><button class="btn" onclick="document.getElementById('spot').scrollIntoView()">باز کردن</button></div><div class="card"><span class="tag">Futures</span><h3>اهرم حرفه‌ای 100x / اهرم آسان / کلاسیک</h3><p>پنل معاملات اهرم‌دار Meta را باز کنید و بازارها و اهرم‌ها را بررسی کنید.</p><a class="btn" href="futures.html" style="display:inline-block">باز کردن</a></div><div class="card"><span class="tag">فعال</span><h3>طلای دیجیتال</h3><p>خرید توکن طلا مثل PAXG از لیست بازارها با قیمت زنده.</p><button class="btn" onclick="pickCoin('PAXG')">باز کردن</button></div><div class="card"><span class="tag">Meta</span><h3>درآمد ثابت / استیکینگ</h3><p>آموزش استیکینگ و درآمد ثابت و آشنایی با روش‌های کسب درآمد از ارز دیجیتال در آکادمی Meta.</p><button class="btn" onclick="document.getElementById('academy').scrollIntoView()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>مستندات API</h3><p>قیمت‌های زنده بازار از API عمومی خوانده می‌شود و در جدول بازارها نمایش داده می‌شود.</p><button class="btn" onclick="document.getElementById('mtable').scrollIntoView()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>سیگنال</h3><p>تغییرات ۲۴ ساعته و بیشترین رشد و ریزش در جدول بازارها.</p><button class="btn" onclick="document.getElementById('mtable').scrollIntoView()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>انتقال و کیف پول</h3><p>اتصال کیف پول و تحویل ارز خریداری‌شده به آدرس دریافت شما.</p><button class="btn" onclick="connectWallet()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>دعوت دوستان</h3><p>لینک سایت را برای دوستان بفرستید و آن‌ها را به Meta دعوت کنید.</p><button class="btn" onclick="shareSite()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>ماشین حساب ارز دیجیتال</h3><p>تبدیل ارزها به هم با قیمت زنده در بخش ماشین‌حساب.</p><button class="btn" onclick="document.getElementById('calc').scrollIntoView()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>هشدار قیمت</h3><p>قیمت هدف بگذارید؛ وقتی رسید روی همین صفحه هشدار می‌بینید.</p><button class="btn" onclick="document.getElementById('alertbox').scrollIntoView()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>تبدیل جفت‌ارز</h3><p>هر ارزی را به ارز دیگر تبدیل کنید؛ ارز مبدأ را بفرستید و ارز مقصد را در کیف پولتان دریافت کنید.</p><button class="btn" onclick="swapNow()">تبدیل</button></div><div class="card"><span class="tag">فعال</span><h3>کیف پول / دارایی‌ها</h3><p>اتصال Trust، MetaMask، Phantom و TronLink و دیدن آدرس کیف پول.</p><button class="btn" onclick="connectWallet()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>سفارش‌های من</h3><p>سفارش‌های ثبت‌شده در حساب شما نمایش داده می‌شود.</p><button class="btn" onclick="loadOrders()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>آکادمی و آموزش</h3><p>راهنمای گام‌به‌گام خرید و امنیت کیف پول.</p><button class="btn" onclick="document.getElementById('academy').scrollIntoView()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>اخبار و اطلاعیه‌ها</h3><p>آخرین تغییرات بازار از جدول قیمت‌های زنده.</p><button class="btn" onclick="document.getElementById('mtable').scrollIntoView()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>اپلیکیشن موبایل</h3><p>سایت روی موبایل و داخل برنامه کیف پول موبایل باز می‌شود.</p><button class="btn" onclick="connectWallet()">باز کردن</button></div><div class="card"><span class="tag">فعال</span><h3>پشتیبانی ۲۴ ساعته</h3><p>سوالات متداول و راهنمای خرید در بخش پشتیبانی.</p><button class="btn" onclick="document.getElementById('faq').scrollIntoView()">باز کردن</button></div></div><p id="soonmsg" style="color:#fbbf24"></p></section>
 <section class="wrap sec" id="mtable"><h2>لیست ارزها — قیمت زنده</h2>
 <input id="msearch" placeholder="جستجوی ارز… Search coin" oninput="renderTable()">
 <div class="chips"><button class="chip on" onclick="setFilter('all',this)">همه ارزها</button><button class="chip" onclick="setFilter('gain',this)">بیشترین رشد</button>
@@ -244,6 +263,7 @@ body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;overflow-x:hidden}
 <details><summary>چطور خرید کنم؟</summary><p>ارز و مقدار را انتخاب کنید، با USDT، TRX، ETH، BNB، SOL یا BTC پرداخت کنید و آدرس دریافت را وارد کنید.</p></details>
 <details><summary>تخفیف ۱۰٪ چطور اعمال می‌شود؟</summary><p>قیمت خرید اول به‌صورت خودکار ۱۰٪ کمتر از قیمت بازار محاسبه می‌شود.</p></details>
 <details><summary>فروش چطور انجام می‌شود؟</summary><p>در پنل معامله «فروش» را بزنید، ارز و مقدار را انتخاب کنید، آدرس تتر خود را وارد کنید و ارز را به آدرس Meta بفرستید؛ تتر به آدرس شما واریز می‌شود.</p></details>
+<details><summary>تبدیل جفت‌ارز چطور انجام می‌شود؟</summary><p>در پنل معامله «تبدیل» را بزنید، ارز مبدأ و مقصد و مقدار را انتخاب کنید، آدرس دریافت ارز مقصد را وارد کنید و ارز مبدأ را به آدرس Meta بفرستید؛ ارز مقصد به آدرس شما واریز می‌شود.</p></details>
 <details><summary>اهرم و استیکینگ دارید؟</summary><p>پنل اهرم Meta را از کارت «اهرم حرفه‌ای» در بخش ابزارهای معاملاتی باز کنید: <a href="futures.html" style="color:#c084fc">باز کردن پنل اهرم</a> — آموزش استیکینگ هم در آکادمی Meta هست.</p></details></section>
 <footer><div class="footgrid"><div><div class="logo">Meta</div><p>خرید و فروش ارز دیجیتال با قیمت زنده و ۱۰٪ تخفیف خرید اول.</p></div>
 <div><b>امکانات</b><a href="#buy">خرید آسان</a><a href="#spot">اسپات</a><a href="#mtable">لیست ارزها</a><a href="#calc">ماشین حساب</a></div>
@@ -256,7 +276,12 @@ function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){retur
 function firstBuyUsed(){try{return !!localStorage.getItem('meta-first-buy-done')}catch(e){return false}}
 var pairData=[['BTC/USDT',97000,'BTC',0,0,'Bitcoin'],['ETH/USDT',3400,'ETH',0,0,'Ethereum'],['USDT/USDT',1,'USDT',0,0,'Tether'],['SOL/USDT',210,'SOL',0,0,'Solana'],['XRP/USDT',2.4,'XRP',0,0,'XRP'],['DOGE/USDT',0.32,'DOGE',0,0,'Dogecoin'],['ADA/USDT',0.95,'ADA',0,0,'Cardano'],['LINK/USDT',22,'LINK',0,0,'Chainlink'],['PAXG/USDT',2600,'PAXG',0,0,'PAX Gold'],['AVAX/USDT',38,'AVAX',0,0,'Avalanche']];
 function fmt(n,d){return Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
-function renderPairs(){document.getElementById('pairs').innerHTML=pairData.map(function(p,i){return '<div class="pairrow'+(i==0?' active':'')+'"><span>'+p[0]+'</span><span>'+fmt(p[1],p[1]<10?3:2)+'</span></div>'}).join('')}
+
+var FA_NAMES={BTC:'بیت‌کوین بیت کوین',ETH:'اتریوم',USDT:'تتر',SOL:'سولانا',XRP:'ریپل',DOGE:'دوج‌کوین دوج',ADA:'کاردانو',LINK:'چین‌لینک',PAXG:'طلای دیجیتال طلا',AVAX:'آوالانچ',BNB:'بایننس',TRX:'ترون',USDC:'یو اس دی کوین',DAI:'دای',SHIB:'شیبا',PEPE:'پپه',LTC:'لایت‌کوین',DOT:'پولکادات',MATIC:'پالیگان',POL:'پالیگان',ARB:'آربیتروم',OP:'اپتیمیسم',UNI:'یونی‌سواپ',AAVE:'آوه',WBTC:'رپد بیت‌کوین',TON:'تون‌کوین تون',NEAR:'نیر',APT:'آپتوس',SUI:'سویی',INJ:'اینجکتیو',FIL:'فایل‌کوین',ATOM:'کازماس',XLM:'استلار',ETC:'اتریوم کلاسیک',BCH:'بیت‌کوین کش',HBAR:'هدرا',VET:'وی‌چین',ICP:'اینترنت کامپیوتر',GRT:'گراف',ALGO:'الگورند',FTM:'فانتوم',SAND:'سندباکس',MANA:'دیسنترالند',AXS:'اکسی',THETA:'تتا',EOS:'ایاس',XTZ:'تزوس',FLOW:'فلو',CHZ:'چیلیز',CRV:'کرو',LDO:'لیدو',MKR:'میکر',SNX:'سینتتیکس',COMP:'کامپاند',ENJ:'انجین',ZEC:'زی‌کش',DASH:'دش',XMR:'مونرو',NEO:'نئو',KAVA:'کاوا',ROSE:'اوسیس',CELO:'سلو',ONE:'هارمونی',IOTA:'آیوتا',WAVES:'ویوز',QTUM:'کوانتوم',ONT:'آنتولوژی',ZIL:'زیلیکا',BAT:'بت',ENS:'ای ان اس',GALA:'گالا',APE:'ایپ‌کوین',IMX:'ایمیوتبل',STX:'استکس',RUNE:'رون',KAS:'کاسپا',TAO:'تنسور',FET:'فت',RENDER:'رندر',AR:'آرویو',SEI:'سی',TIA:'سلستیا',JUP:'ژوپیتر',PYTH:'پیت',WIF:'داگ‌ویف‌هت',BONK:'بونک',FLOKI:'فلوکی',TRUMP:'ترامپ',XAUT:'طلای تتر',FDUSD:'اف دی یو اس دی'};
+function pairMatch(p){var e=document.getElementById('pairsearch');var q=e?(e.value||'').trim().toLowerCase():'';if(!q)return true;
+var hay=(p[0]+' '+(p[2]||'')+' '+(p[5]||'')+' '+(FA_NAMES[p[2]]||'')).toLowerCase();
+return q.split(/\s+/).every(function(w){return hay.indexOf(w)>=0})}
+function renderPairs(){document.getElementById('pairs').innerHTML=pairData.filter(pairMatch).map(function(p,i){return '<div class="pairrow'+(p[2]==curSym?' active':'')+'" onclick="selectCoin(\''+(p[2]||p[0].split('/')[0])+'\','+p[1]+')"><span>'+p[0]+' <span class="muted">'+esc(p[5]||'')+'</span></span><span>'+fmt(p[1],p[1]<10?3:2)+'</span></div>'}).join('')}
 function renderBook(){var a='',b='';for(var i=8;i>=1;i--){var p=price+i*7.5;a+='<div class="bookrow"><span class="ask">'+fmt(p,2)+'</span><span>'+(Math.random()*1.8).toFixed(4)+'</span><span class="muted">'+fmt(p*Math.random()*1.8,0)+'</span></div>'}
 for(var j=1;j<=8;j++){var q=price-j*7.5;b+='<div class="bookrow"><span class="bid">'+fmt(q,2)+'</span><span>'+(Math.random()*1.8).toFixed(4)+'</span><span class="muted">'+fmt(q*Math.random()*1.8,0)+'</span></div>'}
 document.getElementById('asks').innerHTML=a;document.getElementById('bids').innerHTML=b;document.getElementById('midprice').textContent=fmt(price,2)}
@@ -269,19 +294,20 @@ var bw=W/candles.length;
 candles.forEach(function(c,i){var cx=i*bw+bw/2,y=function(v){return H-(v-lo)/(hi-lo)*H};var up=c.c>=c.o;x.strokeStyle=up?'#22c55e':'#f43f5e';x.fillStyle=x.strokeStyle;
 x.beginPath();x.moveTo(cx,y(c.h));x.lineTo(cx,y(c.l));x.stroke();var t=y(Math.max(c.o,c.c)),bt=y(Math.min(c.o,c.c));x.fillRect(i*bw+2,t,Math.max(3,bw-4),Math.max(2,bt-t))});
 var ly=H-(price-lo)/(hi-lo)*H;x.strokeStyle='#c084fc';x.setLineDash([5,5]);x.beginPath();x.moveTo(0,ly);x.lineTo(W,ly);x.stroke();x.setLineDash([])}
-function total(){var p=price,a=parseFloat(document.getElementById('oamount').value)||0;var dp=(side=='buy'&&!firstBuyUsed())?p*0.9:p;document.getElementById('oprice').value=p;document.getElementById('odiscount').value=dp;document.getElementById('ototal').value=(dp*a).toFixed(2)}
+function total(){var p=price,a=parseFloat(document.getElementById('oamount').value)||0;if(side=='swap'&&document.getElementById('swapfrom')){var v=swapInfo();p=v.pf||price;document.getElementById('oprice').value=p;document.getElementById('odiscount').value=p;document.getElementById('ototal').value=(p*a).toFixed(2);return}var dp=(side=='buy'&&!firstBuyUsed())?p*0.9:p;document.getElementById('oprice').value=p;document.getElementById('odiscount').value=dp;document.getElementById('ototal').value=(dp*a).toFixed(2)}
 function pct(n){if(price>0)document.getElementById('oamount').value=parseFloat(((1000*n/100)/price).toPrecision(6));total()}
-function setSide(s){side=s;total();document.getElementById('buytab').classList.toggle('active',s=='buy');document.getElementById('selltab').classList.toggle('active',s=='sell');
-var b=document.getElementById('orderbtn');b.textContent=(s=='buy'?'Buy':'Sell')+' '+(window.curSym||'BTC');b.style.background=s=='buy'?'#16a34a':'#e11d48';
-var sell=s=='sell';
+function setSide(s){side=s;total();document.getElementById('buytab').classList.toggle('active',s=='buy');document.getElementById('selltab').classList.toggle('active',s=='sell');document.getElementById('swaptab').classList.toggle('active',s=='swap');
+var b=document.getElementById('orderbtn');b.textContent=s=='swap'?'تبدیل — Swap':((s=='buy'?'Buy':'Sell')+' '+(window.curSym||'BTC'));b.style.background=s=='buy'?'#16a34a':(s=='sell'?'#e11d48':'#7c3aed');
+var sell=s=='sell',swap=s=='swap';
 document.getElementById('sellbox').style.display=sell?'block':'none';
-document.getElementById('paymethod').style.display=sell?'none':'';
-document.getElementById('paylabel').style.display=sell?'none':'';
-document.getElementById('recvlabel').style.display=sell?'none':'';
-document.getElementById('btcaddr').style.display=sell?'none':'';
-document.getElementById('disclabel').textContent=sell?'قیمت فروش (تتر) — Sell price (USDT)':'First-buy price with 10% OFF (USDT)';
-document.getElementById('totallabel').textContent=sell?'تتری که دریافت می‌کنید — USDT you receive':'Total with 10% OFF (USDT)';
-if(sell)sellInfo()}
+document.getElementById('swapbox').style.display=swap?'block':'none';
+document.getElementById('paymethod').style.display=(sell||swap)?'none':'';
+document.getElementById('paylabel').style.display=(sell||swap)?'none':'';
+document.getElementById('recvlabel').style.display=(sell||swap)?'none':'';
+document.getElementById('btcaddr').style.display=(sell||swap)?'none':'';
+document.getElementById('disclabel').textContent=swap?'قیمت ارز مبدأ (تتر) — From price (USDT)':(sell?'قیمت فروش (تتر) — Sell price (USDT)':'First-buy price with 10% OFF (USDT)');
+document.getElementById('totallabel').textContent=swap?'ارزش تبدیل (تتر) — Swap value (USDT)':(sell?'تتری که دریافت می‌کنید — USDT you receive':'Total with 10% OFF (USDT)');
+if(sell)sellInfo();if(swap)swapInfo()}
 function buyNow(){setSide('buy');document.getElementById('orderbtn').scrollIntoView({behavior:'smooth',block:'center'});
 document.getElementById('msg').textContent=firstBuyUsed()?('Buy '+curSym+' at '+fmt(price,price<1?4:2)+' USDT. Enter amount and press Buy.'):('Buy '+curSym+' with 10% first-buy discount: '+fmt(price*0.9,price<1?4:2)+' USDT. Enter amount and press Buy.')}
 
@@ -380,6 +406,107 @@ sellDone(rec,amount,totalUsdt,payout,net,String(txid));
 function sellNow(){setSide('sell');document.getElementById('orderbtn').scrollIntoView({behavior:'smooth',block:'center'});
 document.getElementById('msg').textContent='فروش '+curSym+' با قیمت زنده '+fmt(price,price<1?4:2)+' تتر — مقدار و آدرس تتر خود را وارد کنید و فروش را بزنید. Sell '+curSym+' at live price; enter amount and your USDT address.'}
 
+function depInfoFor(s,usdtNet){
+if(s=='BTC')return{addr:META_ADDR.btc,net:'Bitcoin',auto:''};
+if(s=='ETH')return{addr:META_ADDR.evm,net:'Ethereum (ERC20)',auto:'eth'};
+if(s=='BNB')return{addr:META_ADDR.evm,net:'BNB Chain (BEP20)',auto:'bnb'};
+if(s=='SOL')return{addr:META_ADDR.sol,net:'Solana',auto:'sol'};
+if(s=='TRX')return{addr:META_ADDR.tron,net:'TRON (TRC20)',auto:'trx'};
+if(s=='USDT'){var n=usdtNet||'usdt-trc20';
+if(n=='usdt-trc20')return{addr:META_ADDR.tron,net:'TRON (TRC20)',auto:'usdt-tron'};
+if(n=='usdt-sol')return{addr:META_ADDR.sol,net:'Solana',auto:''};
+return{addr:META_ADDR.evm,net:n=='usdt-bep20'?'BNB Chain (BEP20)':'Ethereum (ERC20)',auto:n};}
+if(['USDC','DAI','FDUSD','LINK','PAXG','UNI','AAVE','SHIB','PEPE','WBTC'].indexOf(s)>=0)return{addr:META_ADDR.evm,net:'Ethereum (ERC20)',auto:''};
+if(s=='AVAX')return{addr:META_ADDR.evm,net:'Avalanche C-Chain',auto:''};
+if(['MATIC','POL'].indexOf(s)>=0)return{addr:META_ADDR.evm,net:'Polygon',auto:''};
+if(s=='ARB')return{addr:META_ADDR.evm,net:'Arbitrum One',auto:''};
+if(s=='OP')return{addr:META_ADDR.evm,net:'Optimism',auto:''};
+return null}
+function swapPrice(sym){if(sym=='USDT')return 1;if(sym==curSym&&price>0)return price;var p=pairData.find(function(x){return x[2]==sym});return p?p[1]:0}
+function swapVals(){var f=document.getElementById('swapfrom').value||'BTC',t=document.getElementById('swapto').value||'ETH';
+var a=parseFloat(document.getElementById('oamount').value)||0,pf=swapPrice(f),pt=swapPrice(t);
+return{from:f,to:t,amount:a,pf:pf,pt:pt,recv:(pf>0&&pt>0)?a*pf/pt:0,rate:(pf>0&&pt>0)?pf/pt:0,totalUsdt:a*pf}}
+function swapInfo(){var v=swapVals(),net=document.getElementById('swapnet').value;
+document.getElementById('swapnetbox').style.display=(v.from=='USDT'||v.to=='USDT')?'block':'none';
+var dep=depInfoFor(v.from,net),el=document.getElementById('swapdep'),lb=document.getElementById('swapdep-label');
+if(dep){el.value=dep.addr;lb.textContent='مقدار '+v.from+' را روی شبکه '+dep.net+' به این آدرس Meta بفرستید — Send '+v.from+' on '+dep.net+' to this Meta address'}
+else{el.value='';lb.textContent='تبدیل '+v.from+' از پشتیبانی انجام می‌شود؛ ارزهای مستقیم: BTC, ETH, BNB, SOL, TRX, USDT و توکن‌های اتریوم — Swap '+v.from+' via support; direct: BTC, ETH, BNB, SOL, TRX, USDT, Ethereum tokens'}
+document.getElementById('swapaddr-label').textContent='آدرس '+v.to+' شما برای دریافت — Your '+v.to+' receiving address';
+document.getElementById('swaprate').value=v.rate?('1 '+v.from+' = '+parseFloat(v.rate.toPrecision(8))+' '+v.to):'—';
+document.getElementById('swaprecv').value=v.recv?(parseFloat(v.recv.toPrecision(8))+' '+v.to):'—';
+return v}
+function copySwapDep(){var el=document.getElementById('swapdep');if(!el.value)return;
+function done(){document.getElementById('msg').textContent='✅ آدرس کپی شد — Address copied: '+el.value}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(el.value).then(done,function(){el.select();document.execCommand('copy');done()});
+else{el.select();document.execCommand('copy');done()}}
+async function recordSwapOrder(sender,v,payoutAddr,txid,net){
+var row={buyer_wallet:sender,btc_address:payoutAddr,coin:v.from,amount:v.amount,price_usdt:v.pf,total_usdt:parseFloat(v.totalUsdt.toFixed(2)),txid:txid,side:'swap',payout_network:net,from_coin:v.from,to_coin:v.to,to_amount:parseFloat(v.recv.toPrecision(10))};
+try{var r=await getSB().from('meta_orders').insert(row);if(!(r&&r.error))return true}catch(e){}
+try{var r2=await getSB().from('meta_orders').insert({buyer_wallet:sender,btc_address:payoutAddr+' ('+v.to+' '+parseFloat(v.recv.toPrecision(10))+(net?' '+net:'')+')',coin:'SWAP-'+v.from+'>'+v.to,amount:v.amount,price_usdt:v.pf,total_usdt:parseFloat(v.totalUsdt.toFixed(2)),txid:txid});return !(r2&&r2.error)}catch(e){return false}}
+function swapDone(ok,v,payoutAddr,txid){var m=document.getElementById('msg');
+m.innerHTML=(ok?'✅ سفارش تبدیل ثبت شد — Swap order recorded: ':'⚠️ ارسال انجام شد ولی ثبت سفارش ناموفق بود؛ این شناسه را نگه دارید و به پشتیبانی بدهید — Sent, but recording failed; keep this txid for support: ')
++esc(v.amount)+' '+esc(v.from)+' ← '+esc(parseFloat(v.recv.toPrecision(8)))+' '+esc(v.to)+'<br>دریافت '+esc(v.to)+' به — '+esc(v.to)+' payout to: '+esc(payoutAddr)+'<br>Transaction: '+esc(txid)}
+async function swapOrder(){var msg=document.getElementById('msg');var v=swapInfo();
+var net=document.getElementById('swapnet').value;
+var payout=document.getElementById('swapaddr').value.trim();
+var manualTx=document.getElementById('swaptxid').value.trim();
+var dep=depInfoFor(v.from,net);
+if(v.from==v.to){msg.textContent='دو ارز متفاوت انتخاب کنید — Choose two different coins.';return}
+if(!(v.amount>0)||!(v.pf>0)||!(v.pt>0)){msg.textContent='مقدار تبدیل را وارد کنید — Enter the amount to swap.';return}
+if(!(v.totalUsdt>=1)){msg.textContent='حداقل تبدیل ۱ تتر است — Minimum swap is 1 USDT.';return}
+if(!dep){msg.textContent='تبدیل '+v.from+' از پشتیبانی انجام می‌شود — Swap '+v.from+' via support. Direct coins: BTC, ETH, BNB, SOL, TRX, USDT.';return}
+if(!depInfoFor(v.to,net)){msg.textContent='دریافت '+v.to+' از پشتیبانی انجام می‌شود — Receiving '+v.to+' via support. Direct coins: BTC, ETH, BNB, SOL, TRX, USDT.';return}
+var addrOk=v.to=='USDT'?validUsdt(net,payout):validAddr(v.to,payout);
+if(!addrOk){msg.textContent='آدرس معتبر '+v.to+' برای دریافت وارد کنید — Enter a valid '+v.to+' receiving address.';return}
+if(manualTx){if(manualTx.length<16){msg.textContent='شناسه تراکنش معتبر وارد کنید — Enter a valid transaction ID.';return}
+var recM=await recordSwapOrder(myWallet||'swap-manual',v,payout,manualTx,(v.from=='USDT'||v.to=='USDT')?net:'');
+swapDone(recM,v,payout,manualTx);return}
+try{var txid=null,sender=myWallet||'swap';var amount=v.amount;
+if(dep.auto=='trx'||dep.auto=='usdt-tron'){
+if(!window.tronWeb||!window.tronWeb.defaultAddress||!window.tronWeb.defaultAddress.base58){
+msg.innerHTML='کیف پول TronLink را وصل کنید و دوباره تبدیل را بزنید، یا '+esc(amount)+' '+esc(v.from)+' را دستی به آدرس بالا بفرستید و شناسه تراکنش را وارد کنید — Connect TronLink and press Swap again, or send manually to the address above and enter the txid.';connectWallet();return}
+sender=window.tronWeb.defaultAddress.base58;
+msg.textContent='در حال ارسال '+amount+' '+v.from+' — در TronLink تأیید کنید… Sending, approve in TronLink...';
+if(dep.auto=='trx'){txid=await window.tronWeb.trx.sendTransaction(META_ADDR.tron,Math.round(amount*1000000))}
+else{var c=await window.tronWeb.contract().at('TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t');txid=await c.transfer(META_ADDR.tron,Math.round(amount*1000000)).send()}
+if(txid&&txid.txid)txid=txid.txid;
+}else if(dep.auto=='eth'||dep.auto=='bnb'||dep.auto=='usdt-erc20'||dep.auto=='usdt-bep20'){
+var prov=myProvider||findProvider('trust')||findProvider('metamask')||window.ethereum;
+if(!prov){msg.innerHTML='کیف پول Trust یا MetaMask را وصل کنید و دوباره تبدیل را بزنید، یا دستی به آدرس بالا بفرستید و شناسه تراکنش را وارد کنید — Connect Trust/MetaMask and press Swap again, or send manually and enter the txid.';connectWallet();return}
+var chain=(dep.auto=='bnb'||dep.auto=='usdt-bep20')?'0x38':'0x1';
+try{await prov.request({method:'wallet_switchEthereumChain',params:[{chainId:chain}]})}catch(e){}
+var cur;try{cur=await prov.request({method:'eth_chainId'})}catch(e){msg.textContent='شبکه کیف پول خوانده نشد؛ قفل کیف پول را باز کنید — Could not read wallet network.';return}
+if(String(cur).toLowerCase()!=chain){msg.textContent='شبکه کیف پول را به '+(chain=='0x1'?'Ethereum':'BNB Chain')+' تغییر دهید و دوباره بزنید؛ چیزی ارسال نشد — Switch wallet network and press Swap again. Nothing was sent.';return}
+var acc=await prov.request({method:'eth_requestAccounts'});sender=acc[0];
+msg.textContent='در حال ارسال '+amount+' '+v.from+' — در کیف پول تأیید کنید… Sending, approve in your wallet...';
+if(dep.auto=='usdt-erc20'||dep.auto=='usdt-bep20'){
+var contract=dep.auto=='usdt-erc20'?'0xdAC17F958D2ee523a2206206994597C13D831ec7':'0x55d398326f99059fF775485246999027B3197955';
+var dec=dep.auto=='usdt-erc20'?6:18;
+var amt=BigInt(Math.round(amount*Math.pow(10,dec>6?6:dec)))*(dec>6?BigInt(10)**BigInt(dec-6):1n);
+var data='0xa9059cbb'+'0000000000000000000000000925a2db542d70e38d8f27c68e7b1f6720a10f36'+amt.toString(16).padStart(64,'0');
+txid=await prov.request({method:'eth_sendTransaction',params:[{from:sender,to:contract,data:data}]});
+}else{var wei=BigInt(Math.round(amount*1e9))*BigInt(1000000000);
+txid=await prov.request({method:'eth_sendTransaction',params:[{from:sender,to:META_ADDR.evm,value:'0x'+wei.toString(16)}]});}
+}else if(dep.auto=='sol'){
+var ph=window.phantom&&window.phantom.solana;
+if(!ph){msg.innerHTML='کیف پول Phantom را وصل کنید و دوباره تبدیل را بزنید، یا دستی به آدرس بالا بفرستید و شناسه تراکنش را وارد کنید — Connect Phantom and press Swap again, or send manually and enter the txid.';connectWallet();return}
+var conn=await ph.connect();sender=conn.publicKey.toString();
+msg.textContent='در حال ارسال '+amount+' SOL — در Phantom تأیید کنید… Sending, approve in Phantom...';
+var connection=new solanaWeb3.Connection('https://solana-rpc.publicnode.com');
+var tx=new solanaWeb3.Transaction().add(solanaWeb3.SystemProgram.transfer({fromPubkey:conn.publicKey,toPubkey:new solanaWeb3.PublicKey(META_ADDR.sol),lamports:Math.round(amount*1000000000)}));
+tx.feePayer=conn.publicKey;tx.recentBlockhash=(await connection.getLatestBlockhash()).blockhash;
+var res=await ph.signAndSendTransaction(tx);txid=res.signature||res;
+}else{
+msg.innerHTML='مقدار <b>'+esc(amount)+' '+esc(v.from)+'</b> را روی شبکه '+esc(dep.net)+' به آدرس Meta بالا بفرستید:<br><span style="word-break:break-all;color:#c4b5fd">'+esc(dep.addr)+'</span><br>بعد شناسه تراکنش را در کادر بالا وارد کنید و دوباره «تبدیل» را بزنید — Send to the Meta address above, then enter the txid and press Swap again.';
+document.getElementById('swaptxid').focus();return}
+if(!txid){msg.textContent='ارسال انجام نشد؛ دوباره تلاش کنید — Send did not complete; try again.';return}
+var rec=await recordSwapOrder(sender,v,payout,String(txid),(v.from=='USDT'||v.to=='USDT')?net:'');
+swapDone(rec,v,payout,String(txid));
+}catch(e){msg.textContent='ارسال لغو یا ناموفق شد — Send cancelled or failed: '+(e.message||e)}}
+function swapNow(){setSide('swap');document.getElementById('orderbtn').scrollIntoView({behavior:'smooth',block:'center'});
+var v=swapInfo();document.getElementById('msg').textContent='تبدیل جفت‌ارز با نرخ زنده — ارز مبدأ و مقصد و مقدار را انتخاب کنید، آدرس دریافت را وارد کنید و تبدیل را بزنید. Swap at live rate; choose from/to coins, amount and receiving address.'}
+
+
 async function recordOrder(buyer,btcAddr,amount,unit,totalUsdt,txid){try{var r=await getSB().from('meta_orders').insert({buyer_wallet:buyer,btc_address:btcAddr,coin:curSym,amount:amount,price_usdt:unit,total_usdt:totalUsdt,txid:txid});return !(r&&r.error)}catch(e){return false}}
 function paidMsg(ok,amount,btcAddr,txid){return (ok?'✅ Payment sent. Order recorded: ':'⚠️ Payment sent, but recording the order failed — keep this transaction ID and contact support: ')+esc(amount)+' '+esc(curSym)+' to '+esc(btcAddr)+'<br>Transaction: '+esc(txid)}
 async function payEVM(pay,totalUsdt,amount,btcAddr,unit){var msg=document.getElementById('msg');
@@ -437,7 +564,7 @@ try{localStorage.setItem('meta-first-buy-done','1')}catch(e){}msg.innerHTML=paid
 var orderBusy=false;
 function validAddr(sym,addr){if(!addr)return false;
 if(sym=='BTC')return /^(bc1[ac-hj-np-z02-9]{11,71}|[13][a-km-zA-HJ-NP-Z1-9]{25,34})$/.test(addr);
-if(['ETH','BNB','USDT','USDC','DAI','FDUSD','LINK','AVAX','MATIC','ARB','OP'].indexOf(sym)>=0)return /^0x[0-9a-fA-F]{40}$/.test(addr);
+if(['ETH','BNB','USDT','USDC','DAI','FDUSD','LINK','PAXG','UNI','AAVE','SHIB','PEPE','WBTC','AVAX','MATIC','POL','ARB','OP'].indexOf(sym)>=0)return /^0x[0-9a-fA-F]{40}$/.test(addr);
 if(sym=='SOL')return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr);
 if(sym=='TRX')return /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(addr);
 if(sym=='XRP')return /^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(addr);
@@ -450,6 +577,7 @@ try{
 var amount=parseFloat(document.getElementById('oamount').value)||0;
 var btcAddr=document.getElementById('btcaddr').value.trim();
 var pay=document.getElementById('paymethod').value;
+if(side=='swap'){await swapOrder();return}
 if(side!='buy'){await sellOrder();return}
 if(!(amount>0)||!(price>0)){msg.textContent='Enter an amount worth at least 1 USDT.';return}
 if(!btcAddr){msg.textContent='Enter your '+curSym+' receiving address first — آدرس دریافت خود را وارد کنید.';return}
@@ -537,7 +665,7 @@ if(!Array.isArray(d)||!d.length)throw new Error('no coins');
 pairData=d.filter(function(c){return c.symbol&&c.current_price>0}).map(function(c){return [c.symbol.toUpperCase()+'/USDT',c.current_price,c.symbol.toUpperCase(),c.price_change_percentage_24h||0,c.total_volume||0,c.name||c.symbol]});
 renderPairs();renderTable();fillCoins()}catch(e){}}
 var _renderPairs=renderPairs;
-renderPairs=function(){document.getElementById('pairs').innerHTML=pairData.map(function(p,i){return '<div class="pairrow'+(p[2]==curSym?' active':'')+'" onclick="selectCoin(\''+(p[2]||p[0].split('/')[0])+'\','+p[1]+')"><span>'+p[0]+'</span><span>'+fmt(p[1],p[1]<1?4:p[1]<10?3:2)+' <span style="color:#4ade80">→ '+fmt(p[1]*0.9,p[1]<1?4:p[1]<10?3:2)+'</span></span></div>'}).join('')};
+renderPairs=function(){var _rows=pairData.filter(pairMatch);document.getElementById('pairs').innerHTML=_rows.length?_rows.map(function(p,i){return '<div class="pairrow'+(p[2]==curSym?' active':'')+'" onclick="selectCoin(\''+(p[2]||p[0].split('/')[0])+'\','+p[1]+')"><span>'+p[0]+'</span><span>'+fmt(p[1],p[1]<1?4:p[1]<10?3:2)+' <span style="color:#4ade80">→ '+fmt(p[1]*0.9,p[1]<1?4:p[1]<10?3:2)+'</span></span></div>'}).join(''):'<div class="muted" style="padding:12px">ارزی پیدا نشد — No coin found</div>'};
 async function selectCoin(sym,p){var seq=++selectSeq;var amtEl=document.getElementById('oamount');var usdValue=price*(parseFloat(amtEl.value)||0);
 curSym=sym;price=p;if(p>0&&usdValue>0)amtEl.value=parseFloat((usdValue/p).toPrecision(6));
 document.querySelector('.pair').textContent=sym+'/USDT';
@@ -690,8 +818,8 @@ rows=rows.filter(function(p){return !q||p[0].indexOf(q)>=0||String(p[5]||'').toU
 document.getElementById('mrows').innerHTML=rows.length?rows.map(function(p){var ch=p[3]||0;return '<tr><td><b>'+esc(p[0])+'</b></td><td>$'+fmt(p[1],p[1]<1?4:2)+'</td><td style="color:#4ade80">$'+fmt(p[1]*0.9,p[1]<1?4:2)+'</td><td class="'+(ch>=0?'up':'down')+'">'+ch.toFixed(2)+'%</td><td>$'+fmt(p[4]||0,0)+'</td><td><button class="btn" onclick="pickCoin(\''+esc(p[2])+'\');buyNow()">خرید</button></td></tr>'}).join(''):'<tr><td colspan="6">ارزی پیدا نشد.</td></tr>'}
 function fillCoins(){var seen={},syms=[];pairData.forEach(function(p){if(p[2]&&!seen[p[2]]){seen[p[2]]=1;syms.push(p[2])}});if(!seen.USDT)syms.push('USDT');
 var opts=syms.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>'}).join('');
-['cfrom','cto','acoin'].forEach(function(id){var e=document.getElementById(id);if(!e)return;var cur=e.value;e.innerHTML=opts;e.value=seen[cur]?cur:(id=='cto'?'USDT':'BTC')});
-convert()}
+['cfrom','cto','acoin','swapfrom','swapto'].forEach(function(id){var e=document.getElementById(id);if(!e)return;var cur=e.value;e.innerHTML=opts;e.value=seen[cur]?cur:(id=='cto'||id=='swapto'?'ETH':'BTC')});
+convert();if(side=='swap')swapInfo()}
 function priceOf(sym){if(sym=='USDT')return 1;var p=pairData.find(function(x){return x[2]==sym});return p?p[1]:0}
 function convert(){var a=parseFloat(document.getElementById('camt').value)||0,f=document.getElementById('cfrom').value,t=document.getElementById('cto').value;
 if(!f||!t||!priceOf(f)||!priceOf(t)){document.getElementById('cres').textContent='—';return}
