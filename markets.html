@@ -1110,6 +1110,28 @@ futures:'التداول بالرافعة في صفحة الرافعة الاحت
 price:'الأسعار المباشرة لكل العملات في صفحة الأسواق مع بحث. 👉 <a href="markets.html">الأسواق</a>',
 fallback:'لم أفهم 🙏 اسأل عن الشراء أو البيع أو التحويل أو الخصم أو المحفظة أو الرسوم.'}
 };
+
+var ST={fa:{chip:'📊 آمار بازدید',priv:'آمار بازدید خصوصی است و فقط برای مدیریت سایت نمایش داده می‌شود. 🙏',load:'در حال گرفتن آمار بازدید… 📊',na:'آمار بازدید در دسترس نیست.',head:'📊 آمار بازدید Meta',total:'مجموع بازدیدها',uniq:'بازدیدکننده یکتا',today:'بازدید امروز (تهران)',names:{index:'خانه',markets:'بازارها',trade:'معامله',futures:'اهرم حرفه‌ای',wallet:'کیف پول'},loc:'fa-IR'},
+en:{chip:'📊 Visitor stats',priv:'Visitor statistics are private and shown only to site management. 🙏',load:'Fetching visitor stats… 📊',na:'Visitor stats unavailable.',head:'📊 Meta visitor stats',total:'Total views',uniq:'Unique visitors',today:'Views today (Tehran)',names:{index:'Home',markets:'Markets',trade:'Trade',futures:'Pro Leverage',wallet:'Wallet'},loc:'en-US'},
+ru:{chip:'📊 Статистика',priv:'Статистика посещений приватна и доступна только администрации сайта. 🙏',load:'Загружаю статистику… 📊',na:'Статистика недоступна.',head:'📊 Статистика Meta',total:'Всего просмотров',uniq:'Уникальные посетители',today:'Просмотры сегодня (Тегеран)',names:{index:'Главная',markets:'Рынки',trade:'Торговля',futures:'Плечо',wallet:'Кошелёк'},loc:'ru-RU'},
+ar:{chip:'📊 إحصائيات الزيارات',priv:'إحصائيات الزيارات خاصة وتظهر لإدارة الموقع فقط. 🙏',load:'جارٍ جلب إحصائيات الزيارات… 📊',na:'الإحصائيات غير متاحة.',head:'📊 إحصائيات زيارات Meta',total:'مجموع الزيارات',uniq:'زوار فريدون',today:'زيارات اليوم (طهران)',names:{index:'الرئيسية',markets:'الأسواق',trade:'التداول',futures:'الرافعة',wallet:'المحفظة'},loc:'en-US'}};
+var STATS_KEYS=['آمار','بازدید','visitor','visitors','stats','statistics','traffic','просмотр','посетител','статистик','زيارات','زوار','إحصائ'];
+function isStatsQ(q){var s=(''+q).toLowerCase();for(var i=0;i<STATS_KEYS.length;i++){if(s.indexOf(STATS_KEYS[i])>=0)return true}return false}
+function statsPrivate(){return /[?&]stats=1(&|$)/.test(location.search)}
+function reply(q){
+  if(!isStatsQ(q)){addMsg(answer(q),'bot');return}
+  var st=ST[lang()]||ST.fa;
+  if(!statsPrivate()){addMsg(st.priv,'bot');return}
+  addMsg(st.load,'bot');
+  var keys=[['metavb-total-views',st.total],['metavb-unique-visitors',st.uniq],['metavb-day-'+tehranDay(),st.today]];
+  ['index','markets','trade','futures','wallet'].forEach(function(p){keys.push(['metavb-page-'+p,st.names[p]])});
+  Promise.all(keys.map(function(k){return getCount(k[0])})).then(function(vals){
+    if(vals.every(function(v){return v==null})){addMsg(st.na,'bot');return}
+    var h='<b>'+st.head+'</b>';
+    keys.forEach(function(k,i){h+='<br>'+k[1]+': <b>'+(vals[i]==null?'—':vals[i].toLocaleString(st.loc))+'</b>'});
+    addMsg(h,'bot');
+  }).catch(function(){addMsg(st.na,'bot')});
+}
 var TOPICS=[
 ['discount',['تخفیف','discount','скидк','خصم','10%','۱۰']],
 ['swap',['تبدیل','جفت','swap','convert','обмен','تحويل','конверт']],
@@ -1139,8 +1161,9 @@ function renderLang(){
   input.placeholder=t.ph;
   panel.dir=(lang()=='fa'||lang()=='ar')?'rtl':'ltr';
   chips.innerHTML='';
-  t.chips.forEach(function(c){var b=document.createElement('button');b.type='button';b.textContent=c;
-    b.onclick=function(){addMsg(c,'me');addMsg(answer(c),'bot')};chips.appendChild(b)});
+  var chipList=t.chips.slice();if(statsPrivate())chipList.push((ST[lang()]||ST.fa).chip);
+  chipList.forEach(function(c){var b=document.createElement('button');b.type='button';b.textContent=c;
+    b.onclick=function(){addMsg(c,'me');reply(c)};chips.appendChild(b)});
 }
 btn.onclick=function(){panel.classList.toggle('open');renderLang();
   if(panel.classList.contains('open')&&!greeted){greeted=true;addMsg(L[lang()].hello,'bot')}
@@ -1148,7 +1171,7 @@ btn.onclick=function(){panel.classList.toggle('open');renderLang();
 document.getElementById('metaAsstClose').onclick=function(){panel.classList.remove('open')};
 document.getElementById('metaAsstForm').onsubmit=function(e){e.preventDefault();
   var q=input.value.trim();if(!q)return;input.value='';addMsg(q.replace(/</g,'&lt;'),'me');
-  setTimeout(function(){addMsg(answer(q),'bot')},250)};
+  setTimeout(function(){reply(q)},250)};
 if(typeof window.setLang==='function'){var _sl=window.setLang;
   window.setLang=function(l){_sl(l);try{renderLang()}catch(e){}}}
 renderLang();
