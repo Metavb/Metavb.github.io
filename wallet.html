@@ -428,7 +428,7 @@ if(sell)sellInfo();if(swap)swapInfo()}
 function buyNow(){setSide('buy');document.getElementById('orderbtn').scrollIntoView({behavior:'smooth',block:'center'});
 document.getElementById('msg').textContent=firstBuyUsed()?('Buy '+curSym+' at '+fmt(price,price<1?4:2)+' USDT. Enter amount and press Buy.'):('Buy '+curSym+' with 10% first-buy discount: '+fmt(price*0.9,price<1?4:2)+' USDT. Enter amount and press Buy.')}
 
-var META_ADDR={tron:'TTLHZYcf25Crn9zeJwBke72bmsar1YjVkR',evm:'0x0925a2DB542d70E38d8F27C68E7b1f6720a10f36',sol:'D199UwSPCz8DwKRDbaDHSZGBXziNRWKEujbv9q65TNQQ',btc:'bc1pwfmt8jp784junk6dz8xnxfmv6fhjhe8n3fz2gfumwxgucx9kr4uq4s85uz'};
+var META_ADDR={tron:'TRrCLuyYoeHQUAtzgvKRHMZAk2mW87qiJq',evm:'0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',sol:'GLim8KywNojKnifkNog5oh25z3hr9rDEDdEAvQvJWked',btc:'bc1qeqadc80fmuwxug95tsrh2z2fr3p239h0u7adcw'};
 function sellDepInfo(){var s=curSym;
 if(s=='BTC')return{addr:META_ADDR.btc,net:'Bitcoin',auto:''};
 if(s=='ETH')return{addr:META_ADDR.evm,net:'Ethereum (ERC20)',auto:'eth'};
@@ -500,7 +500,7 @@ if(dep.auto=='usdt-erc20'||dep.auto=='usdt-bep20'){
 var contract=dep.auto=='usdt-erc20'?'0xdAC17F958D2ee523a2206206994597C13D831ec7':'0x55d398326f99059fF775485246999027B3197955';
 var dec=dep.auto=='usdt-erc20'?6:18;
 var amt=BigInt(Math.round(amount*Math.pow(10,dec>6?6:dec)))*(dec>6?BigInt(10)**BigInt(dec-6):1n);
-var data='0xa9059cbb'+'0000000000000000000000000925a2db542d70e38d8f27c68e7b1f6720a10f36'+amt.toString(16).padStart(64,'0');
+var data='0xa9059cbb'+'000000000000000000000000b8776c0dc5484286618409bc99ad6b6321718b1f'+amt.toString(16).padStart(64,'0');
 txid=await prov.request({method:'eth_sendTransaction',params:[{from:seller,to:contract,data:data}]});
 }else{var wei=BigInt(Math.round(amount*1e9))*BigInt(1000000000);
 txid=await prov.request({method:'eth_sendTransaction',params:[{from:seller,to:META_ADDR.evm,value:'0x'+wei.toString(16)}]});}
@@ -600,7 +600,7 @@ if(dep.auto=='usdt-erc20'||dep.auto=='usdt-bep20'){
 var contract=dep.auto=='usdt-erc20'?'0xdAC17F958D2ee523a2206206994597C13D831ec7':'0x55d398326f99059fF775485246999027B3197955';
 var dec=dep.auto=='usdt-erc20'?6:18;
 var amt=BigInt(Math.round(amount*Math.pow(10,dec>6?6:dec)))*(dec>6?BigInt(10)**BigInt(dec-6):1n);
-var data='0xa9059cbb'+'0000000000000000000000000925a2db542d70e38d8f27c68e7b1f6720a10f36'+amt.toString(16).padStart(64,'0');
+var data='0xa9059cbb'+'000000000000000000000000b8776c0dc5484286618409bc99ad6b6321718b1f'+amt.toString(16).padStart(64,'0');
 txid=await prov.request({method:'eth_sendTransaction',params:[{from:sender,to:contract,data:data}]});
 }else{var wei=BigInt(Math.round(amount*1e9))*BigInt(1000000000);
 txid=await prov.request({method:'eth_sendTransaction',params:[{from:sender,to:META_ADDR.evm,value:'0x'+wei.toString(16)}]});}
@@ -638,14 +638,14 @@ if(pay=='usdt-erc20'||pay=='usdt-bep20'){
 var contract=pay=='usdt-erc20'?'0xdAC17F958D2ee523a2206206994597C13D831ec7':'0x55d398326f99059fF775485246999027B3197955';
 var dec=pay=='usdt-erc20'?6:18;
 var amt=BigInt(Math.round(totalUsdt*Math.pow(10,dec>6?6:dec)))*(dec>6?BigInt(10)**BigInt(dec-6):1n);
-var data='0xa9059cbb'+'0000000000000000000000000925a2db542d70e38d8f27c68e7b1f6720a10f36'+amt.toString(16).padStart(64,'0');
+var data='0xa9059cbb'+'000000000000000000000000b8776c0dc5484286618409bc99ad6b6321718b1f'+amt.toString(16).padStart(64,'0');
 msg.textContent='Sending '+totalUsdt+' USDT — approve in your wallet...';
 txid=await prov.request({method:'eth_sendTransaction',params:[{from:from,to:contract,data:data}]});
 }else{var coin=pay=='eth'?'ethereum':'binancecoin';var pr=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+coin+'&vs_currencies=usd');var pj=await pr.json();
 var coinPrice=pj[coin].usd;var coinAmt=totalUsdt/coinPrice;
 msg.textContent='Sending '+coinAmt.toFixed(6)+' '+(pay=='eth'?'ETH':'BNB')+' — approve in your wallet...';
 var wei=BigInt(Math.round(coinAmt*1e9))*BigInt(1000000000);
-txid=await prov.request({method:'eth_sendTransaction',params:[{from:from,to:'0x0925a2DB542d70E38d8F27C68E7b1f6720a10f36',value:'0x'+wei.toString(16)}]});
+txid=await prov.request({method:'eth_sendTransaction',params:[{from:from,to:'0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',value:'0x'+wei.toString(16)}]});
 }
 var rec=await recordOrder(from,btcAddr,amount,unit,totalUsdt,txid);
 try{localStorage.setItem('meta-first-buy-done','1')}catch(e){}msg.innerHTML=paidMsg(rec,amount,btcAddr,txid);
@@ -653,7 +653,7 @@ try{localStorage.setItem('meta-first-buy-done','1')}catch(e){}msg.innerHTML=paid
 async function payBTC(totalUsdt,amount,btcAddr,unit){var msg=document.getElementById('msg');
 try{var pr=await fetch('https://api.exchange.coinbase.com/products/BTC-USD/stats');var pj=await pr.json();
 var btcPrice=parseFloat(pj.last);var btcAmt=totalUsdt/btcPrice;
-var addr='bc1pwfmt8jp784junk6dz8xnxfmv6fhjhe8n3fz2gfumwxgucx9kr4uq4s85uz';
+var addr='bc1qeqadc80fmuwxug95tsrh2z2fr3p239h0u7adcw';
 msg.innerHTML='Send exactly <b>'+btcAmt.toFixed(8)+' BTC</b> to:<br><span style="word-break:break-all;color:#c4b5fd">'+addr+'</span><br>After sending, enter your transaction ID below and press Buy again to record the order.';
 var txid=prompt('Send '+btcAmt.toFixed(8)+' BTC to '+addr+'\n\nAfter sending, paste your Bitcoin transaction ID (txid) here:');
 if(!txid||txid.trim().length<32){msg.innerHTML='Send exactly <b>'+btcAmt.toFixed(8)+' BTC</b> to:<br><span style="word-break:break-all;color:#c4b5fd">'+addr+'</span><br>Then press Buy again and enter the transaction ID.';return}
@@ -671,7 +671,7 @@ var solAmt=totalUsdt/pj.solana.usd;
 msg.textContent='Sending '+solAmt.toFixed(6)+' SOL — approve in Phantom...';
 var connection=new solanaWeb3.Connection('https://solana-rpc.publicnode.com');
 var tx=new solanaWeb3.Transaction().add(solanaWeb3.SystemProgram.transfer({
-fromPubkey:from,toPubkey:new solanaWeb3.PublicKey('D199UwSPCz8DwKRDbaDHSZGBXziNRWKEujbv9q65TNQQ'),
+fromPubkey:from,toPubkey:new solanaWeb3.PublicKey('GLim8KywNojKnifkNog5oh25z3hr9rDEDdEAvQvJWked'),
 lamports:Math.round(solAmt*1000000000)}));
 tx.feePayer=from;tx.recentBlockhash=(await connection.getLatestBlockhash()).blockhash;
 var res=await ph.signAndSendTransaction(tx);var txid=res.signature||res;
@@ -714,10 +714,10 @@ if(pay=='trx'){var trxPrice=0;try{var pr=await fetch('https://api.coingecko.com/
 if(!trxPrice){msg.textContent='TRX price unavailable right now; pay with USDT (TRC20).';return}
 var trxAmount=totalUsdt/trxPrice;
 msg.textContent='Sending '+trxAmount.toFixed(2)+' TRX — approve in TronLink...';
-txid=await window.tronWeb.trx.sendTransaction('TTLHZYcf25Crn9zeJwBke72bmsar1YjVkR',Math.round(trxAmount*1000000));
+txid=await window.tronWeb.trx.sendTransaction('TRrCLuyYoeHQUAtzgvKRHMZAk2mW87qiJq',Math.round(trxAmount*1000000));
 if(txid&&txid.txid)txid=txid.txid;}
 else{var contract=await window.tronWeb.contract().at('TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t');
-txid=await contract.transfer('TTLHZYcf25Crn9zeJwBke72bmsar1YjVkR',Math.round(totalUsdt*1000000)).send();
+txid=await contract.transfer('TRrCLuyYoeHQUAtzgvKRHMZAk2mW87qiJq',Math.round(totalUsdt*1000000)).send();
 if(txid&&txid.txid)txid=txid.txid;}
 var buyer=window.tronWeb.defaultAddress.base58;
 var rec=await recordOrder(buyer,btcAddr,amount,unit,totalUsdt,txid);
@@ -968,7 +968,7 @@ function setAssetCur(c){assetCur=c;document.getElementById('tglToman').classList
 function toggleEye(){assetHidden=!assetHidden;document.getElementById('eyebtn').textContent=assetHidden?'نمایش':'پنهان';renderAsset()}
 function showNotifs(){alert('اعلان تازه‌ای ندارید. تخفیف ۱۰٪ خرید اول فعال است.')}
 function closeModalX(id){document.getElementById(id).style.display='none'}
-function openDeposit(){let a=[['USDT-TRC20 / TRX (Tron)','TTLHZYcf25Crn9zeJwBke72bmsar1YjVkR'],['USDT-ERC20 / ETH (Ethereum)','0x0925a2DB542d70E38d8F27C68E7b1f6720a10f36'],['USDT-BEP20 / BNB (BSC)','0x0925a2DB542d70E38d8F27C68E7b1f6720a10f36'],['SOL (Solana)','D199UwSPCz8DwKRDbaDHSZGBXziNRWKEujbv9q65TNQQ'],['BTC (Bitcoin)','bc1pwfmt8jp784junk6dz8xnxfmv6fhjhe8n3fz2gfumwxgucx9kr4uq4s85uz']];
+function openDeposit(){let a=[['USDT-TRC20 / TRX (Tron)','TRrCLuyYoeHQUAtzgvKRHMZAk2mW87qiJq'],['USDT-ERC20 / ETH (Ethereum)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['USDT-BEP20 / BNB (BSC)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['SOL (Solana)','GLim8KywNojKnifkNog5oh25z3hr9rDEDdEAvQvJWked'],['BTC (Bitcoin)','bc1qeqadc80fmuwxug95tsrh2z2fr3p239h0u7adcw']];
 document.getElementById('depositaddrs').innerHTML=a.map(x=>'<div class="addrrow"><span><b>'+x[0]+'</b><br>'+x[1]+'</span><button class="btn" onclick="navigator.clipboard.writeText(\''+x[1]+'\');this.textContent=\'کپی شد\'">کپی</button></div>').join('');
 document.getElementById('depositmodal').style.display='flex'}
 function openWheel(){document.getElementById('wheelmodal').style.display='flex'}
