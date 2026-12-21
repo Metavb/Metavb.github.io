@@ -210,6 +210,7 @@ td,th{font-variant-numeric:tabular-nums}
       <div><span data-i18n="marginUsed">مارجین درگیر</span><b class="num" id="asMargin">0.00</b></div>
       <div><span data-i18n="upnl">سود/زیان باز</span><b class="num" id="asUpnl">0.00</b></div>
       <div><span data-i18n="walletBal">موجودی کیف پول</span><b class="num" id="asWallet">0.00</b></div>
+      <div id="asBonusRow" style="display:none"><span data-i18n="bonusCredited">🎁 بونوس ۱۰ دلار فیوچرز واریز شد</span><b class="num">10.00 USDT</b></div>
     </div>
   </div>
 
@@ -318,6 +319,89 @@ td,th{font-variant-numeric:tabular-nums}
   <span style="margin-inline-start:auto">Meta © 2026</span>
 </footer>
 <div id="toast"></div>
+<script>
+/* meta-futures-bonus10 v2: $10 internal futures bonus, once per user,
+   only after a CONFIRMED first deposit (deposit-confirmed /
+   CONFIRMED-DEPOSIT- row with amount > 0 in meta_orders).
+   Unconfirmed deposit registration never credits. Non-withdrawable:
+   it only ever lands in the internal futures panel balance. */
+var MetaFuturesBonus = (function () {
+  var BASE = 'meta_futures_state_v1';
+  function uid(u) { return u && (u.id || u.email) ? String(u.id || u.email) : ''; }
+  function stateKey(u) { var id = uid(u); return id ? BASE + '_' + id : BASE; }
+  function flagKey(u) { return 'meta_futures_bonus10_' + uid(u); }
+  function isConfirmedDeposit(o) {
+    if (!o || !(parseFloat(o.amount) > 0)) return false;
+    return String(o.side || '') === 'deposit-confirmed' ||
+           String(o.coin || '').indexOf('CONFIRMED-DEPOSIT-') === 0;
+  }
+  function belongs(o, u) {
+    var bw = String((o && o.buyer_wallet) || '');
+    return !!bw && ((u.id && bw.indexOf(u.id) >= 0) || (u.email && bw.indexOf(u.email) >= 0));
+  }
+  function hasConfirmed(rows, u) {
+    if (!u || !uid(u) || !Array.isArray(rows)) return false;
+    return rows.some(function (o) { return belongs(o, u) && isConfirmedDeposit(o); });
+  }
+  function readState(storage, key) {
+    try {
+      var s = JSON.parse(storage.getItem(key) || 'null');
+      if (s && isFinite(s.balance)) {
+        if (!Array.isArray(s.positions)) s.positions = [];
+        if (!Array.isArray(s.orders)) s.orders = [];
+        if (!Array.isArray(s.history)) s.history = [];
+        return s;
+      }
+    } catch (e) {}
+    return null;
+  }
+  /* Idempotent. Returns {credited, already, balance}. */
+  function ensure(storage, u, rows) {
+    if (!u || !uid(u)) return { credited: false, already: false, balance: 0 };
+    var key = stateKey(u), flag = flagKey(u);
+    var st = readState(storage, key);
+    var already = false;
+    try { already = !!storage.getItem(flag); } catch (e) {}
+    if (!st) {
+      /* Migrate the old shared state only for a user whose bonus was
+         already credited into it by the previous wallet-only logic. */
+      st = already ? (readState(storage, BASE) || { balance: 10, positions: [], orders: [], history: [] })
+                   : { balance: 0, positions: [], orders: [], history: [] };
+      try { storage.setItem(key, JSON.stringify(st)); } catch (e) {}
+    }
+    if (already) return { credited: false, already: true, balance: st.balance };
+    if (!hasConfirmed(rows, u)) return { credited: false, already: false, balance: st.balance };
+    st.balance = (parseFloat(st.balance) || 0) + 10;
+    try {
+      storage.setItem(key, JSON.stringify(st));
+      storage.setItem(flag, String(Date.now()));
+    } catch (e) {}
+    return { credited: true, already: false, balance: st.balance };
+  }
+  function credited(storage, u) {
+    if (!u || !uid(u)) return false;
+    try { return !!storage.getItem(flagKey(u)); } catch (e) { return false; }
+  }
+  function tokenUser(storage) {
+    try {
+      var ks = [];
+      for (var i = 0; i < storage.length; i++) ks.push(storage.key(i));
+      for (var j = 0; j < ks.length; j++) {
+        if (/^sb-.*-auth-token$/.test(ks[j])) {
+          var v = JSON.parse(storage.getItem(ks[j]));
+          var u = v && (v.user || (v.currentSession && v.currentSession.user));
+          if (u && (u.id || u.email)) return u;
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+  return { BASE: BASE, stateKey: stateKey, flagKey: flagKey,
+           isConfirmedDeposit: isConfirmedDeposit, hasConfirmed: hasConfirmed,
+           ensure: ensure, credited: credited, tokenUser: tokenUser };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = MetaFuturesBonus;
+</script>
 <script>
 /* ===== Meta Futures engine: pure position / PnL / liquidation math =====
    State: { balance, positions:[], orders:[], history:[] }
@@ -616,7 +700,7 @@ thPnl:'سود/زیان',thType:'نوع',thPrice:'قیمت',thStatus:'وضعیت'
 longSide:'لانگ',shortSide:'شورت',stOpen:'باز',stFilled:'انجام‌شده',stClosed:'بسته‌شده',stCancelled:'لغوشده',
 stTp:'حد سود',stSl:'حد ضرر',stLiquidated:'لیکویید',lev:'اهرم',title:'Meta | معاملات فیوچرز',
 login:'ورود',signup:'ثبت‌نام',nokyc:'بدون KYC',home:'خانه',tradeNav:'معامله',proLev:'اهرم حرفه‌ای',walletNav:'کیف پول',
-tpSlInvalid:'حد سود/حد ضرر را در سمت درست قیمت وارد کنید'},
+tpSlInvalid:'حد سود/حد ضرر را در سمت درست قیمت وارد کنید',bonusCredited:'🎁 بونوس ۱۰ دلار فیوچرز واریز شد (غیرقابل برداشت)',bonusToast:'🎁 بونوس ۱۰ دلار فیوچرز به موجودی پنل اضافه شد'},
 en:{spot:'Spot',futures:'Futures',markets:'Markets',buySpot:'Buy Spot',discount:'🎁 <b>10% off</b> your first spot buy',
 chg24:'24h Change',high24:'24h High',low24:'24h Low',vol24:'24h Volume',funding:'Funding Rate',markPrice:'Mark Price',
 pairsTitle:'Futures Pairs',searchPh:'Search coin…',pair:'Pair',price:'Price',assets:'Assets',equity:'Total Equity (USDT)',
@@ -634,7 +718,7 @@ thPnl:'PnL',thType:'Type',thPrice:'Price',thStatus:'Status',thTime:'Time',thActi
 longSide:'Long',shortSide:'Short',stOpen:'Open',stFilled:'Filled',stClosed:'Closed',stCancelled:'Cancelled',
 stTp:'Take Profit',stSl:'Stop Loss',stLiquidated:'Liquidated',lev:'Leverage',title:'Meta | Futures',
 login:'Log In',signup:'Sign Up',nokyc:'No KYC',home:'Home',tradeNav:'Trade',proLev:'Pro Leverage',walletNav:'Wallet',
-tpSlInvalid:'Enter TP/SL on the correct side of the price'},
+tpSlInvalid:'Enter TP/SL on the correct side of the price',bonusCredited:'🎁 $10 futures bonus credited (non-withdrawable)',bonusToast:'🎁 $10 futures bonus added to your panel balance'},
 ru:{spot:'Спот',futures:'Фьючерсы',markets:'Рынки',buySpot:'Купить спот',discount:'🎁 <b>Скидка 10%</b> на первую спотовую покупку',
 chg24:'Изменение за 24ч',high24:'Макс. за 24ч',low24:'Мин. за 24ч',vol24:'Объём за 24ч',funding:'Ставка финансирования',markPrice:'Маркировочная цена',
 pairsTitle:'Фьючерсные пары',searchPh:'Поиск монеты…',pair:'Пара',price:'Цена',assets:'Активы',equity:'Общий баланс (USDT)',
@@ -652,7 +736,7 @@ thPnl:'PnL',thType:'Тип',thPrice:'Цена',thStatus:'Статус',thTime:'�
 longSide:'Лонг',shortSide:'Шорт',stOpen:'Открыт',stFilled:'Исполнен',stClosed:'Закрыт',stCancelled:'Отменён',
 stTp:'Тейк-профит',stSl:'Стоп-лосс',stLiquidated:'Ликвидирован',lev:'Плечо',title:'Meta | Фьючерсы',
 login:'Войти',signup:'Регистрация',nokyc:'Без KYC',home:'Главная',tradeNav:'Торговля',proLev:'Проф. плечо',walletNav:'Кошелёк',
-tpSlInvalid:'Введите TP/SL с правильной стороны от цены'},
+tpSlInvalid:'Введите TP/SL с правильной стороны от цены',bonusCredited:'🎁 Бонус $10 на фьючерсы начислен (без вывода)',bonusToast:'🎁 Бонус $10 добавлен на баланс панели'},
 ar:{spot:'الفوري',futures:'العقود الآجلة',markets:'الأسواق',buySpot:'شراء فوري',discount:'🎁 <b>خصم 10٪</b> على أول شراء فوري',
 chg24:'تغير 24 ساعة',high24:'أعلى 24 ساعة',low24:'أدنى 24 ساعة',vol24:'حجم 24 ساعة',funding:'معدل التمويل',markPrice:'سعر العلامة',
 pairsTitle:'أزواج العقود الآجلة',searchPh:'ابحث عن عملة…',pair:'الزوج',price:'السعر',assets:'الأصول',equity:'إجمالي الرصيد (USDT)',
@@ -670,7 +754,7 @@ thPnl:'الربح/الخسارة',thType:'النوع',thPrice:'السعر',thSta
 longSide:'شراء',shortSide:'بيع',stOpen:'مفتوح',stFilled:'تم التنفيذ',stClosed:'مغلق',stCancelled:'ملغي',
 stTp:'جني الربح',stSl:'وقف الخسارة',stLiquidated:'تمت التصفية',lev:'الرافعة',title:'Meta | العقود الآجلة',
 login:'تسجيل الدخول',signup:'إنشاء حساب',nokyc:'بدون KYC',home:'الرئيسية',tradeNav:'التداول',proLev:'الرافعة الاحترافية',walletNav:'المحفظة',
-tpSlInvalid:'أدخل TP/SL في الجهة الصحيحة من السعر'}
+tpSlInvalid:'أدخل TP/SL في الجهة الصحيحة من السعر',bonusCredited:'🎁 تمت إضافة مكافأة فيوتشرز 10 دولارات (غير قابلة للسحب)',bonusToast:'🎁 أُضيفت مكافأة 10 دولارات إلى رصيد اللوحة'}
 };
 var lang = 'fa';
 try { lang = localStorage.getItem('meta-lang') || localStorage.getItem('meta_futures_lang') || 'fa'; } catch (e) {}
@@ -709,9 +793,12 @@ PAIRS.forEach(function (p) { market[p[0]] = { id: p[1], price: 0, chg: 0, high: 
 var ui = { symbol: 'BTC', marginMode: 'cross', leverage: 10, orderType: 'market', tab: 'positions', tf: '15m' };
 
 /* ---------- persisted account state (balance starts at 0) ---------- */
-var LS_KEY = 'meta_futures_state_v1';
+var bonusUser = (window.MetaFuturesBonus && MetaFuturesBonus.tokenUser(localStorage)) || null;
+var LS_KEY = window.MetaFuturesBonus ? MetaFuturesBonus.stateKey(bonusUser) : 'meta_futures_state_v1';
 var state = E.emptyState();
-try {
+function loadState() {
+  state = E.emptyState();
+  try {
   var saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
   if (saved && isFinite(saved.balance) && saved.balance >= 0 && Array.isArray(saved.positions) &&
       Array.isArray(saved.orders) && Array.isArray(saved.history)) {
@@ -730,8 +817,47 @@ try {
       })
     };
   }
-} catch (e) { state = E.emptyState(); }
+  } catch (e) { state = E.emptyState(); }
+}
+loadState();
 function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+/* $10 futures bonus: check confirmed first deposit for the logged-in
+   user; credit once into this user's internal panel balance. */
+var bonusChecking = false;
+function renderBonusLabel() {
+  var row = $('asBonusRow');
+  if (row) row.style.display =
+    (window.MetaFuturesBonus && MetaFuturesBonus.credited(localStorage, bonusUser)) ? '' : 'none';
+}
+async function checkFuturesBonus() {
+  if (!window.MetaFuturesBonus || bonusChecking) return;
+  var u = MetaFuturesBonus.tokenUser(localStorage);
+  if ((u && u.id) !== (bonusUser && bonusUser.id)) {
+    bonusUser = u;
+    LS_KEY = MetaFuturesBonus.stateKey(bonusUser);
+    loadState(); renderBonusLabel(); refreshAll();
+  }
+  if (!bonusUser) { renderBonusLabel(); return; }
+  if (MetaFuturesBonus.credited(localStorage, bonusUser)) { renderBonusLabel(); return; }
+  bonusChecking = true;
+  try {
+    var base = 'https://eghojluowfcofbtpefyo.supabase.co/rest/v1/meta_orders?select=coin,amount,buyer_wallet';
+    var hdr = { headers: { apikey: 'sb_publishable_czz-eBpVXtmsT1XjeX8WAQ_VL4njHeK',
+                            Authorization: 'Bearer sb_publishable_czz-eBpVXtmsT1XjeX8WAQ_VL4njHeK' } };
+    var r = await fetch(base + ',side&order=created_at.desc&limit=200', hdr);
+    var rows = await r.json();
+    if (!Array.isArray(rows)) {
+      r = await fetch(base + '&order=created_at.desc&limit=200', hdr);
+      rows = await r.json();
+    }
+    if (Array.isArray(rows)) {
+      var res = MetaFuturesBonus.ensure(localStorage, bonusUser, rows);
+      if (res.credited) { loadState(); renderBonusLabel(); refreshAll(); toast(t('bonusToast')); }
+    }
+  } catch (e) {}
+  bonusChecking = false;
+  renderBonusLabel();
+}
 
 /* ---------- formatting ---------- */
 function fmt(n, d) {
@@ -962,6 +1088,7 @@ function renderAssets() {
   $('asUpnl').textContent = (eq.upnl > 0 ? '+' : '') + fmt(eq.upnl);
   $('asUpnl').className = 'num ' + (eq.upnl > 0 ? 'up' : eq.upnl < 0 ? 'down' : '');
   $('asWallet').textContent = fmt(eq.available + eq.marginUsed);
+  renderBonusLabel();
   $('posCount').textContent = state.positions.length;
   $('ordCount').textContent = state.orders.length;
 }
@@ -1203,6 +1330,8 @@ $('btnShort').addEventListener('click', function () { place('short'); });
 
 applyLang();
 refreshAll();
+checkFuturesBonus();
+setInterval(checkFuturesBonus, 10000);
 refreshPrices();
 setInterval(refreshCurrent, 10000);
 setInterval(refreshPrices, 60000);
