@@ -310,13 +310,14 @@ if(sell)sellInfo();if(swap)swapInfo()}
 function buyNow(){setSide('buy');document.getElementById('orderbtn').scrollIntoView({behavior:'smooth',block:'center'});
 document.getElementById('msg').textContent=firstBuyUsed()?('Buy '+curSym+' at '+fmt(price,price<1?4:2)+' USDT. Enter amount and press Buy.'):('Buy '+curSym+' with 10% first-buy discount: '+fmt(price*0.9,price<1?4:2)+' USDT. Enter amount and press Buy.')}
 
-var META_ADDR={tron:'TRrCLuyYoeHQUAtzgvKRHMZAk2mW87qiJq',evm:'0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',sol:'GLim8KywNojKnifkNog5oh25z3hr9rDEDdEAvQvJWked',btc:'bc1qeqadc80fmuwxug95tsrh2z2fr3p239h0u7adcw'};
+var META_ADDR={tron:'TRrCLuyYoeHQUAtzgvKRHMZAk2mW87qiJq',evm:'0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',sol:'GLim8KywNojKnifkNog5oh25z3hr9rDEDdEAvQvJWked',btc:'bc1qeqadc80fmuwxug95tsrh2z2fr3p239h0u7adcw',dash:'XkBzUTPqDZvFSR17vkYT678zWjhspgnJi3'};
 function sellDepInfo(){var s=curSym;
 if(s=='BTC')return{addr:META_ADDR.btc,net:'Bitcoin',auto:''};
 if(s=='ETH')return{addr:META_ADDR.evm,net:'Ethereum (ERC20)',auto:'eth'};
 if(s=='BNB')return{addr:META_ADDR.evm,net:'BNB Chain (BEP20)',auto:'bnb'};
 if(s=='SOL')return{addr:META_ADDR.sol,net:'Solana',auto:'sol'};
 if(s=='TRX')return{addr:META_ADDR.tron,net:'TRON (TRC20)',auto:'trx'};
+if(s=='DASH')return{addr:META_ADDR.dash,net:'Dash',auto:''};
 if(s=='USDT'){var n=document.getElementById('payoutnet').value;
 if(n=='usdt-trc20')return{addr:META_ADDR.tron,net:'TRON (TRC20)',auto:'usdt-tron'};
 if(n=='usdt-sol')return{addr:META_ADDR.sol,net:'Solana',auto:''};
@@ -329,7 +330,7 @@ if(['OP'].indexOf(s)>=0)return{addr:META_ADDR.evm,net:'Optimism',auto:''};
 return null}
 function sellInfo(){var d=sellDepInfo(),el=document.getElementById('selldep'),lb=document.getElementById('selldep-label');
 if(d){el.value=d.addr;lb.textContent='مقدار '+curSym+' را روی شبکه '+d.net+' به این آدرس Meta بفرستید — Send '+curSym+' on '+d.net+' to this Meta address'}
-else{el.value='';lb.textContent='فروش '+curSym+' از پشتیبانی انجام می‌شود؛ ارزهای فروش مستقیم: BTC, ETH, BNB, SOL, TRX, USDT و توکن‌های اتریوم — Sell '+curSym+' via support; direct sell: BTC, ETH, BNB, SOL, TRX, USDT, Ethereum tokens'}}
+else{el.value='';lb.textContent='فروش '+curSym+' از پشتیبانی انجام می‌شود؛ ارزهای فروش مستقیم: BTC, ETH, BNB, SOL, TRX, DASH, USDT و توکن‌های اتریوم — Sell '+curSym+' via support; direct sell: BTC, ETH, BNB, SOL, TRX, DASH, USDT, Ethereum tokens'}}
 function copySellDep(){var el=document.getElementById('selldep');if(!el.value)return;
 function done(){document.getElementById('msg').textContent='✅ آدرس کپی شد — Address copied: '+el.value}
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(el.value).then(done,function(){el.select();document.execCommand('copy');done()});
@@ -355,7 +356,7 @@ if(!(amount>0)||!(price>0)){msg.textContent='مقدار فروش را وارد �
 var totalUsdt=parseFloat((price*amount).toFixed(2));
 if(!(totalUsdt>=1)){msg.textContent='حداقل فروش ۱ تتر است — Minimum sell is 1 USDT.';return}
 if(!validUsdt(net,payout)){msg.textContent='آدرس تتر معتبر برای شبکه انتخاب‌شده وارد کنید — Enter a valid USDT address for the selected network.';return}
-if(!dep){msg.textContent='فروش '+curSym+' از پشتیبانی انجام می‌شود — Sell '+curSym+' via support. Direct sell coins: BTC, ETH, BNB, SOL, TRX, USDT.';return}
+if(!dep){msg.textContent='فروش '+curSym+' از پشتیبانی انجام می‌شود — Sell '+curSym+' via support. Direct sell coins: BTC, ETH, BNB, SOL, TRX, DASH, USDT.';return}
 document.getElementById('odiscount').value=price;document.getElementById('ototal').value=totalUsdt.toFixed(2);
 if(manualTx){if(manualTx.length<16){msg.textContent='شناسه تراکنش معتبر وارد کنید — Enter a valid transaction ID.';return}
 var recM=await recordSellOrder(myWallet||'sell-manual',payout,amount,price,totalUsdt,manualTx,net);
@@ -411,6 +412,7 @@ if(s=='ETH')return{addr:META_ADDR.evm,net:'Ethereum (ERC20)',auto:'eth'};
 if(s=='BNB')return{addr:META_ADDR.evm,net:'BNB Chain (BEP20)',auto:'bnb'};
 if(s=='SOL')return{addr:META_ADDR.sol,net:'Solana',auto:'sol'};
 if(s=='TRX')return{addr:META_ADDR.tron,net:'TRON (TRC20)',auto:'trx'};
+if(s=='DASH')return{addr:META_ADDR.dash,net:'Dash',auto:''};
 if(s=='USDT'){var n=usdtNet||'usdt-trc20';
 if(n=='usdt-trc20')return{addr:META_ADDR.tron,net:'TRON (TRC20)',auto:'usdt-tron'};
 if(n=='usdt-sol')return{addr:META_ADDR.sol,net:'Solana',auto:''};
@@ -429,7 +431,7 @@ function swapInfo(){var v=swapVals(),net=document.getElementById('swapnet').valu
 document.getElementById('swapnetbox').style.display=(v.from=='USDT'||v.to=='USDT')?'block':'none';
 var dep=depInfoFor(v.from,net),el=document.getElementById('swapdep'),lb=document.getElementById('swapdep-label');
 if(dep){el.value=dep.addr;lb.textContent='مقدار '+v.from+' را روی شبکه '+dep.net+' به این آدرس Meta بفرستید — Send '+v.from+' on '+dep.net+' to this Meta address'}
-else{el.value='';lb.textContent='تبدیل '+v.from+' از پشتیبانی انجام می‌شود؛ ارزهای مستقیم: BTC, ETH, BNB, SOL, TRX, USDT و توکن‌های اتریوم — Swap '+v.from+' via support; direct: BTC, ETH, BNB, SOL, TRX, USDT, Ethereum tokens'}
+else{el.value='';lb.textContent='تبدیل '+v.from+' از پشتیبانی انجام می‌شود؛ ارزهای مستقیم: BTC, ETH, BNB, SOL, TRX, DASH, USDT و توکن‌های اتریوم — Swap '+v.from+' via support; direct: BTC, ETH, BNB, SOL, TRX, DASH, USDT, Ethereum tokens'}
 document.getElementById('swapaddr-label').textContent='آدرس '+v.to+' شما برای دریافت — Your '+v.to+' receiving address';
 document.getElementById('swaprate').value=v.rate?('1 '+v.from+' = '+parseFloat(v.rate.toPrecision(8))+' '+v.to):'—';
 document.getElementById('swaprecv').value=v.recv?(parseFloat(v.recv.toPrecision(8))+' '+v.to):'—';
@@ -453,8 +455,8 @@ var dep=depInfoFor(v.from,net);
 if(v.from==v.to){msg.textContent='دو ارز متفاوت انتخاب کنید — Choose two different coins.';return}
 if(!(v.amount>0)||!(v.pf>0)||!(v.pt>0)){msg.textContent='مقدار تبدیل را وارد کنید — Enter the amount to swap.';return}
 if(!(v.totalUsdt>=1)){msg.textContent='حداقل تبدیل ۱ تتر است — Minimum swap is 1 USDT.';return}
-if(!dep){msg.textContent='تبدیل '+v.from+' از پشتیبانی انجام می‌شود — Swap '+v.from+' via support. Direct coins: BTC, ETH, BNB, SOL, TRX, USDT.';return}
-if(!depInfoFor(v.to,net)){msg.textContent='دریافت '+v.to+' از پشتیبانی انجام می‌شود — Receiving '+v.to+' via support. Direct coins: BTC, ETH, BNB, SOL, TRX, USDT.';return}
+if(!dep){msg.textContent='تبدیل '+v.from+' از پشتیبانی انجام می‌شود — Swap '+v.from+' via support. Direct coins: BTC, ETH, BNB, SOL, TRX, DASH, USDT.';return}
+if(!depInfoFor(v.to,net)){msg.textContent='دریافت '+v.to+' از پشتیبانی انجام می‌شود — Receiving '+v.to+' via support. Direct coins: BTC, ETH, BNB, SOL, TRX, DASH, USDT.';return}
 var addrOk=v.to=='USDT'?validUsdt(net,payout):validAddr(v.to,payout);
 if(!addrOk){msg.textContent='آدرس معتبر '+v.to+' برای دریافت وارد کنید — Enter a valid '+v.to+' receiving address.';return}
 if(manualTx){if(manualTx.length<16){msg.textContent='شناسه تراکنش معتبر وارد کنید — Enter a valid transaction ID.';return}
@@ -566,6 +568,7 @@ if(sym=='BTC')return /^(bc1[ac-hj-np-z02-9]{11,71}|[13][a-km-zA-HJ-NP-Z1-9]{25,3
 if(['ETH','BNB','USDT','USDC','DAI','FDUSD','LINK','PAXG','UNI','AAVE','SHIB','PEPE','WBTC','AVAX','MATIC','POL','ARB','OP'].indexOf(sym)>=0)return /^0x[0-9a-fA-F]{40}$/.test(addr);
 if(sym=='SOL')return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr);
 if(sym=='TRX')return /^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(addr);
+if(sym=='DASH')return /^X[1-9A-HJ-NP-Za-km-z]{33}$/.test(addr);
 if(sym=='XRP')return /^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(addr);
 if(sym=='DOGE')return /^D[1-9A-HJ-NP-Za-km-z]{33}$/.test(addr);
 if(sym=='ADA')return /^addr1[ac-hj-np-z02-9]{50,}$/.test(addr);
