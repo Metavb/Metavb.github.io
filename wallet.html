@@ -298,22 +298,31 @@ body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;overflow-x:hidden}
 var iwUser=null,iwAvail={},iwBusy=false;
 
 /* CONFIG: master extended PUBLIC key (xpub) only — public, safe to share. Never put a seed/private key here. */
-var META_XPUB='';
+var META_XPUB='xpub6ChD1y4Ca7GyF7xDQXZC9F3dKdpEmMrUNRC3NtGRMJPfu8gfgt8vo3Sx7hNAWxFqFJ7XeVxWbomjJ7fLsqtdxfZjX7bzkavx8zray3z8tuc'; /* BTC account xpub m/84'/0'/0' — public only */
 function iwUserIndex(){if(!iwUser||!iwUser.id)return 0;return parseInt(String(iwUser.id).replace(/-/g,'').slice(0,7),16)%2000000000}
-function iwB58(bytes){var A='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz',n=0n;bytes.forEach(function(b){n=n*256n+BigInt(b)});var out='';while(n>0n){out=A[Number(n%58n)]+out;n/=58n}for(var i=0;i<bytes.length&&bytes[i]==0;i++)out='1'+out;return out}
+function iwBech32(h160){
+ var A='qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+ function polymod(vals){var chk=1,G=[0x3b6a57b2,0x26508e6d,0x1ea119fa,0x3d4233dd,0x2a1462b3];for(var i=0;i<vals.length;i++){var b=chk>>25;chk=((chk&0x1ffffff)<<5)^vals[i];for(var j=0;j<5;j++)if((b>>j)&1)chk^=G[j]}return chk}
+ var data=[0],acc=0,bits=0;
+ for(var i=0;i<h160.length;i++){acc=(acc<<8)|h160[i];bits+=8;while(bits>=5){bits-=5;data.push((acc>>bits)&31)}}
+ if(bits>0)data.push((acc<<(5-bits))&31);
+ var hrp=[3,3,0,2,3]; /* 'bc' expanded */
+ var pm=polymod(hrp.concat(data).concat([0,0,0,0,0,0]))^1;
+ var out='bc1';
+ for(var i=0;i<data.length;i++)out+=A[data[i]];
+ for(var i=0;i<6;i++)out+=A[(pm>>(5*(5-i)))&31];
+ return out}
 async function iwDerivedAddr(c,n){
- if(!META_XPUB||!iwUser)return null;
- if(!(c=='BTC'||c=='ETH'||c=='BNB'||(c=='USDT'&&(n=='ERC20'||n=='BEP20'))))return null;
+ /* BTC only: this xpub is the account key m/84'/0'/0' (native segwit).
+    Per-user address = path 0/<userIndex>, P2WPKH bech32. Other coins
+    return null and keep the shared address + user code. */
+ if(!META_XPUB||!iwUser||c!='BTC')return null;
  try{
   if(!window.ethers){await new Promise(function(res,rej){var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
-  var node=window.ethers.HDNodeWallet.fromExtendedKey(META_XPUB).deriveChild(iwUserIndex());
-  if(c!='BTC')return node.address;
+  var node=window.ethers.HDNodeWallet.fromExtendedKey(META_XPUB).deriveChild(0).deriveChild(iwUserIndex());
   var pub=window.ethers.getBytes(node.publicKey);
   var h160=window.ethers.getBytes(window.ethers.ripemd160(window.ethers.sha256(pub)));
-  var payload=new Uint8Array(21);payload[0]=0;payload.set(h160,1);
-  var chk=window.ethers.getBytes(window.ethers.sha256(window.ethers.sha256(payload))).slice(0,4);
-  var full=new Uint8Array(25);full.set(payload);full.set(chk,21);
-  return iwB58(full);
+  return iwBech32(h160);
  }catch(e){return null}}
 function iwNets(c){return c=='USDT'?['TRC20','ERC20','BEP20','Solana']:{BTC:['Bitcoin'],ETH:['ERC20'],BNB:['BEP20'],SOL:['Solana'],TRX:['TRC20']}[c]}
 function iwAddr(c,n){if(c=='BTC')return META_ADDR.btc;if(c=='SOL'||n=='Solana')return META_ADDR.sol;if(c=='TRX'||n=='TRC20')return META_ADDR.tron;return META_ADDR.evm}
@@ -369,7 +378,7 @@ async function iwLoad(){if(!iwUser)return;var rows=[];
  document.getElementById('iwhistory').innerHTML=rows.length?rows.slice(0,20).map(function(o){return '<p>'+esc(o.coin||o.side||'')+' — '+esc(o.amount||'')+' — '+esc(String(o.created_at||'').slice(0,10))+(o.txid?' — '+esc(String(o.txid).slice(0,24)):'')+'</p>'}).join(''):'—'}
 async function iwInit(){try{var r=await getSB().auth.getSession();var u=r.data.session&&r.data.session.user;
  if(u&&(!iwUser||iwUser.id!=u.id)){iwUser=u;document.getElementById('iwgate').style.display='none';document.getElementById('iwpanel').style.display='block';
-  document.getElementById('iwuser').textContent=u.email;document.getElementById('iwcode').textContent='کیف پول اختصاصی شما — کد: '+iwCode();document.getElementById('iwaddrnote').textContent=META_XPUB?'آدرس واریز اختصاصی شما در بخش واریز نمایش داده می‌شود.':'آدرس واریز با کد اختصاصی شما ثبت می‌شود.';iwDepAddr();iwLoad()}
+  document.getElementById('iwuser').textContent=u.email;document.getElementById('iwcode').textContent='کیف پول اختصاصی شما — کد: '+iwCode();document.getElementById('iwaddrnote').textContent='آدرس واریز بیت‌کوین شما اختصاصی است؛ بقیه ارزها با آدرس مشترک و کد اختصاصی شما ثبت می‌شوند. — Your BTC deposit address is unique to you; other coins use the shared address with your code.';iwDepAddr();iwLoad()}
  else if(!u&&iwUser){iwUser=null;document.getElementById('iwgate').style.display='block';document.getElementById('iwpanel').style.display='none'}}catch(e){}}
 document.addEventListener('DOMContentLoaded',function(){iwDepNet();iwWdNet();iwInit();setInterval(iwInit,3000)});
 </script>
