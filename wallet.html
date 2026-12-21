@@ -96,7 +96,26 @@ body{padding-bottom:86px}
 body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;overflow-x:hidden}
 @media(max-width:1000px){header{display:none}input,select{font-size:16px!important}}
 @media(min-width:1001px){.bottomnav{display:none}body{padding-bottom:0}}
-</style><style>@media(min-width:1001px){#apphome{display:none!important}}#internalwallet .iwactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#internalwallet .iwactions .btn{flex:1;min-width:96px;padding:12px}#iwtotalbalance{font-size:30px;font-weight:800;color:#e9d5ff}.iwbalrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}.iwbalrow>div{flex:1;min-width:140px}</style></head><body>
+</style><style>@media(min-width:1001px){#apphome{display:none!important}}#internalwallet .iwactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#internalwallet .iwactions .btn{flex:1;min-width:96px;padding:12px}#iwtotalbalance{font-size:30px;font-weight:800;color:#e9d5ff}.iwbalrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}.iwbalrow>div{flex:1;min-width:140px}</style>
+<style id="meta-polish-2121">
+/* Tabdeal-parity polish 2026-12-21: layout only, Meta black-purple kept */
+@media(max-width:1000px){.hero,#discstrip{display:none!important}body{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}}
+.apphead{padding:10px 14px!important;gap:8px!important}.apphead .logo{font-size:24px}
+.apphead .icons{gap:4px!important}.apphead .icons button{min-width:40px;min-height:40px}
+.appbanner{font-size:13.5px!important;padding:12px 14px!important;line-height:1.6;border-radius:14px}
+#metaPriceNotice{bottom:calc(140px + env(safe-area-inset-bottom))!important}
+.favstar{min-width:40px!important;min-height:40px!important}
+.pairrow,.pricecard,td{min-width:0}.pairrow .pn,.pricecard .pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td,th{font-variant-numeric:tabular-nums}
+.chips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.modalx .box{max-height:88dvh!important}
+@media(max-width:760px){table{min-width:560px}td,th{font-size:13px;white-space:nowrap}}
+@media(min-width:1001px){.bottomnav{display:none!important}}
+@media(max-width:380px){.bottomnav .b100{display:none!important}.pricecard .pp{font-size:17px}}
+.iwactions .btn{min-width:0!important;flex:1}.iwbalrow>div{min-width:0!important}
+@media(max-width:640px){#iwtotalbalance{font-size:24px!important}}
+</style>
+</head><body>
 <header><div style="position:relative"><button class="btn" id="langbtn" onclick="toggleLang()">🌐 EN ▾</button>
 <div id="langmenu" style="display:none;position:absolute;top:44px;left:0;background:#14092a;border:1px solid #7c3aed;border-radius:10px;padding:6px;z-index:20;min-width:150px">
 <button class="btn" style="display:block;width:100%;margin:2px 0" onclick="setLang('en')">English</button>
@@ -114,11 +133,11 @@ body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;overflow-x:hidden}
 <div class="icongrid">
 <button onclick="openDeposit()"><span class="ic">⬇️</span>واریز</button>
 <a href="futures.html?mode=classic"><span class="ic">👥</span>اهرم کلاسیک</a>
-<button onclick="buyNow()"><span class="ic">🔄</span>خرید آسان</button><button onclick="sellNow()"><span class="ic">💸</span>فروش آسان</button>
+<button onclick="buyNow()"><span class="ic">🔄</span>خرید آسان</button>
 <button onclick="openWheel()"><span class="ic">🎡</span>گردونه شانس</button>
 <button onclick="openStaking()"><span class="ic">📈</span>درآمد ثابت</button>
 <a href="futures.html?mode=easy"><span class="ic">☄️</span>اهرم آسان <span class="badge100">100x</span></a>
-<a href="futures.html?mode=pro"><span class="ic">🚀</span>اهرم حرفه‌ای <span class="badge100">100x</span></a>
+<a href="futures.html?mode=pro"><span class="ic">🚀</span>اهرم حرفه‌ای</a>
 <button onclick="document.getElementById('tools').scrollIntoView()"><span class="ic">•••</span>بیشتر</button>
 </div>
 <div class="pricecards">
@@ -440,7 +459,7 @@ function favStar(s){var on=isFav(s),lbl=MT({fa:'علاقه‌مندی‌ها',en
 var pairFavOnly=false;
 function setPairFav(v,el){pairFavOnly=!!v;document.querySelectorAll('#pairfavtabs .chip').forEach(function(c){c.classList.remove('on')});if(el)el.classList.add('on');renderPairs()}
 function renderPairs(){var rows=pairData.filter(pairMatch);if(pairFavOnly)rows=rows.filter(function(p){return isFav(p[2])});document.getElementById('pairs').innerHTML=rows.length?rows.map(function(p,i){return '<div class="pairrow'+(p[2]==curSym?' active':'')+'" onclick="selectCoin(\''+(p[2]||p[0].split('/')[0])+'\','+p[1]+')"><span>'+favStar(p[2])+' '+p[0]+' <span class="muted">'+esc(p[5]||'')+'</span></span><span>'+fmt(p[1],p[1]<10?3:2)+'</span></div>'}).join(''):'<p class="muted" style="padding:8px">'+MT({fa:'هنوز علاقه‌مندی ندارید؛ روی ستاره کنار ارز بزنید.',en:'No favorites yet; tap the star next to a coin.',ru:'Пока нет избранного; нажмите звезду рядом с монетой.',ar:'لا توجد مفضلة بعد؛ اضغط النجمة بجانب العملة.'})+'</p>'}
-function renderBook(){var a='',b='';for(var i=8;i>=1;i--){var p=price+i*7.5;a+='<div class="bookrow"><span class="ask">'+fmt(p,2)+'</span><span>'+(Math.random()*1.8).toFixed(4)+'</span><span class="muted">'+fmt(p*Math.random()*1.8,0)+'</span></div>'}
+function renderBook(){var a='',b='';for(var i=8;i>=1;i--){var p=price*(1+i*0.0005);a+='<div class="bookrow"><span class="ask">'+fmt(p,2)+'</span><span>'+(Math.random()*1.8).toFixed(4)+'</span><span class="muted">'+fmt(p*Math.random()*1.8,0)+'</span></div>'}
 for(var j=1;j<=8;j++){var q=price-j*7.5;b+='<div class="bookrow"><span class="bid">'+fmt(q,2)+'</span><span>'+(Math.random()*1.8).toFixed(4)+'</span><span class="muted">'+fmt(q*Math.random()*1.8,0)+'</span></div>'}
 document.getElementById('asks').innerHTML=a;document.getElementById('bids').innerHTML=b;document.getElementById('midprice').textContent=fmt(price,2)}
 function seed(){candles=[];var p=price*0.995;for(var i=0;i<72;i++){var o=p,c=o+(Math.random()-0.46)*price*0.0016;candles.push({o:o,c:c,h:Math.max(o,c)+Math.random()*price*0.0005,l:Math.min(o,c)-Math.random()*price*0.0005});p=c}}
@@ -453,7 +472,7 @@ candles.forEach(function(c,i){var cx=i*bw+bw/2,y=function(v){return H-(v-lo)/(hi
 x.beginPath();x.moveTo(cx,y(c.h));x.lineTo(cx,y(c.l));x.stroke();var t=y(Math.max(c.o,c.c)),bt=y(Math.min(c.o,c.c));x.fillRect(i*bw+2,t,Math.max(3,bw-4),Math.max(2,bt-t))});
 var ly=H-(price-lo)/(hi-lo)*H;x.strokeStyle='#c084fc';x.setLineDash([5,5]);x.beginPath();x.moveTo(0,ly);x.lineTo(W,ly);x.stroke();x.setLineDash([])}
 function total(){var p=price,a=parseFloat(document.getElementById('oamount').value)||0;if(side=='swap'&&document.getElementById('swapfrom')){var v=swapInfo();p=v.pf||price;document.getElementById('oprice').value=p;document.getElementById('odiscount').value=p;document.getElementById('ototal').value=(p*a).toFixed(2);return}var dp=side=='buy'?discUnit(p,a):p;document.getElementById('oprice').value=p;document.getElementById('odiscount').value=dp;document.getElementById('ototal').value=(side=='buy'?discTotal(p*a):p*a).toFixed(2)}
-function pct(n){if(price>0)document.getElementById('oamount').value=parseFloat(((1000*n/100)/price).toPrecision(6));total()}
+function pct(n){var base=(window.iwAvail&&iwAvail.USDT>0)?iwAvail.USDT:1000;if(price>0)document.getElementById('oamount').value=parseFloat(((base*n/100)/price).toPrecision(6));total()}
 function setSide(s){side=s;total();document.getElementById('buytab').classList.toggle('active',s=='buy');document.getElementById('selltab').classList.toggle('active',s=='sell');document.getElementById('swaptab').classList.toggle('active',s=='swap');
 var b=document.getElementById('orderbtn');b.textContent=s=='swap'?MT({fa:'تبدیل',en:'Swap',ru:'Обмен',ar:'تبديل'}):(MT(s=='buy'?{fa:'خرید',en:'Buy',ru:'Купить',ar:'شراء'}:{fa:'فروش',en:'Sell',ru:'Продать',ar:'بيع'})+' '+(window.curSym||'BTC'));b.style.background=s=='buy'?'#16a34a':(s=='sell'?'#e11d48':'#7c3aed');
 var sell=s=='sell',swap=s=='swap';
@@ -1024,7 +1043,7 @@ setInterval(function(){var p=pairData.find(function(x){return x[2]==curSym});if(
 document.addEventListener('DOMContentLoaded',async function(){try{var sb=getSB();if(sb){var r=await sb.auth.getSession();
  if(window.metaRenderAuth)window.metaRenderAuth(r&&r.data&&r.data.session?r.data.session.user:null)}}catch(e){}});
 })();
-</script><nav class="bottomnav"><a href="index.html"><span class="ic">🏠</span>خانه</a><a class="" href="markets.html"><span class="ic">📊</span>بازارها</a><a class="center" href="trade.html"><span class="ic">⇅</span>معامله</a><a class="" href="futures.html"><span class="ic">🚀</span>اهرم حرفه‌ای <span class="badge100">100x</span></a><a class="on" href="wallet.html"><span class="ic">👛</span>کیف پول</a></nav><script>document.addEventListener('DOMContentLoaded',()=>{let KEEP=['apphome','internalwallet','tools','calc'];document.querySelectorAll('section').forEach(s=>{if(!KEEP.includes(s.id))s.style.display='none'});document.querySelectorAll('.hero,.ticker,.layout,#bottombtns').forEach(e=>e.style.display='none');let ah=document.getElementById('apphome');if(ah)ah.querySelectorAll(':scope > *:not(.apphead)').forEach(e=>e.style.display='none');let o=document.getElementById('ordersbox');if(o)o.style.display='block';})</script>
+</script><nav class="bottomnav"><a href="index.html"><span class="ic">🏠</span>خانه</a><a class="" href="markets.html"><span class="ic">📊</span>بازارها</a><a class="center" href="trade.html"><span class="ic">⇅</span>معامله</a><a class="" href="futures.html"><span class="ic">🚀</span>اهرم حرفه‌ای</a><a class="on" href="wallet.html"><span class="ic">👛</span>کیف پول</a></nav><script>document.addEventListener('DOMContentLoaded',()=>{let KEEP=['apphome','internalwallet','tools','calc'];document.querySelectorAll('section').forEach(s=>{if(!KEEP.includes(s.id))s.style.display='none'});document.querySelectorAll('.hero,.ticker,.layout,#bottombtns').forEach(e=>e.style.display='none');let ah=document.getElementById('apphome');if(ah)ah.querySelectorAll(':scope > *:not(.apphead)').forEach(e=>e.style.display='none');let o=document.getElementById('ordersbox');if(o)o.style.display='block';})</script>
 <style>#metalangwrap{position:relative;display:inline-flex}.metalangbtn{background:#1c0f33;border:1px solid #7c3aed;color:#e9d5ff;border-radius:9px;padding:6px 10px;font-size:13px;cursor:pointer;white-space:nowrap}#metalangmenu{position:absolute;top:40px;inset-inline-end:0;background:#14092a;border:1px solid #7c3aed;border-radius:10px;padding:6px;z-index:200;min-width:150px;display:none;box-shadow:0 10px 30px #000c}#metalangmenu button{display:block;width:100%;margin:2px 0;background:transparent;border:1px solid #3b1d63;color:#e9d5ff;border-radius:8px;padding:9px;cursor:pointer;text-align:start}#metalangmenu button:hover{background:#2a1052}</style>
 <script>
 (function(){
@@ -1395,4 +1414,4 @@ window.addEventListener('focus',function(){window.metaCheckAuth()});
 })();
 </script>
 <!-- /meta-auth-assistant-fix -->
-</body></html>
+<script>/*metaTglFix*/document.addEventListener('click',function(e){if(e.target&&e.target.id=='tglTether'){e.target.classList.toggle('on')}});</script><script>/*metaRecovery*/(function(){function hook(){try{var sb=getSB&&getSB();if(!sb||!sb.auth)return;sb.auth.onAuthStateChange(function(ev){if(ev=='PASSWORD_RECOVERY'){var np=prompt('رمز جدید / New password');if(np&&np.length>=6){sb.auth.updateUser({password:np}).then(function(r){alert(r.error?r.error.message:'رمز تغییر کرد / Password updated')})}}})}catch(e){}}setTimeout(hook,1500)})();</script><script>/*metaAssetSync*/setInterval(function(){try{if(typeof iwTotalUsd!=='undefined'){localStorage.setItem('meta-asset-usd',String((iwTotalUsd||0)+(iwPendingUsd||0)));if(typeof renderAsset=='function')renderAsset()}}catch(e){}},5000);</script></body></html>

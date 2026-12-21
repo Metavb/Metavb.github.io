@@ -145,6 +145,25 @@ body{padding-bottom:86px}
 .wheel{width:230px;height:230px;border-radius:50%;margin:14px auto;border:8px solid #7c3aed;background:conic-gradient(#7c3aed 0 60deg,#2a1052 60deg 120deg,#a855f7 120deg 180deg,#160a2e 180deg 240deg,#c026d3 240deg 300deg,#2a1052 300deg 360deg);display:flex;align-items:center;justify-content:center;font-size:34px;transition:transform 3.2s cubic-bezier(.15,.9,.25,1)}
 @media(max-width:640px){.pricecards{grid-template-columns:1fr 1fr}.assetcard .amt{font-size:24px}}
 .nokyc{display:inline-block;vertical-align:middle;margin-inline-start:8px;padding:2px 8px;border:1px solid #a855f7;border-radius:999px;font-size:11px;font-weight:700;color:#e9d5ff;-webkit-text-fill-color:#e9d5ff;background:rgba(124,58,237,.25);letter-spacing:0}</style>
+
+<style id="meta-polish-2121">
+/* Tabdeal-parity polish 2026-12-21: layout only, Meta black-purple kept */
+@media(max-width:1000px){.hero,#discstrip{display:none!important}body{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}}
+.apphead{padding:10px 14px!important;gap:8px!important}.apphead .logo{font-size:24px}
+.apphead .icons{gap:4px!important}.apphead .icons button{min-width:40px;min-height:40px}
+.appbanner{font-size:13.5px!important;padding:12px 14px!important;line-height:1.6;border-radius:14px}
+#metaPriceNotice{bottom:calc(140px + env(safe-area-inset-bottom))!important}
+.favstar{min-width:40px!important;min-height:40px!important}
+.pairrow,.pricecard,td{min-width:0}.pairrow .pn,.pricecard .pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td,th{font-variant-numeric:tabular-nums}
+.chips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.modalx .box{max-height:88dvh!important}
+@media(max-width:760px){table{min-width:560px}td,th{font-size:13px;white-space:nowrap}}
+@media(min-width:1001px){.bottomnav{display:none!important}}
+@media(max-width:380px){.bottomnav .b100{display:none!important}.pricecard .pp{font-size:17px}}
+.iwactions .btn{min-width:0!important;flex:1}.iwbalrow>div{min-width:0!important}
+@media(max-width:640px){#iwtotalbalance{font-size:24px!important}}
+</style>
 </head>
 <body>
 <header>
@@ -416,6 +435,7 @@ var MetaFuturesEngine = (function () {
     if (!(qty > 0) || !isFinite(qty) || !(orderPrice > 0) || !isFinite(orderPrice))
       return { ok: false, error: 'invalid_amount' };
     if (!validTpSl(req.side, orderPrice, req.tp, req.sl)) return { ok: false, error: 'invalid_tpsl' };
+    if (+req.sl > 0) { var _liq = liquidationPrice(req.side, orderPrice, lev); if ((req.side==='long' && +req.sl <= _liq) || (req.side==='short' && +req.sl >= _liq)) return { ok: false, error: 'invalid_tpsl' }; }
     var triggered = type === 'market' ||
       (mark > 0 && isFinite(mark) && orderTriggered({ type: type, side: req.side, price: orderPrice }, mark));
     /* A marketable limit / already-triggered stop fills at the current mark,
@@ -600,7 +620,7 @@ tpSlInvalid:'حد سود/حد ضرر را در سمت درست قیمت وارد
 en:{spot:'Spot',futures:'Futures',markets:'Markets',buySpot:'Buy Spot',discount:'🎁 <b>10% off</b> your first spot buy',
 chg24:'24h Change',high24:'24h High',low24:'24h Low',vol24:'24h Volume',funding:'Funding Rate',markPrice:'Mark Price',
 pairsTitle:'Futures Pairs',searchPh:'Search coin…',pair:'Pair',price:'Price',assets:'Assets',equity:'Total Equity (USDT)',
-available:'Available',marginUsed:'Margin Used',upnl:'Unrealized PnL',walletBal:'Wallet Balance',positions:'Positions',
+available:'Available',marginUsed:'Margin Used',upnl:'Unrealized PnL',walletBal:'Wallet Balance <span style="font-size:11px;opacity:.75">· موجودی داخلی پنل — بدون واریز</span>',positions:'Positions',
 openOrders:'Open Orders',history:'Order History',orderBook:'Order Book',recentTrades:'Recent Trades',priceUsdt:'Price (USDT)',
 amount:'Amount',total:'Total',time:'Time',cross:'Cross',isolated:'Isolated',leverage:'Leverage',market:'Market',limit:'Limit',stop:'Stop',
 limitPrice:'Order Price',stopPrice:'Trigger Price',tpsl:'Take Profit / Stop Loss (TP/SL)',tp:'Take Profit (TP)',sl:'Stop Loss (SL)',
