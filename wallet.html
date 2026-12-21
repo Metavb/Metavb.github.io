@@ -412,7 +412,7 @@ function iwAddr(c,n){if(c=='BTC')return META_ADDR.btc;if(c=='SOL'||n=='Solana')r
 function iwFill(id,c){var el=document.getElementById(id);el.innerHTML=iwNets(c).map(function(n){return '<option>'+n+'</option>'}).join('')}
 function iwDepNet(){iwFill('depnet',document.getElementById('depcoin').value);iwDepAddr()}
 function iwWdNet(){iwFill('wdnet',document.getElementById('wdcoin').value)}
-async function iwDepAddr(){var c=document.getElementById('depcoin').value,n=document.getElementById('depnet').value;var d=await iwDerivedAddr(c,n);document.getElementById('depaddr').textContent=d||iwAddr(c,n)}
+async function iwDepAddr(){var c=document.getElementById('depcoin').value,n=document.getElementById('depnet').value;document.getElementById('depaddr').textContent=iwAddr(c,n);var d=await iwDerivedAddr(c,n);if(d&&document.getElementById('depcoin').value==c&&document.getElementById('depnet').value==n)document.getElementById('depaddr').textContent=d}
 function iwScroll(id){var e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
 function iwCopy(){var a=document.getElementById('depaddr').textContent;if(!a)return;
 function done(){document.getElementById('depmsg').textContent=MT({fa:'✅ آدرس کپی شد.',en:'✅ Address copied.',ru:'✅ Адрес скопирован.',ar:'✅ تم نسخ العنوان.'})}
@@ -1108,8 +1108,21 @@ function renderEye(){let b=document.getElementById('eyebtn');if(!b)return;b.text
 function toggleEye(){assetHidden=!assetHidden;renderEye();renderAsset()}
 function showNotifs(){alert(MT({fa:'اعلان تازه‌ای ندارید. تخفیف ۱۰٪ خرید اول فعال است.',en:'No new notifications. Your 10% first-buy discount is active.',ru:'Новых уведомлений нет. Скидка 10% на первую покупку активна.',ar:'لا إشعارات جديدة. خصم 10٪ على أول شراء مفعّل.'}))}
 function closeModalX(id){document.getElementById(id).style.display='none'}
-function openDeposit(){let a=[['USDT — TRON (TRC20) / TRX','TRrCLuyYoeHQUAtzgvKRHMZAk2mW87qiJq'],['USDT — Ethereum (ERC20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['USDT — BNB Chain (BEP20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['USDT — Polygon','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['USDT — Base','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['USDC — Ethereum (ERC20) / BNB Chain (BEP20) / Polygon / Base','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['ETH — Ethereum (ERC20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['ETH — Base','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['ETH — Arbitrum One','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['ETH — Optimism','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['POL (Polygon)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['BNB — BNB Chain (BEP20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['SOL (Solana)','GLim8KywNojKnifkNog5oh25z3hr9rDEDdEAvQvJWked'],['BTC (Bitcoin)','bc1qeqadc80fmuwxug95tsrh2z2fr3p239h0u7adcw'],['DOGE (Dogecoin)','DLzdgCZgo7PoqdcyXhoM6WQMZKBqcH8nRc'],['ADA (Cardano)','addr1q82meada0t6ym864j96ypajhd4kyz0dlm4k6djnv9jn26t0pljgsmgk33gy93gxjs90ujmhak7nurrxp9746x3krw25s96vpny'],['LTC (Litecoin)','ltc1qyc4n3mrl53q40d94qan2s8zume0zh7cmhyvh4w'],['SUI (Sui)','0xdb32f7c313c8d6a840bf58c3cb6c663a8b6dac2613bae2cb5ba8aabca7d665d9']];
-document.getElementById('depositaddrs').innerHTML='<p class="netwarn">'+MT({fa:'⚠️ شبکه را دقیق انتخاب کنید؛ ارسال روی شبکه اشتباه باعث از دست رفتن دارایی می‌شود. کارمزد شبکه با فرستنده است.',en:'⚠️ Choose the network exactly; sending on the wrong network will lose the funds. Network fee is paid by the sender.',ru:'⚠️ Выбирайте сеть точно; отправка в неверной сети приведёт к потере средств. Комиссию сети платит отправитель.',ar:'⚠️ اختر الشبكة بدقة؛ الإرسال على شبكة خاطئة يؤدي إلى فقدان الأموال. رسوم الشبكة على المرسل.'})+'</p>'+a.map(x=>'<div class="addrrow"><span><b>'+x[0]+'</b><br>'+x[1]+'</span><button class="btn" onclick="copyAddr(\''+x[1]+'\',this)">'+MT({fa:'کپی',en:'Copy',ru:'Копировать',ar:'نسخ'})+'</button></div>').join('');
+var DEPMODAL_COINS=['USDT','BTC','ETH','BNB','SOL','TRX','DASH','DOGE','ADA','POL','USDC','LTC','SUI'];
+function depModalNets(c){return {USDT:['TRC20','ERC20','BEP20','Polygon','Base'],ETH:['ERC20','Base','Arbitrum','Optimism'],USDC:['ERC20','BEP20','Polygon','Base'],BTC:['Bitcoin'],BNB:['BEP20'],SOL:['Solana'],TRX:['TRC20'],DASH:['Dash'],DOGE:['Dogecoin'],ADA:['Cardano'],POL:['Polygon'],LTC:['Litecoin'],SUI:['Sui']}[c]||['Ethereum']}
+function depModalAddrFor(c,n){if(c=='BTC')return META_ADDR.btc;if(c=='SOL'||n=='Solana')return META_ADDR.sol;if(c=='TRX'||n=='TRC20')return META_ADDR.tron;if(c=='DASH')return META_ADDR.dash;if(c=='DOGE')return META_ADDR.doge;if(c=='ADA')return META_ADDR.ada;if(c=='LTC')return META_ADDR.ltc;if(c=='SUI')return META_ADDR.sui;return META_ADDR.evm}
+function depModalAddr(){var c=document.getElementById('depmodalcoin').value,n=document.getElementById('depmodalnet').value;var a=depModalAddrFor(c,n);var el=document.getElementById('depmodaladdr');if(el)el.textContent=a;var b=document.getElementById('depmodalcopy');if(b)b.textContent=MT({fa:'کپی آدرس',en:'Copy address',ru:'Копировать адрес',ar:'نسخ العنوان'});return a}
+function depModalNet(){var c=document.getElementById('depmodalcoin').value;var sel=document.getElementById('depmodalnet');sel.innerHTML=depModalNets(c).map(function(n){return '<option>'+n+'</option>'}).join('');depModalAddr()}
+function openDeposit(coin){var sel=(coin&&DEPMODAL_COINS.indexOf(coin)>=0)?coin:((typeof curSym!=='undefined'&&DEPMODAL_COINS.indexOf(curSym)>=0)?curSym:'USDT');
+var st='width:100%;padding:13px;border-radius:12px;border:1px solid #4a3f10;background:#141210;color:#fff;font-size:16px;margin:6px 0 12px';
+document.getElementById('depositaddrs').innerHTML=
+'<label>'+MT({fa:'ارز',en:'Coin',ru:'Монета',ar:'العملة'})+'</label><select id="depmodalcoin" style="'+st+'" onchange="depModalNet()">'+DEPMODAL_COINS.map(function(c){return '<option'+(c==sel?' selected':'')+'>'+c+'</option>'}).join('')+'</select>'+
+'<label>'+MT({fa:'شبکه',en:'Network',ru:'Сеть',ar:'الشبكة'})+'</label><select id="depmodalnet" style="'+st+'" onchange="depModalAddr()"></select>'+
+'<p style="margin:4px 0">'+MT({fa:'آدرس واریز Meta:',en:'Meta deposit address:',ru:'Адрес пополнения Meta:',ar:'عنوان إيداع Meta:'})+'</p>'+
+'<p id="depmodaladdr" dir="ltr" style="word-break:break-all;background:#141210;border:1px solid #4a3f10;border-radius:12px;padding:14px;font-size:15px;line-height:1.7;text-align:left"></p>'+
+'<button class="btn primary" id="depmodalcopy" style="width:100%;padding:14px;font-size:16px" onclick="copyAddr(document.getElementById(\'depmodaladdr\').textContent,this)">'+MT({fa:'کپی آدرس',en:'Copy address',ru:'Копировать адрес',ar:'نسخ العنوان'})+'</button>'+
+'<p class="netwarn" style="margin-top:12px">'+MT({fa:'⚠️ فقط روی همین شبکه بفرستید؛ شبکه اشتباه = از دست رفتن دارایی. کارمزد شبکه با فرستنده است.',en:'⚠️ Send only on this network; wrong network = lost funds. Network fee is paid by the sender.',ru:'⚠️ Отправляйте только в этой сети; неверная сеть = потеря средств. Комиссию платит отправитель.',ar:'⚠️ أرسل على هذه الشبكة فقط؛ الشبكة الخاطئة = فقدان الأموال. رسوم الشبكة على المرسل.'})+'</p>';
+depModalNet();
 document.getElementById('depositmodal').style.display='flex'}
 function openWheel(){document.getElementById('wheelmodal').style.display='flex'}
 let wheelDeg=0,wheelSpinning=false;
@@ -1627,4 +1640,51 @@ refresh();setInterval(refresh,800);
 <div class="iwsheetgrid"><div><span id="iwsheetavlbl">موجودی در دسترس</span><b id="iwsheetavail"></b></div><div><span id="iwsheetpendlbl">در معامله یا برداشت</span><b id="iwsheetpend"></b></div></div>
 <div class="iwsheetbtns"><button id="iwsheetdep" onclick="iwSheetAction('deposit')">واریز ↓</button><button id="iwsheetwd" onclick="iwSheetAction('withdraw')">برداشت ↑</button></div>
 <button class="iwsheettrade" id="iwsheettrade" onclick="iwSheetAction('trade')">خرید و فروش</button>
-<div id="iwsheetform"></div></div></div></body></html>
+<div id="iwsheetform"></div></div></div><script id="meta-coin-sheet-js">
+/* Coin sheet (wallet): defines iwCoinActions/iwSheetAction/iwSheetClose.
+   These were referenced by buttons but never defined, so deposit/withdraw
+   from the wallet top bar, asset rows and coin sheet did nothing. */
+var iwSheetCoin='USDT',iwMovedCard=null,iwCardHome=null;
+function iwSheetRestore(){if(iwMovedCard&&iwCardHome&&iwCardHome.parentNode){iwCardHome.parentNode.insertBefore(iwMovedCard,iwCardHome)}iwMovedCard=null;var f=document.getElementById('iwsheetform');if(f)f.innerHTML=''}
+function iwSheetTexts(){var t=document.getElementById('iwsheettitle');if(!t)return;
+ t.textContent=MT({fa:'موجودی کل',en:'Total balance',ru:'Общий баланс',ar:'الرصيد الإجمالي'});
+ document.getElementById('iwsheetavlbl').textContent=MT({fa:'موجودی در دسترس',en:'Available',ru:'Доступно',ar:'المتاح'});
+ document.getElementById('iwsheetpendlbl').textContent=MT({fa:'در معامله یا برداشت',en:'In trade or withdrawal',ru:'В сделке или выводе',ar:'في التداول أو السحب'});
+ document.getElementById('iwsheetdep').textContent=MT({fa:'واریز ↓',en:'Deposit ↓',ru:'Пополнение ↓',ar:'إيداع ↓'});
+ document.getElementById('iwsheetwd').textContent=MT({fa:'برداشت ↑',en:'Withdraw ↑',ru:'Вывод ↑',ar:'سحب ↑'});
+ document.getElementById('iwsheettrade').textContent=MT({fa:'خرید و فروش',en:'Buy & Sell',ru:'Купить и продать',ar:'شراء وبيع'});
+ iwSheetRender()}
+function iwSheetRender(){var c=iwSheetCoin;var meta=(typeof IW_META!=='undefined'&&IW_META[c])||{g:c.slice(0,1),bg:'#8c6a1d'};
+ var v=Math.max(0,(typeof iwAvail!=='undefined'&&iwAvail[c])||0),p=Math.max(0,(typeof iwPending!=='undefined'&&iwPending[c])||0);
+ var icon=document.getElementById('iwsheeticon');if(icon){icon.textContent=meta.g;icon.style.background=meta.bg}
+ var sym=document.getElementById('iwsheetsym');if(sym)sym.textContent=c;
+ var nm=document.getElementById('iwsheetname');if(nm)nm.textContent=(typeof iwCoinName=='function')?iwCoinName(c):c;
+ function fmt(x){return (typeof iwEyeHidden!=='undefined'&&iwEyeHidden)?'••••••':parseFloat(x.toFixed(8)).toLocaleString(metaLocale(),{maximumFractionDigits:8})}
+ var tot=document.getElementById('iwsheettotal');if(tot)tot.textContent=fmt(v+p);
+ var usd=document.getElementById('iwsheetusd');if(usd)usd.textContent='~ '+(((typeof iwEyeHidden!=='undefined'&&iwEyeHidden))?'••••••':iwNum((v+p)*iwPrice(c),2)+' '+metaUnit());
+ var av=document.getElementById('iwsheetavail');if(av)av.textContent=fmt(v);
+ var pd=document.getElementById('iwsheetpend');if(pd)pd.textContent=fmt(p)}
+function iwCoinActions(c){iwSheetCoin=c||'USDT';iwSheetRestore();iwSheetTexts();
+ var w=document.getElementById('iwsheetwrap');if(w)w.classList.add('open')}
+function iwSheetClose(){iwSheetRestore();var w=document.getElementById('iwsheetwrap');if(w)w.classList.remove('open')}
+function iwSheetMoveCard(id){iwSheetRestore();var card=document.getElementById(id);if(!card)return null;
+ if(!iwCardHome)iwCardHome=document.createComment('iwcardhome');
+ if(card.parentNode)card.parentNode.insertBefore(iwCardHome,card);
+ document.getElementById('iwsheetform').appendChild(card);iwMovedCard=card;card.style.display='block';
+ try{card.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}
+ return card}
+function iwSheetAction(action){var c=iwSheetCoin||'USDT';
+ if(action=='trade'){location.href=(c=='USDT'?'trade.html':'trade.html?pair='+c+'USDT');return}
+ if(action=='deposit'){if(iwSheetMoveCard('iw-deposit')){iwSetCoin('depcoin',c);
+   var nets=iwNets(c);var addrEl=document.getElementById('depaddr');if(addrEl)addrEl.textContent=iwAddr(c,nets[0]);
+   iwDepNet()}return}
+ if(action=='withdraw'){if(iwSheetMoveCard('iw-withdraw')){iwSetCoin('wdcoin',c);iwWdNet()}return}
+ if(action=='sell'){if(iwSheetMoveCard('iw-sell')){iwSetCoin('sellcoin',c=='USDT'?'BTC':c)}return}}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){var w=document.getElementById('iwsheetwrap');if(w&&w.classList.contains('open'))iwSheetClose()}});
+/* copy with real fallback (old iwCopy reported success without copying) */
+window.iwCopy=function(){var a=document.getElementById('depaddr').textContent.trim();if(!a)return;
+ function done(ok){document.getElementById('depmsg').textContent=ok?MT({fa:'✅ آدرس کپی شد.',en:'✅ Address copied.',ru:'✅ Адрес скопирован.',ar:'✅ تم نسخ العنوان.'}):MT({fa:'آدرس را دستی کپی کنید: '+a,en:'Copy the address manually: '+a,ru:'Скопируйте адрес вручную: '+a,ar:'انسخ العنوان يدويًا: '+a})}
+ function fallback(){var ta=document.createElement('textarea');ta.value=a;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();done(ok)}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(a).then(function(){done(true)}).catch(fallback);else fallback()};
+</script>
+</body></html>
