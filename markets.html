@@ -187,12 +187,22 @@ td,th{font-variant-numeric:tabular-nums}
 <option value="trx">TRX — TRON</option>
 <option value="usdt-erc20">USDT — Ethereum (ERC20)</option>
 <option value="usdt-bep20">USDT — BNB Chain (BEP20)</option>
+<option value="usdt-polygon">USDT — Polygon</option>
+<option value="usdt-base">USDT — Base</option>
+<option value="usdc-erc20">USDC — Ethereum (ERC20)</option>
+<option value="usdc-bep20">USDC — BNB Chain (BEP20)</option>
+<option value="usdc-polygon">USDC — Polygon</option>
+<option value="usdc-base">USDC — Base</option>
 <option value="eth">ETH — Ethereum</option>
+<option value="eth-base">ETH — Base</option>
+<option value="eth-arbitrum">ETH — Arbitrum One</option>
+<option value="eth-optimism">ETH — Optimism</option>
+<option value="pol">POL — Polygon</option>
 <option value="bnb">BNB — BNB Chain</option>
 <option value="sol">SOL — Solana</option>
-<option value="btc">BTC — Bitcoin</option> <option value="doge">DOGE — Dogecoin</option> <option value="ada">ADA — Cardano</option>
+<option value="btc">BTC — Bitcoin</option> <option value="doge">DOGE — Dogecoin</option> <option value="ada">ADA — Cardano</option> <option value="ltc">LTC — Litecoin</option> <option value="sui">SUI — Sui</option>
 </select>
-<div id="buynetbox" style="display:none"><label id="buynetlabel">شبکه دریافت تتر — USDT delivery network</label><select id="buynet" style="display:none"><option value="usdt-trc20">USDT — TRON (TRC20)</option><option value="usdt-erc20">USDT — Ethereum (ERC20)</option><option value="usdt-bep20">USDT — BNB Chain (BEP20)</option></select></div>
+<div id="buynetbox" style="display:none"><label id="buynetlabel">شبکه دریافت تتر — USDT delivery network</label><select id="buynet" style="display:none"><option value="usdt-trc20">usdt-trc20</option><option value="usdt-erc20">usdt-erc20</option><option value="usdt-bep20">usdt-bep20</option><option value="usdt-polygon">usdt-polygon</option><option value="usdt-base">usdt-base</option><option value="eth-ethereum">eth-ethereum</option><option value="eth-base">eth-base</option><option value="eth-arbitrum">eth-arbitrum</option><option value="eth-optimism">eth-optimism</option><option value="usdc-erc20">usdc-erc20</option><option value="usdc-bep20">usdc-bep20</option><option value="usdc-polygon">usdc-polygon</option><option value="usdc-base">usdc-base</option></select></div>
 <label id="recvlabel">Your BTC receiving address — آدرس بیت‌کوین شما برای تحویل</label><input id="btcaddr" type="text" placeholder="bc1..." autocomplete="off" spellcheck="false">
 <div id="sellbox" style="display:none">
 <label>شبکه دریافت تتر — USDT payout network</label>
@@ -200,6 +210,8 @@ td,th{font-variant-numeric:tabular-nums}
 <option value="usdt-trc20">USDT — TRON (TRC20)</option>
 <option value="usdt-erc20">USDT — Ethereum (ERC20)</option>
 <option value="usdt-bep20">USDT — BNB Chain (BEP20)</option>
+<option value="usdt-polygon">USDT — Polygon</option>
+<option value="usdt-base">USDT — Base</option>
 </select>
 <label>آدرس تتر شما برای دریافت — Your USDT receiving address</label><input id="usdtaddr" type="text" placeholder="USDT address" autocomplete="off" spellcheck="false">
 <label id="selldep-label">ارز را به این آدرس Meta بفرستید — Send your coin to this Meta address</label>
@@ -213,12 +225,8 @@ td,th{font-variant-numeric:tabular-nums}
 <select id="swapto" onchange="swapInfo()" style="width:100%;padding:12px;border-radius:8px;border:1px solid #4a3f10;background:#070707;color:#fff;font-size:15px"></select>
 <label>نرخ تبدیل زنده — Live rate</label><input id="swaprate" type="text" readonly>
 <label>مقداری که دریافت می‌کنید — You receive</label><input id="swaprecv" type="text" readonly>
-<div id="swapnetbox" style="display:none"><label>شبکه تتر — USDT network</label>
-<select id="swapnet" onchange="swapInfo()" style="width:100%;padding:12px;border-radius:8px;border:1px solid #4a3f10;background:#070707;color:#fff;font-size:15px">
-<option value="usdt-trc20">USDT — TRON (TRC20)</option>
-<option value="usdt-erc20">USDT — Ethereum (ERC20)</option>
-<option value="usdt-bep20">USDT — BNB Chain (BEP20)</option>
-</select></div>
+<div id="swapnetbox" style="display:none"><label id="swapnetlabel">شبکه — Network</label>
+<select id="swapnet" onchange="swapInfo()" style="width:100%;padding:12px;border-radius:8px;border:1px solid #4a3f10;background:#070707;color:#fff;font-size:15px"><option value="usdt-trc20">usdt-trc20</option><option value="usdt-erc20">usdt-erc20</option><option value="usdt-bep20">usdt-bep20</option><option value="usdt-polygon">usdt-polygon</option><option value="usdt-base">usdt-base</option><option value="eth-ethereum">eth-ethereum</option><option value="eth-base">eth-base</option><option value="eth-arbitrum">eth-arbitrum</option><option value="eth-optimism">eth-optimism</option><option value="usdc-erc20">usdc-erc20</option><option value="usdc-bep20">usdc-bep20</option><option value="usdc-polygon">usdc-polygon</option><option value="usdc-base">usdc-base</option></select></div>
 <label id="swapaddr-label">آدرس شما برای دریافت ارز مقصد — Your receiving address</label><input id="swapaddr" type="text" placeholder="Receiving address" autocomplete="off" spellcheck="false">
 <label id="swapdep-label">ارز مبدأ را به این آدرس Meta بفرستید — Send the from-coin to this Meta address</label>
 <div style="display:flex;gap:8px"><input id="swapdep" type="text" readonly style="flex:1"><button class="btn" type="button" onclick="copySwapDep()">کپی</button></div>
@@ -327,19 +335,24 @@ if(sell)sellInfo();if(swap)swapInfo()}
 function buyNow(){setSide('buy');document.getElementById('orderbtn').scrollIntoView({behavior:'smooth',block:'center'});
 document.getElementById('msg').textContent=firstBuyUsed()?MT({fa:'خرید '+curSym+' با قیمت '+fmt(price,price<1?4:2)+' تتر. مقدار را وارد کنید و خرید را بزنید.',en:'Buy '+curSym+' at '+fmt(price,price<1?4:2)+' USDT. Enter amount and press Buy.',ru:'Купить '+curSym+' по цене '+fmt(price,price<1?4:2)+' USDT. Введите количество и нажмите «Купить».',ar:'شراء '+curSym+' بسعر '+fmt(price,price<1?4:2)+' USDT. أدخل الكمية واضغط شراء.'}):MT({fa:'خرید '+curSym+' با ۱۰٪ تخفیف خرید اول تا سقف ۵۰ دلار. مقدار را وارد کنید و خرید را بزنید.',en:'Buy '+curSym+' with 10% first-buy discount up to $50. Enter amount and press Buy.',ru:'Купить '+curSym+' со скидкой 10% на первую покупку до $50. Введите количество и нажмите «Купить».',ar:'شراء '+curSym+' بخصم 10٪ على أول شراء حتى 50 دولارًا. أدخل الكمية واضغط شراء.'})}
 
-var META_ADDR={tron:'TRrCLuyYoeHQUAtzgvKRHMZAk2mW87qiJq',evm:'0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',sol:'GLim8KywNojKnifkNog5oh25z3hr9rDEDdEAvQvJWked',btc:'bc1qeqadc80fmuwxug95tsrh2z2fr3p239h0u7adcw',dash:'XkBzUTPqDZvFSR17vkYT678zWjhspgnJi3',doge:'DLzdgCZgo7PoqdcyXhoM6WQMZKBqcH8nRc',ada:'addr1q82meada0t6ym864j96ypajhd4kyz0dlm4k6djnv9jn26t0pljgsmgk33gy93gxjs90ujmhak7nurrxp9746x3krw25s96vpny'};
+var META_ADDR={tron:'TRrCLuyYoeHQUAtzgvKRHMZAk2mW87qiJq',evm:'0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',sol:'GLim8KywNojKnifkNog5oh25z3hr9rDEDdEAvQvJWked',btc:'bc1qeqadc80fmuwxug95tsrh2z2fr3p239h0u7adcw',dash:'XkBzUTPqDZvFSR17vkYT678zWjhspgnJi3',doge:'DLzdgCZgo7PoqdcyXhoM6WQMZKBqcH8nRc',ada:'addr1q82meada0t6ym864j96ypajhd4kyz0dlm4k6djnv9jn26t0pljgsmgk33gy93gxjs90ujmhak7nurrxp9746x3krw25s96vpny',ltc:'ltc1qyc4n3mrl53q40d94qan2s8zume0zh7cmhyvh4w',sui:'0xdb32f7c313c8d6a840bf58c3cb6c663a8b6dac2613bae2cb5ba8aabca7d665d9'};
+function evmNetName(n){n=String(n||'').toLowerCase();if(n.indexOf('polygon')>=0)return 'Polygon';if(n.indexOf('base')>=0)return 'Base';if(n.indexOf('arbitrum')>=0)return 'Arbitrum One';if(n.indexOf('optimism')>=0)return 'Optimism';if(n.indexOf('bep20')>=0)return 'BNB Chain (BEP20)';if(n.indexOf('trc20')>=0)return 'TRON (TRC20)';return 'Ethereum (ERC20)'}
+function buyNet(){var v=(document.getElementById('buynet')||{}).value||'';var def={USDT:'usdt-trc20',ETH:'eth-ethereum',USDC:'usdc-erc20'}[curSym]||'';return (def&&v.indexOf(curSym.toLowerCase()+'-')==0)?v:def}
+function sellFromNet(){var v=(document.getElementById('sellfromnet')||{}).value||'';var def={ETH:'eth-ethereum',USDC:'usdc-erc20'}[curSym]||'';return (def&&v.indexOf(curSym.toLowerCase()+'-')==0)?v:def}
+function swapNetVals(v){var sel=(document.getElementById('swapnet')||{}).value||'',sel2=(document.getElementById('swapnet2')||{}).value||'';var multi={USDT:1,ETH:1,USDC:1},def={USDT:'usdt-trc20',ETH:'eth-ethereum',USDC:'usdc-erc20'};function ok(sym,val){return (multi[sym]&&val.indexOf(sym.toLowerCase()+'-')==0)?val:(def[sym]||'')}if(multi[v.from]&&multi[v.to])return{from:ok(v.from,sel),to:ok(v.to,sel2)};if(multi[v.from])return{from:ok(v.from,sel),to:''};if(multi[v.to])return{from:'',to:ok(v.to,sel)};return{from:'',to:''}}
 function sellDepInfo(){var s=curSym;
 if(s=='BTC')return{addr:META_ADDR.btc,net:'Bitcoin',auto:''};
-if(s=='ETH')return{addr:META_ADDR.evm,net:'Ethereum (ERC20)',auto:''};
+if(s=='ETH')return{addr:META_ADDR.evm,net:evmNetName(sellFromNet()),auto:''};
 if(s=='BNB')return{addr:META_ADDR.evm,net:'BNB Chain (BEP20)',auto:''};
 if(s=='SOL')return{addr:META_ADDR.sol,net:'Solana',auto:''};
 if(s=='TRX')return{addr:META_ADDR.tron,net:'TRON (TRC20)',auto:''};
-if(s=='DASH')return{addr:META_ADDR.dash,net:'Dash',auto:''}; if(s=='DOGE')return{addr:META_ADDR.doge,net:'Dogecoin',auto:''}; if(s=='ADA')return{addr:META_ADDR.ada,net:'Cardano',auto:''};
+if(s=='DASH')return{addr:META_ADDR.dash,net:'Dash',auto:''}; if(s=='DOGE')return{addr:META_ADDR.doge,net:'Dogecoin',auto:''}; if(s=='ADA')return{addr:META_ADDR.ada,net:'Cardano',auto:''}; if(s=='LTC')return{addr:META_ADDR.ltc,net:'Litecoin',auto:''}; if(s=='SUI')return{addr:META_ADDR.sui,net:'Sui',auto:''};
 if(s=='USDT'){var n=document.getElementById('payoutnet').value;
 if(n=='usdt-trc20')return{addr:META_ADDR.tron,net:'TRON (TRC20)',auto:''};
 if(n=='usdt-sol')return{addr:META_ADDR.sol,net:'Solana',auto:''};
-return{addr:META_ADDR.evm,net:n=='usdt-bep20'?'BNB Chain (BEP20)':'Ethereum (ERC20)',auto:''};}
-if(['USDC','DAI','FDUSD','LINK','PAXG','UNI','AAVE','SHIB','PEPE','WBTC'].indexOf(s)>=0)return{addr:META_ADDR.evm,net:'Ethereum (ERC20)',auto:''};
+return{addr:META_ADDR.evm,net:evmNetName(n),auto:''};}
+if(s=='USDC')return{addr:META_ADDR.evm,net:evmNetName(sellFromNet()),auto:''};
+if(['DAI','FDUSD','LINK','PAXG','UNI','AAVE','SHIB','PEPE','WBTC'].indexOf(s)>=0)return{addr:META_ADDR.evm,net:'Ethereum (ERC20)',auto:''};
 if(['AVAX'].indexOf(s)>=0)return{addr:META_ADDR.evm,net:'Avalanche C-Chain',auto:''};
 if(['MATIC','POL'].indexOf(s)>=0)return{addr:META_ADDR.evm,net:'Polygon',auto:''};
 if(['ARB'].indexOf(s)>=0)return{addr:META_ADDR.evm,net:'Arbitrum One',auto:''};
@@ -347,7 +360,7 @@ if(['OP'].indexOf(s)>=0)return{addr:META_ADDR.evm,net:'Optimism',auto:''};
 return null}
 function sellInfo(){var d=sellDepInfo(),el=document.getElementById('selldep'),lb=document.getElementById('selldep-label');
 if(d){el.value=d.addr;lb.textContent=MT({fa:'مقدار '+curSym+' را روی شبکه '+d.net+' به این آدرس Meta بفرستید',en:'Send '+curSym+' on '+d.net+' to this Meta address',ru:'Отправьте '+curSym+' в сети '+d.net+' на этот адрес Meta',ar:'أرسل '+curSym+' على شبكة '+d.net+' إلى عنوان Meta هذا'})}
-else{el.value='';lb.textContent=MT({fa:'فروش '+curSym+' از پشتیبانی انجام می‌شود؛ ارزهای فروش مستقیم: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT و توکن‌های اتریوم',en:'Sell '+curSym+' via support; direct sell: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT, Ethereum tokens',ru:'Продажа '+curSym+' через поддержку; напрямую: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT, токены Ethereum',ar:'بيع '+curSym+' عبر الدعم؛ البيع المباشر: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT ورموز Ethereum'})}}
+else{el.value='';lb.textContent=MT({fa:'فروش '+curSym+' از پشتیبانی انجام می‌شود؛ ارزهای فروش مستقیم: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT و توکن‌های اتریوم',en:'Sell '+curSym+' via support; direct sell: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT, Ethereum tokens',ru:'Продажа '+curSym+' через поддержку; напрямую: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT, токены Ethereum',ar:'بيع '+curSym+' عبر الدعم؛ البيع المباشر: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT ورموز Ethereum'})}}
 function copySellDep(){var el=document.getElementById('selldep');if(!el.value)return;
 function done(){document.getElementById('msg').textContent=MT({fa:'✅ آدرس کپی شد: ',en:'✅ Address copied: ',ru:'✅ Адрес скопирован: ',ar:'✅ تم نسخ العنوان: '})+el.value}
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(el.value).then(done,function(){el.select();try{document.execCommand('copy')}catch(e){}done()});
@@ -373,10 +386,10 @@ if(!(amount>0)||!(price>0)){msg.textContent=MT({fa:'مقدار فروش را و�
 var totalUsdt=parseFloat((price*amount).toFixed(2));
 if(!(totalUsdt>=1)){msg.textContent=MT({fa:'حداقل فروش ۱ تتر است.',en:'Minimum sell is 1 USDT.',ru:'Минимальная продажа — 1 USDT.',ar:'الحد الأدنى للبيع هو 1 USDT.'});return}
 if(!validUsdt(net,payout)){msg.textContent=MT({fa:'آدرس تتر معتبر برای شبکه انتخاب‌شده وارد کنید.',en:'Enter a valid USDT address for the selected network.',ru:'Введите верный адрес USDT для выбранной сети.',ar:'أدخل عنوان USDT صحيحًا للشبكة المختارة.'});return}
-if(!dep){msg.textContent=MT({fa:'فروش '+curSym+' از پشتیبانی انجام می‌شود. ارزهای فروش مستقیم: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT',en:'Sell '+curSym+' via support. Direct sell coins: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT.',ru:'Продажа '+curSym+' через поддержку. Напрямую: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT.',ar:'بيع '+curSym+' عبر الدعم. عملات البيع المباشر: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT.'});return}
+if(!dep){msg.textContent=MT({fa:'فروش '+curSym+' از پشتیبانی انجام می‌شود. ارزهای فروش مستقیم: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT',en:'Sell '+curSym+' via support. Direct sell coins: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT.',ru:'Продажа '+curSym+' через поддержку. Напрямую: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT.',ar:'بيع '+curSym+' عبر الدعم. عملات البيع المباشر: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT.'});return}
 document.getElementById('odiscount').value=price;document.getElementById('ototal').value=totalUsdt.toFixed(2);
 if(manualTx){if(manualTx.length<16){msg.textContent=MT({fa:'شناسه تراکنش معتبر وارد کنید.',en:'Enter a valid transaction ID.',ru:'Введите верный ID транзакции.',ar:'أدخل معرّف معاملة صحيحًا.'});return}
-var recM=await recordSellOrder(myWallet||'sell-manual',payout,amount,price,totalUsdt,manualTx,net);
+var recM=await recordSellOrder(myWallet||'sell-manual',payout,amount,price,totalUsdt,manualTx,net+(sellFromNet()?'|from:'+sellFromNet():curSym=='POL'?'|from:pol-polygon':curSym=='LTC'?'|from:ltc':curSym=='SUI'?'|from:sui':''));
 sellDone(recM,amount,totalUsdt,payout,net,manualTx);return}
 try{var txid=null,seller=myWallet||'sell';
 if(dep.auto=='trx'||dep.auto=='usdt-tron'){
@@ -425,30 +438,31 @@ document.getElementById('msg').textContent=MT({fa:'فروش '+curSym+' با قی
 
 function depInfoFor(s,usdtNet){
 if(s=='BTC')return{addr:META_ADDR.btc,net:'Bitcoin',auto:''};
-if(s=='ETH')return{addr:META_ADDR.evm,net:'Ethereum (ERC20)',auto:''};
+if(s=='ETH')return{addr:META_ADDR.evm,net:evmNetName(usdtNet),auto:''};
 if(s=='BNB')return{addr:META_ADDR.evm,net:'BNB Chain (BEP20)',auto:''};
 if(s=='SOL')return{addr:META_ADDR.sol,net:'Solana',auto:''};
 if(s=='TRX')return{addr:META_ADDR.tron,net:'TRON (TRC20)',auto:''};
-if(s=='DASH')return{addr:META_ADDR.dash,net:'Dash',auto:''}; if(s=='DOGE')return{addr:META_ADDR.doge,net:'Dogecoin',auto:''}; if(s=='ADA')return{addr:META_ADDR.ada,net:'Cardano',auto:''};
+if(s=='DASH')return{addr:META_ADDR.dash,net:'Dash',auto:''}; if(s=='DOGE')return{addr:META_ADDR.doge,net:'Dogecoin',auto:''}; if(s=='ADA')return{addr:META_ADDR.ada,net:'Cardano',auto:''}; if(s=='LTC')return{addr:META_ADDR.ltc,net:'Litecoin',auto:''}; if(s=='SUI')return{addr:META_ADDR.sui,net:'Sui',auto:''};
 if(s=='USDT'){var n=usdtNet||'usdt-trc20';
 if(n=='usdt-trc20')return{addr:META_ADDR.tron,net:'TRON (TRC20)',auto:''};
 if(n=='usdt-sol')return{addr:META_ADDR.sol,net:'Solana',auto:''};
-return{addr:META_ADDR.evm,net:n=='usdt-bep20'?'BNB Chain (BEP20)':'Ethereum (ERC20)',auto:''};}
-if(['USDC','DAI','FDUSD','LINK','PAXG','UNI','AAVE','SHIB','PEPE','WBTC'].indexOf(s)>=0)return{addr:META_ADDR.evm,net:'Ethereum (ERC20)',auto:''};
+return{addr:META_ADDR.evm,net:evmNetName(n),auto:''};}
+if(s=='USDC')return{addr:META_ADDR.evm,net:evmNetName(usdtNet),auto:''};
+if(['DAI','FDUSD','LINK','PAXG','UNI','AAVE','SHIB','PEPE','WBTC'].indexOf(s)>=0)return{addr:META_ADDR.evm,net:'Ethereum (ERC20)',auto:''};
 if(s=='AVAX')return{addr:META_ADDR.evm,net:'Avalanche C-Chain',auto:''};
 if(['MATIC','POL'].indexOf(s)>=0)return{addr:META_ADDR.evm,net:'Polygon',auto:''};
 if(s=='ARB')return{addr:META_ADDR.evm,net:'Arbitrum One',auto:''};
 if(s=='OP')return{addr:META_ADDR.evm,net:'Optimism',auto:''};
 return null}
-function swapPrice(sym){if(sym=='USDT')return 1;if(sym==curSym&&price>0)return price;var p=pairData.find(function(x){return x[2]==sym});return p?p[1]:0}
+function swapPrice(sym){if(sym=='USDT'||sym=='USDC')return 1;if(sym==curSym&&price>0)return price;var p=pairData.find(function(x){return x[2]==sym});return p?p[1]:0}
 function swapVals(){var f=document.getElementById('swapfrom').value||'BTC',t=document.getElementById('swapto').value||'ETH';
 var a=parseFloat(document.getElementById('oamount').value)||0,pf=swapPrice(f),pt=swapPrice(t);
 return{from:f,to:t,amount:a,pf:pf,pt:pt,recv:(pf>0&&pt>0)?a*pf/pt:0,rate:(pf>0&&pt>0)?pf/pt:0,totalUsdt:a*pf}}
-function swapInfo(){var v=swapVals(),net=document.getElementById('swapnet').value;
-document.getElementById('swapnetbox').style.display=(v.from=='USDT'||v.to=='USDT')?'block':'none';
-var dep=depInfoFor(v.from,net),el=document.getElementById('swapdep'),lb=document.getElementById('swapdep-label');
+function swapInfo(){var v=swapVals(),nets=swapNetVals(v),net=nets.from||nets.to;
+document.getElementById('swapnetbox').style.display=(nets.from||nets.to)?'block':'none';
+var dep=depInfoFor(v.from,nets.from),el=document.getElementById('swapdep'),lb=document.getElementById('swapdep-label');
 if(dep){el.value=dep.addr;lb.textContent=MT({fa:'مقدار '+v.from+' را روی شبکه '+dep.net+' به این آدرس Meta بفرستید',en:'Send '+v.from+' on '+dep.net+' to this Meta address',ru:'Отправьте '+v.from+' в сети '+dep.net+' на этот адрес Meta',ar:'أرسل '+v.from+' على شبكة '+dep.net+' إلى عنوان Meta هذا'})}
-else{el.value='';lb.textContent=MT({fa:'تبدیل '+v.from+' از پشتیبانی انجام می‌شود؛ ارزهای مستقیم: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT و توکن‌های اتریوم',en:'Swap '+v.from+' via support; direct: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT, Ethereum tokens',ru:'Обмен '+v.from+' через поддержку; напрямую: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT, токены Ethereum',ar:'تبديل '+v.from+' عبر الدعم؛ المباشر: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT ورموز Ethereum'})}
+else{el.value='';lb.textContent=MT({fa:'تبدیل '+v.from+' از پشتیبانی انجام می‌شود؛ ارزهای مستقیم: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT و توکن‌های اتریوم',en:'Swap '+v.from+' via support; direct: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT, Ethereum tokens',ru:'Обмен '+v.from+' через поддержку; напрямую: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT, токены Ethereum',ar:'تبديل '+v.from+' عبر الدعم؛ المباشر: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT ورموز Ethereum'})}
 document.getElementById('swapaddr-label').textContent=MT({fa:'آدرس '+v.to+' شما برای دریافت',en:'Your '+v.to+' receiving address',ru:'Ваш адрес получения '+v.to,ar:'عنوان استلام '+v.to+' الخاص بك'});
 document.getElementById('swaprate').value=v.rate?('1 '+v.from+' = '+parseFloat(v.rate.toPrecision(8))+' '+v.to):'—';
 document.getElementById('swaprecv').value=v.recv?(parseFloat(v.recv.toPrecision(8))+' '+v.to):'—';
@@ -465,19 +479,19 @@ function swapDone(ok,v,payoutAddr,txid){var m=document.getElementById('msg');
 m.innerHTML=(ok?MT({fa:'✅ سفارش تبدیل ثبت شد: ',en:'✅ Swap order recorded: ',ru:'✅ Заказ на обмен записан: ',ar:'✅ تم تسجيل طلب التبديل: '}):MT({fa:'⚠️ ارسال انجام شد ولی ثبت سفارش ناموفق بود؛ این شناسه را نگه دارید و به پشتیبانی بدهید: ',en:'⚠️ Sent, but recording failed; keep this txid for support: ',ru:'⚠️ Отправлено, но запись не удалась; сохраните этот txid для поддержки: ',ar:'⚠️ تم الإرسال لكن فشل التسجيل؛ احتفظ بهذا المعرف للدعم: '}))
 +esc(v.amount)+' '+esc(v.from)+' ← '+esc(parseFloat(v.recv.toPrecision(8)))+' '+esc(v.to)+'<br>'+MT({fa:'دریافت '+v.to+' به: ',en:v.to+' payout to: ',ru:'Выплата '+v.to+' на: ',ar:'دفع '+v.to+' إلى: '})+esc(payoutAddr)+'<br>Transaction: '+esc(txid)}
 async function swapOrder(){var msg=document.getElementById('msg');var v=swapInfo();
-var net=document.getElementById('swapnet').value;
+var nets=swapNetVals(v),net=(nets.from&&nets.to)?(nets.from+'>'+nets.to):(nets.from||nets.to);
 var payout=document.getElementById('swapaddr').value.trim();
 var manualTx=document.getElementById('swaptxid').value.trim();
-var dep=depInfoFor(v.from,net);
+var dep=depInfoFor(v.from,nets.from);
 if(v.from==v.to){msg.textContent=MT({fa:'دو ارز متفاوت انتخاب کنید.',en:'Choose two different coins.',ru:'Выберите две разные монеты.',ar:'اختر عملتين مختلفتين.'});return}
 if(!(v.amount>0)||!(v.pf>0)||!(v.pt>0)){msg.textContent=MT({fa:'مقدار تبدیل را وارد کنید.',en:'Enter the amount to swap.',ru:'Введите количество для обмена.',ar:'أدخل كمية التبديل.'});return}
 if(!(v.totalUsdt>=1)){msg.textContent=MT({fa:'حداقل تبدیل ۱ تتر است.',en:'Minimum swap is 1 USDT.',ru:'Минимальный обмен — 1 USDT.',ar:'الحد الأدنى للتبديل هو 1 USDT.'});return}
-if(!dep){msg.textContent=MT({fa:'تبدیل '+v.from+' از پشتیبانی انجام می‌شود. ارزهای مستقیم: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT',en:'Swap '+v.from+' via support. Direct coins: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT.',ru:'Обмен '+v.from+' через поддержку. Напрямую: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT.',ar:'تبديل '+v.from+' عبر الدعم. العملات المباشرة: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT.'});return}
-if(!depInfoFor(v.to,net)){msg.textContent=MT({fa:'دریافت '+v.to+' از پشتیبانی انجام می‌شود. ارزهای مستقیم: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT',en:'Receiving '+v.to+' via support. Direct coins: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT.',ru:'Получение '+v.to+' через поддержку. Напрямую: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT.',ar:'استلام '+v.to+' عبر الدعم. العملات المباشرة: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, USDT.'});return}
-var addrOk=v.to=='USDT'?validUsdt(net,payout):validAddr(v.to,payout);
+if(!dep){msg.textContent=MT({fa:'تبدیل '+v.from+' از پشتیبانی انجام می‌شود. ارزهای مستقیم: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT',en:'Swap '+v.from+' via support. Direct coins: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT.',ru:'Обмен '+v.from+' через поддержку. Напрямую: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT.',ar:'تبديل '+v.from+' عبر الدعم. العملات المباشرة: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT.'});return}
+if(!depInfoFor(v.to,nets.to)){msg.textContent=MT({fa:'دریافت '+v.to+' از پشتیبانی انجام می‌شود. ارزهای مستقیم: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT',en:'Receiving '+v.to+' via support. Direct coins: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT.',ru:'Получение '+v.to+' через поддержку. Напрямую: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT.',ar:'استلام '+v.to+' عبر الدعم. العملات المباشرة: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, POL, USDC, USDT.'});return}
+var addrOk=(v.to=='USDT'||v.to=='ETH'||v.to=='USDC')?validUsdt(nets.to,payout):validAddr(v.to,payout);
 if(!addrOk){msg.textContent=MT({fa:'آدرس معتبر '+v.to+' برای دریافت وارد کنید.',en:'Enter a valid '+v.to+' receiving address.',ru:'Введите верный адрес получения '+v.to+'.',ar:'أدخل عنوان استلام '+v.to+' صحيحًا.'});return}
 if(manualTx){if(manualTx.length<16){msg.textContent=MT({fa:'شناسه تراکنش معتبر وارد کنید.',en:'Enter a valid transaction ID.',ru:'Введите верный ID транзакции.',ar:'أدخل معرّف معاملة صحيحًا.'});return}
-var recM=await recordSwapOrder(myWallet||'swap-manual',v,payout,manualTx,(v.from=='USDT'||v.to=='USDT')?net:'');
+var recM=await recordSwapOrder(myWallet||'swap-manual',v,payout,manualTx,net);
 swapDone(recM,v,payout,manualTx);return}
 try{var txid=null,sender=myWallet||'swap';var amount=v.amount;
 if(dep.auto=='trx'||dep.auto=='usdt-tron'){
@@ -518,7 +532,7 @@ var res=await ph.signAndSendTransaction(tx);txid=res.signature||res;
 msg.innerHTML=MT({fa:'مقدار <b>'+esc(amount)+' '+esc(v.from)+'</b> را روی شبکه '+esc(dep.net)+' به آدرس Meta بالا بفرستید:<br><span style="word-break:break-all;color:#f1dc9a">'+esc(dep.addr)+'</span><br>بعد شناسه تراکنش را در کادر بالا وارد کنید و دوباره «تبدیل» را بزنید.',en:'Send <b>'+esc(amount)+' '+esc(v.from)+'</b> on '+esc(dep.net)+' to the Meta address above:<br><span style="word-break:break-all;color:#f1dc9a">'+esc(dep.addr)+'</span><br>Then enter the txid above and press Swap again.',ru:'Отправьте <b>'+esc(amount)+' '+esc(v.from)+'</b> в сети '+esc(dep.net)+' на адрес Meta выше:<br><span style="word-break:break-all;color:#f1dc9a">'+esc(dep.addr)+'</span><br>Затем введите txid выше и нажмите «Обмен» снова.',ar:'أرسل <b>'+esc(amount)+' '+esc(v.from)+'</b> على شبكة '+esc(dep.net)+' إلى عنوان Meta أعلاه:<br><span style="word-break:break-all;color:#f1dc9a">'+esc(dep.addr)+'</span><br>ثم أدخل المعرف أعلاه واضغط تبديل مجددًا.'});
 document.getElementById('swaptxid').focus();return}
 if(!txid){msg.textContent=MT({fa:'ارسال انجام نشد؛ دوباره تلاش کنید.',en:'Send did not complete; try again.',ru:'Отправка не завершена; попробуйте снова.',ar:'لم يكتمل الإرسال؛ حاول مجددًا.'});return}
-var rec=await recordSwapOrder(sender,v,payout,String(txid),(v.from=='USDT'||v.to=='USDT')?net:'');
+var rec=await recordSwapOrder(sender,v,payout,String(txid),net);
 swapDone(rec,v,payout,String(txid));
 }catch(e){msg.textContent=MT({fa:'ارسال لغو یا ناموفق شد: ',en:'Send cancelled or failed: ',ru:'Отправка отменена или не удалась: ',ar:'أُلغي الإرسال أو فشل: '})+(e.message||e)}}
 function swapNow(){setSide('swap');document.getElementById('orderbtn').scrollIntoView({behavior:'smooth',block:'center'});
@@ -528,15 +542,15 @@ var v=swapInfo();document.getElementById('msg').textContent=MT({fa:'تبدیل �
 async function recordOrder(buyer,btcAddr,amount,unit,totalUsdt,txid,net){var row={buyer_wallet:buyer,btc_address:btcAddr,coin:curSym,amount:amount,price_usdt:unit,total_usdt:totalUsdt,txid:txid,side:'buy',payout_network:net||''};try{var r=await getSB().from('meta_orders').insert(row);if(!(r&&r.error))return true}catch(e){}try{var r2=await getSB().from('meta_orders').insert({buyer_wallet:buyer,btc_address:btcAddr+(net?' ('+net+')':''),coin:curSym,amount:amount,price_usdt:unit,total_usdt:totalUsdt,txid:txid});return !(r2&&r2.error)}catch(e){return false}}
 function paidMsg(ok,amount,btcAddr,txid){return (ok?MT({fa:'✅ پرداخت ارسال شد. سفارش ثبت شد: ',en:'✅ Payment sent. Order recorded: ',ru:'✅ Оплата отправлена. Заказ записан: ',ar:'✅ تم إرسال الدفع. تم تسجيل الطلب: '}):MT({fa:'⚠️ پرداخت ارسال شد ولی ثبت سفارش ناموفق بود — این شناسه تراکنش را نگه دارید و با پشتیبانی تماس بگیرید: ',en:'⚠️ Payment sent, but recording the order failed — keep this transaction ID and contact support: ',ru:'⚠️ Оплата отправлена, но запись заказа не удалась — сохраните этот ID транзакции и обратитесь в поддержку: ',ar:'⚠️ تم إرسال الدفع لكن فشل تسجيل الطلب — احتفظ بمعرّف المعاملة وتواصل مع الدعم: '}))+esc(amount)+' '+esc(curSym)+MT({fa:' به ',en:' to ',ru:' на ',ar:' إلى '})+esc(btcAddr)+'<br>Transaction: '+esc(txid)}
 async function payManualBuy(pay,totalUsdt,amount,btcAddr,unit){var msg=document.getElementById('msg');
-var info={'usdt-erc20':['USDT','Ethereum (ERC20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',1],'usdt-bep20':['USDT','BNB Chain (BEP20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',1],'eth':['ETH','Ethereum (ERC20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',0],'bnb':['BNB','BNB Chain (BEP20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',0],'sol':['SOL','Solana','GLim8KywNojKnifkNog5oh25z3hr9rDEDdEAvQvJWked',0],'usdt-trc20':['USDT','TRON (TRC20)','TRrCLuyYoeHQUAtzgvKRHMZAk2mW87qiJq',1],'trx':['TRX','TRON (TRC20)','TRrCLuyYoeHQUAtzgvKRHMZAk2mW87qiJq',0],'doge':['DOGE','Dogecoin','DLzdgCZgo7PoqdcyXhoM6WQMZKBqcH8nRc',0],'ada':['ADA','Cardano','addr1q82meada0t6ym864j96ypajhd4kyz0dlm4k6djnv9jn26t0pljgsmgk33gy93gxjs90ujmhak7nurrxp9746x3krw25s96vpny',0]}[pay];
+var info={'usdt-erc20':['USDT','Ethereum (ERC20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',1],'usdt-bep20':['USDT','BNB Chain (BEP20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',1],'eth':['ETH','Ethereum (ERC20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',0],'bnb':['BNB','BNB Chain (BEP20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',0],'sol':['SOL','Solana','GLim8KywNojKnifkNog5oh25z3hr9rDEDdEAvQvJWked',0],'usdt-trc20':['USDT','TRON (TRC20)','TRrCLuyYoeHQUAtzgvKRHMZAk2mW87qiJq',1],'trx':['TRX','TRON (TRC20)','TRrCLuyYoeHQUAtzgvKRHMZAk2mW87qiJq',0],'doge':['DOGE','Dogecoin','DLzdgCZgo7PoqdcyXhoM6WQMZKBqcH8nRc',0],'ada':['ADA','Cardano','addr1q82meada0t6ym864j96ypajhd4kyz0dlm4k6djnv9jn26t0pljgsmgk33gy93gxjs90ujmhak7nurrxp9746x3krw25s96vpny',0],'ltc':['LTC','Litecoin','ltc1qyc4n3mrl53q40d94qan2s8zume0zh7cmhyvh4w',0],'sui':['SUI','Sui','0xdb32f7c313c8d6a840bf58c3cb6c663a8b6dac2613bae2cb5ba8aabca7d665d9',0],'pol':['POL','Polygon','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',0],'usdt-polygon':['USDT','Polygon','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',1],'usdt-base':['USDT','Base','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',1],'usdc-erc20':['USDC','Ethereum (ERC20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',1],'usdc-bep20':['USDC','BNB Chain (BEP20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',1],'usdc-polygon':['USDC','Polygon','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',1],'usdc-base':['USDC','Base','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',1],'eth-base':['ETH','Base','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',0],'eth-arbitrum':['ETH','Arbitrum One','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',0],'eth-optimism':['ETH','Optimism','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',0]}[pay];
 if(!info){msg.textContent=MT({fa:'روش پرداخت در دسترس نیست.',en:'Payment method unavailable.',ru:'Способ оплаты недоступен.',ar:'طريقة الدفع غير متاحة.'});return}
 var coinAmt=totalUsdt;
-if(!info[3]){try{var ids={ETH:'ethereum',BNB:'binancecoin',SOL:'solana',TRX:'tron',DOGE:'dogecoin',ADA:'cardano'};var pr=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids[info[0]]+'&vs_currencies=usd');var pj=await pr.json();coinAmt=totalUsdt/pj[ids[info[0]]].usd}catch(e){msg.textContent=MT({fa:'قیمت الان در دسترس نیست؛ دوباره تلاش کنید.',en:'Price unavailable right now; try again.',ru:'Цена сейчас недоступна; попробуйте снова.',ar:'السعر غير متاح الآن؛ حاول مجددًا.'});return}}
-var amtStr=info[0]=='USDT'?coinAmt.toFixed(2):coinAmt.toFixed(6);
+if(!info[3]){try{var ids={ETH:'ethereum',BNB:'binancecoin',SOL:'solana',TRX:'tron',DOGE:'dogecoin',ADA:'cardano',LTC:'litecoin',SUI:'sui',POL:'polygon-ecosystem-token'};var pr=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids[info[0]]+'&vs_currencies=usd');var pj=await pr.json();coinAmt=totalUsdt/pj[ids[info[0]]].usd}catch(e){msg.textContent=MT({fa:'قیمت الان در دسترس نیست؛ دوباره تلاش کنید.',en:'Price unavailable right now; try again.',ru:'Цена сейчас недоступна; попробуйте снова.',ar:'السعر غير متاح الآن؛ حاول مجددًا.'});return}}
+var amtStr=(info[0]=='USDT'||info[0]=='USDC')?coinAmt.toFixed(2):coinAmt.toFixed(6);
 msg.innerHTML=MT({fa:'دقیقاً <b>'+amtStr+' '+info[0]+'</b> روی شبکه '+info[1]+' به این آدرس بفرستید:<br><span style="word-break:break-all;color:#f1dc9a">'+info[2]+'</span><br>بعد از ارسال، شناسه تراکنش را وارد کنید و دوباره خرید را بزنید تا سفارش ثبت شود.',en:'Send exactly <b>'+amtStr+' '+info[0]+'</b> on '+info[1]+' to:<br><span style="word-break:break-all;color:#f1dc9a">'+info[2]+'</span><br>After sending, enter your transaction ID and press Buy again to record the order.',ru:'Отправьте ровно <b>'+amtStr+' '+info[0]+'</b> в сети '+info[1]+' на:<br><span style="word-break:break-all;color:#f1dc9a">'+info[2]+'</span><br>После отправки введите ID транзакции и нажмите «Купить» снова, чтобы записать заказ.',ar:'أرسل بالضبط <b>'+amtStr+' '+info[0]+'</b> على شبكة '+info[1]+' إلى:<br><span style="word-break:break-all;color:#f1dc9a">'+info[2]+'</span><br>بعد الإرسال أدخل معرّف المعاملة واضغط شراء مجددًا لتسجيل الطلب.'});
 var txid=prompt(MT({fa:'دقیقاً '+amtStr+' '+info[0]+' روی شبکه '+info[1]+' به '+info[2]+' بفرستید\n\nبعد از ارسال، شناسه تراکنش (txid) را اینجا بچسبانید:',en:'Send '+amtStr+' '+info[0]+' on '+info[1]+' to '+info[2]+'\n\nAfter sending, paste your transaction ID (txid) here:',ru:'Отправьте '+amtStr+' '+info[0]+' в сети '+info[1]+' на '+info[2]+'\n\nПосле отправки вставьте ID транзакции (txid) сюда:',ar:'أرسل '+amtStr+' '+info[0]+' على شبكة '+info[1]+' إلى '+info[2]+'\n\nبعد الإرسال الصق معرّف المعاملة (txid) هنا:'}));
 if(!txid||txid.trim().length<16){return}
-txid=txid.trim();var rec=await recordOrder(pay+'-manual',btcAddr,amount,unit,totalUsdt,txid,curSym=='USDT'?(document.getElementById('buynet')||{}).value:pay);
+txid=txid.trim();var rec=await recordOrder(pay+'-manual',btcAddr,amount,unit,totalUsdt,txid,buyNet()||(curSym=='POL'?'pol-polygon':curSym=='LTC'?'ltc':curSym=='SUI'?'sui':pay));
 try{localStorage.setItem('meta-first-buy-done','1')}catch(e){}msg.innerHTML=paidMsg(rec,amount,btcAddr,txid)}
 async function payBTC(totalUsdt,amount,btcAddr,unit){var msg=document.getElementById('msg');
 try{var pr=await fetch('https://api.exchange.coinbase.com/products/BTC-USD/stats');var pj=await pr.json();
@@ -546,7 +560,7 @@ msg.innerHTML=MT({fa:'دقیقاً <b>'+btcAmt.toFixed(8)+' BTC</b> به این 
 var txid=prompt(MT({fa:'دقیقاً '+btcAmt.toFixed(8)+' BTC به '+addr+' بفرستید\n\nبعد از ارسال، شناسه تراکنش بیت‌کوین (txid) را اینجا بچسبانید:',en:'Send '+btcAmt.toFixed(8)+' BTC to '+addr+'\n\nAfter sending, paste your Bitcoin transaction ID (txid) here:',ru:'Отправьте '+btcAmt.toFixed(8)+' BTC на '+addr+'\n\nПосле отправки вставьте ID транзакции Bitcoin (txid) сюда:',ar:'أرسل '+btcAmt.toFixed(8)+' BTC إلى '+addr+'\n\nبعد الإرسال الصق معرّف معاملة بيتكوين (txid) هنا:'}));
 if(!txid||txid.trim().length<32){return}
 txid=txid.trim();
-var rec=await recordOrder('btc-payment',btcAddr,amount,unit,totalUsdt,txid,curSym=='USDT'?(document.getElementById('buynet')||{}).value:'btc');
+var rec=await recordOrder('btc-payment',btcAddr,amount,unit,totalUsdt,txid,buyNet()||(curSym=='POL'?'pol-polygon':curSym=='LTC'?'ltc':curSym=='SUI'?'sui':'btc'));
 try{localStorage.setItem('meta-first-buy-done','1')}catch(e){}
 msg.innerHTML=paidMsg(rec,amount,btcAddr,txid);
 }catch(e){msg.textContent=MT({fa:'قیمت بیت‌کوین الان در دسترس نیست؛ دوباره تلاش کنید.',en:'BTC price unavailable right now; try again.',ru:'Цена BTC сейчас недоступна; попробуйте снова.',ar:'سعر BTC غير متاح الآن؛ حاول مجددًا.'})}}
@@ -560,6 +574,8 @@ if(sym=='DASH')return /^X[1-9A-HJ-NP-Za-km-z]{33}$/.test(addr);
 if(sym=='XRP')return /^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(addr);
 if(sym=='DOGE')return /^D[1-9A-HJ-NP-Za-km-z]{33}$/.test(addr);
 if(sym=='ADA')return /^addr1[ac-hj-np-z02-9]{50,}$/.test(addr);
+if(sym=='LTC')return /^(ltc1[ac-hj-np-z02-9]{11,71}|[LM][1-9A-HJ-NP-Za-km-z]{33})$/.test(addr);
+if(sym=='SUI')return /^0x[0-9a-fA-F]{64}$/.test(addr);
 return addr.length>=26&&!/\s/.test(addr)}
 async function order(){if(orderBusy)return;orderBusy=true;var btn=document.getElementById('orderbtn');btn.disabled=true;btn.style.opacity='0.6';
 var msg=document.getElementById('msg');
@@ -571,7 +587,7 @@ if(side=='swap'){await swapOrder();return}
 if(side!='buy'){await sellOrder();return}
 if(!(amount>0)||!(price>0)){msg.textContent=MT({fa:'مقداری به ارزش حداقل ۱ تتر وارد کنید.',en:'Enter an amount worth at least 1 USDT.',ru:'Введите количество на сумму не менее 1 USDT.',ar:'أدخل كمية بقيمة 1 USDT على الأقل.'});return}
 if(!btcAddr){msg.textContent=MT({fa:'اول آدرس دریافت '+curSym+' خود را وارد کنید.',en:'Enter your '+curSym+' receiving address first.',ru:'Сначала введите адрес получения '+curSym+'.',ar:'أدخل عنوان استلام '+curSym+' أولًا.'});return}
-if(curSym=='USDT'?!validUsdt((document.getElementById('buynet')||{}).value||'usdt-trc20',btcAddr):!validAddr(curSym,btcAddr)){msg.textContent=MT({fa:'آدرس معتبر '+curSym+' برای شبکه انتخاب‌شده وارد کنید.',en:'Enter a valid '+curSym+' receiving address.',ru:'Введите верный адрес получения '+curSym+'.',ar:'أدخل عنوان استلام '+curSym+' صحيحًا.'});return}
+if((curSym=='USDT'||curSym=='ETH'||curSym=='USDC')?!validUsdt(buyNet(),btcAddr):!validAddr(curSym,btcAddr)){msg.textContent=MT({fa:'آدرس معتبر '+curSym+' برای شبکه انتخاب‌شده وارد کنید.',en:'Enter a valid '+curSym+' receiving address.',ru:'Введите верный адрес получения '+curSym+'.',ar:'أدخل عنوان استلام '+curSym+' صحيحًا.'});return}
 var totalUsdt=parseFloat(discTotal(price*amount).toFixed(2));
 var unit=amount>0?totalUsdt/amount:price;
 if(!(totalUsdt>=1)){msg.textContent=MT({fa:'مقداری به ارزش حداقل ۱ تتر وارد کنید.',en:'Enter an amount worth at least 1 USDT.',ru:'Введите количество на сумму не менее 1 USDT.',ar:'أدخل كمية بقيمة 1 USDT على الأقل.'});return}
@@ -792,11 +808,11 @@ if(mfilter=='stable')rows=rows.filter(function(p){return ['USDT','USDC','DAI','F
 if(mfilter=='meme')rows=rows.filter(function(p){return ['DOGE','SHIB','PEPE','WIF','BONK','FLOKI'].indexOf(p[2])>=0});
 rows=rows.filter(function(p){if(!q)return true;var hay=(p[0]+' '+(p[2]||'')+' '+(p[5]||'')+' '+(FA_NAMES[p[2]]||'')).toUpperCase();return q.split(/\s+/).every(function(w){return hay.indexOf(w)>=0})}).slice(0,100);
 document.getElementById('mrows').innerHTML=rows.length?rows.map(function(p){var ch=p[3]||0;return '<tr><td>'+favStar(p[2])+'<b>'+esc(p[0])+'</b></td><td>$'+fmt(p[1],p[1]<1?4:2)+'</td><td style="color:#4ade80">$'+fmt(p[1]*0.9,p[1]<1?4:2)+'</td><td class="'+(ch>=0?'up':'down')+'">'+ch.toFixed(2)+'%</td><td>$'+fmt(p[4]||0,0)+'</td><td><button class="btn" onclick="pickCoin(\''+esc(p[2])+'\');buyNow()">'+MT({fa:'خرید',en:'Buy',ru:'Купить',ar:'شراء'})+'</button></td></tr>'}).join(''):'<tr><td colspan="6">'+(mfilter=='fav'?MT({fa:'هنوز علاقه‌مندی ندارید؛ روی ستاره کنار ارز بزنید.',en:'No favorites yet; tap the star next to a coin.',ru:'Пока нет избранного; нажмите звезду рядом с монетой.',ar:'لا توجد مفضلة بعد؛ اضغط النجمة بجانب العملة.'}):MT({fa:'ارزی پیدا نشد.',en:'No coin found.',ru:'Монета не найдена.',ar:'لم يتم العثور على عملة.'}))+'</td></tr>'}
-function fillCoins(){var seen={},syms=[];pairData.forEach(function(p){if(p[2]&&!seen[p[2]]){seen[p[2]]=1;syms.push(p[2])}});if(!seen.USDT)syms.push('USDT');
+function fillCoins(){var seen={},syms=[];pairData.forEach(function(p){if(p[2]&&!seen[p[2]]){seen[p[2]]=1;syms.push(p[2])}});['USDT','POL','USDC','LTC','SUI'].forEach(function(x){if(!seen[x])syms.push(x)});
 var opts=syms.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>'}).join('');
 ['cfrom','cto','acoin','swapfrom','swapto'].forEach(function(id){var e=document.getElementById(id);if(!e)return;var cur=e.value;e.innerHTML=opts;e.value=seen[cur]?cur:(id=='cto'||id=='swapto'?'ETH':'BTC')});
 convert();if(side=='swap')swapInfo()}
-function priceOf(sym){if(sym=='USDT')return 1;var p=pairData.find(function(x){return x[2]==sym});return p?p[1]:0}
+function priceOf(sym){if(sym=='USDT'||sym=='USDC')return 1;var p=pairData.find(function(x){return x[2]==sym});return p?p[1]:0}
 function convert(){var a=parseFloat(document.getElementById('camt').value)||0,f=document.getElementById('cfrom').value,t=document.getElementById('cto').value;
 if(!f||!t||!priceOf(f)||!priceOf(t)){document.getElementById('cres').textContent='—';return}
 var r=a*priceOf(f)/priceOf(t);document.getElementById('cres').textContent=a+' '+f+' = '+fmt(r,r<1?6:4)+' '+t}
@@ -842,7 +858,7 @@ function renderEye(){let b=document.getElementById('eyebtn');if(!b)return;b.text
 function toggleEye(){assetHidden=!assetHidden;renderEye();renderAsset()}
 function showNotifs(){alert(MT({fa:'اعلان تازه‌ای ندارید. تخفیف ۱۰٪ خرید اول فعال است.',en:'No new notifications. Your 10% first-buy discount is active.',ru:'Новых уведомлений нет. Скидка 10% на первую покупку активна.',ar:'لا إشعارات جديدة. خصم 10٪ على أول شراء مفعّل.'}))}
 function closeModalX(id){document.getElementById(id).style.display='none'}
-function openDeposit(){let a=[['USDT-TRC20 / TRX (Tron)','TRrCLuyYoeHQUAtzgvKRHMZAk2mW87qiJq'],['USDT-ERC20 / ETH (Ethereum)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['USDT-BEP20 / BNB (BSC)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['SOL (Solana)','GLim8KywNojKnifkNog5oh25z3hr9rDEDdEAvQvJWked'],['BTC (Bitcoin)','bc1qeqadc80fmuwxug95tsrh2z2fr3p239h0u7adcw']];
+function openDeposit(){let a=[['USDT — TRON (TRC20) / TRX','TRrCLuyYoeHQUAtzgvKRHMZAk2mW87qiJq'],['USDT — Ethereum (ERC20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['USDT — BNB Chain (BEP20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['USDT — Polygon','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['USDT — Base','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['USDC — Ethereum (ERC20) / BNB Chain (BEP20) / Polygon / Base','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['ETH — Ethereum (ERC20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['ETH — Base','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['ETH — Arbitrum One','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['ETH — Optimism','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['POL (Polygon)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['BNB — BNB Chain (BEP20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f'],['SOL (Solana)','GLim8KywNojKnifkNog5oh25z3hr9rDEDdEAvQvJWked'],['BTC (Bitcoin)','bc1qeqadc80fmuwxug95tsrh2z2fr3p239h0u7adcw'],['DOGE (Dogecoin)','DLzdgCZgo7PoqdcyXhoM6WQMZKBqcH8nRc'],['ADA (Cardano)','addr1q82meada0t6ym864j96ypajhd4kyz0dlm4k6djnv9jn26t0pljgsmgk33gy93gxjs90ujmhak7nurrxp9746x3krw25s96vpny'],['LTC (Litecoin)','ltc1qyc4n3mrl53q40d94qan2s8zume0zh7cmhyvh4w'],['SUI (Sui)','0xdb32f7c313c8d6a840bf58c3cb6c663a8b6dac2613bae2cb5ba8aabca7d665d9']];
 document.getElementById('depositaddrs').innerHTML='<p class="netwarn">'+MT({fa:'⚠️ شبکه را دقیق انتخاب کنید؛ ارسال روی شبکه اشتباه باعث از دست رفتن دارایی می‌شود. کارمزد شبکه با فرستنده است.',en:'⚠️ Choose the network exactly; sending on the wrong network will lose the funds. Network fee is paid by the sender.',ru:'⚠️ Выбирайте сеть точно; отправка в неверной сети приведёт к потере средств. Комиссию сети платит отправитель.',ar:'⚠️ اختر الشبكة بدقة؛ الإرسال على شبكة خاطئة يؤدي إلى فقدان الأموال. رسوم الشبكة على المرسل.'})+'</p>'+a.map(x=>'<div class="addrrow"><span><b>'+x[0]+'</b><br>'+x[1]+'</span><button class="btn" onclick="copyAddr(\''+x[1]+'\',this)">'+MT({fa:'کپی',en:'Copy',ru:'Копировать',ar:'نسخ'})+'</button></div>').join('');
 document.getElementById('depositmodal').style.display='flex'}
 function openWheel(){document.getElementById('wheelmodal').style.display='flex'}
@@ -1277,27 +1293,81 @@ window.addEventListener('focus',function(){window.metaCheckAuth()});
 </script>
 <!-- /meta-auth-assistant-fix -->
 <script>/*metaTglFix*/document.addEventListener('click',function(e){if(e.target&&e.target.id=='tglTether'){e.target.classList.toggle('on')}});</script><script>/*metaRecovery*/(function(){function hook(){try{var sb=getSB&&getSB();if(!sb||!sb.auth)return;sb.auth.onAuthStateChange(function(ev){if(ev=='PASSWORD_RECOVERY'){var np=prompt('رمز جدید / New password');if(np&&np.length>=6){sb.auth.updateUser({password:np}).then(function(r){alert(r.error?r.error.message:'رمز تغییر کرد / Password updated')})}}})}catch(e){}}setTimeout(hook,1500)})();</script><script>/*metaMarketsRedirect*/window.buyNow=function(){var s=(window.curSym||'BTC');location.href='trade.html?pair='+s+'USDT'};</script><script>/*metaUsdtNet*/(function(){
-var NETS=[['TRC20','Tron','usdt-trc20'],['ERC20','Ethereum','usdt-erc20'],['BEP20','BNB Chain','usdt-bep20']];
+var NETSETS={
+USDT:[['TRC20','Tron','usdt-trc20'],['ERC20','Ethereum','usdt-erc20'],['BEP20','BNB Chain','usdt-bep20'],['Polygon','Polygon','usdt-polygon'],['Base','Base','usdt-base']],
+ETH:[['ERC20','Ethereum','eth-ethereum'],['Base','Base','eth-base'],['Arbitrum','Arbitrum One','eth-arbitrum'],['Optimism','Optimism','eth-optimism']],
+USDC:[['ERC20','Ethereum','usdc-erc20'],['BEP20','BNB Chain','usdc-bep20'],['Polygon','Polygon','usdc-polygon'],['Base','Base','usdc-base']]};
 function T(o){return (typeof MT=='function')?MT(o):o.fa}
 function warn(net){return T({fa:'⚠️ فقط روی شبکه '+net+' بفرستید؛ ارسال روی شبکه اشتباه باعث از دست رفتن دارایی می‌شود. کارمزد شبکه با فرستنده است.',en:'⚠️ Send only on the '+net+' network; sending on the wrong network will lose the funds. Network fee is paid by the sender.',ru:'⚠️ Отправляйте только в сети '+net+'; отправка в неверной сети приведёт к потере средств. Комиссию сети платит отправитель.',ar:'⚠️ أرسل فقط على شبكة '+net+'؛ الإرسال على شبكة خاطئة يؤدي إلى فقدان الأموال. رسوم الشبكة على المرسل.'})}
-function isUsdtCtx(id){if(id=='depnet')return (document.getElementById('depcoin')||{}).value=='USDT';if(id=='wdnet')return (document.getElementById('wdcoin')||{}).value=='USDT';return true}
+function val(id){var e=document.getElementById(id);return e?e.value:''}
+function ctxCoin(id){
+ if(id=='depnet')return val('depcoin');
+ if(id=='wdnet')return val('wdcoin');
+ if(id=='payoutnet'||id=='sellnet')return 'USDT';
+ if(id=='buynet'||id=='sellfromnet')return (typeof curSym!=='undefined')?curSym:'';
+ if(id=='swapnet'){var f=val('swapfrom'),t=val('swapto');return NETSETS[f]?f:t}
+ if(id=='swapnet2')return val('swapto');
+ return ''}
+function plain(id){return id=='depnet'||id=='wdnet'||id=='sellnet'}
+function ensureBoxes(){
+ var sb=document.getElementById('sellbox');
+ if(sb&&!document.getElementById('sellfromnet')){
+  var d=document.createElement('div');d.id='sellfrombox';
+  d.innerHTML='<label id="sellfromlabel"></label><select id="sellfromnet" style="display:none">'
+   +['eth-ethereum','eth-base','eth-arbitrum','eth-optimism','usdc-erc20','usdc-bep20','usdc-polygon','usdc-base'].map(function(v){return '<option value="'+v+'">'+v+'</option>'}).join('')
+   +'</select>';
+  sb.insertBefore(d,sb.firstChild);
+  document.getElementById('sellfromnet').addEventListener('change',function(){if(typeof sellInfo=='function')sellInfo()});
+ }
+ var nb=document.getElementById('swapnetbox');
+ if(nb&&!document.getElementById('swapnet2')){
+  var d2=document.createElement('div');d2.id='swapnet2box';
+  d2.innerHTML='<label id="swapnet2label"></label><select id="swapnet2" style="display:none">'
+   +['usdt-trc20','usdt-erc20','usdt-bep20','usdt-polygon','usdt-base','eth-ethereum','eth-base','eth-arbitrum','eth-optimism','usdc-erc20','usdc-bep20','usdc-polygon','usdc-base'].map(function(v){return '<option value="'+v+'">'+v+'</option>'}).join('')
+   +'</select>';
+  nb.appendChild(d2);
+ }
+}
 function build(id){var sel=document.getElementById(id);if(!sel)return;var wrap=document.getElementById(id+'-chips');
  if(!wrap){wrap=document.createElement('div');wrap.id=id+'-chips';wrap.className='netchips';sel.parentNode.insertBefore(wrap,sel.nextSibling);
   var w=document.createElement('p');w.id=id+'-warn';w.className='netwarn';wrap.parentNode.insertBefore(w,wrap.nextSibling);
   sel.style.display='none';sel.addEventListener('change',function(){render(id)});}
  render(id)}
 function render(id){var sel=document.getElementById(id),wrap=document.getElementById(id+'-chips'),w=document.getElementById(id+'-warn');if(!sel||!wrap)return;
- var show=isUsdtCtx(id);wrap.style.display=show?'flex':'none';if(w)w.style.display=show?'block':'none';if(!show)return;var sig=sel.value+'|'+(typeof metaLang=='function'?metaLang():'');if(wrap._sig==sig)return;wrap._sig=sig;
- wrap.innerHTML=NETS.map(function(n){var val=(id=='depnet'||id=='wdnet'||id=='sellnet')?n[0]:n[2];var on=sel.value==val;
-  return '<button type="button" class="netchip'+(on?' on':'')+'" data-net="'+val+'"><b>'+n[0]+'</b>'+n[1]+'</button>'}).join('');
+ var coin=ctxCoin(id),nets=NETSETS[coin];
+ var show=!!nets;
+ if(id=='swapnet2'){var f=val('swapfrom'),t=val('swapto');show=!!(NETSETS[f]&&NETSETS[t]);
+  var b2=document.getElementById('swapnet2box');if(b2)b2.style.display=show?'block':'none';
+  var l2=document.getElementById('swapnet2label');if(l2&&show)l2.textContent=T({fa:'شبکه دریافت '+t,en:t+' delivery network',ru:'Сеть получения '+t,ar:'شبكة استلام '+t});}
+ if(id=='sellfromnet'){var bf=document.getElementById('sellfrombox');if(bf)bf.style.display=show?'block':'none';
+  var lf=document.getElementById('sellfromlabel');if(lf&&show)lf.textContent=T({fa:'شبکه ارسال '+coin,en:coin+' send network',ru:'Сеть отправки '+coin,ar:'شبكة إرسال '+coin});}
+ wrap.style.display=show?'flex':'none';if(w)w.style.display=show?'block':'none';if(!show)return;
+ var vals=nets.map(function(n){return plain(id)?n[0]:n[2]});
+ if(vals.indexOf(sel.value)<0){sel.value=vals[0];
+  if(id=='depnet'&&typeof iwDepAddr=='function')iwDepAddr();
+  if(id=='sellfromnet'&&typeof sellInfo=='function')sellInfo();
+  if((id=='swapnet'||id=='swapnet2')&&typeof swapInfo=='function')swapInfo();}
+ var sig=coin+'|'+sel.value+'|'+(typeof metaLang=='function'?metaLang():'');if(wrap._sig==sig)return;wrap._sig=sig;
+ wrap.innerHTML=nets.map(function(n){var v=plain(id)?n[0]:n[2];var on=sel.value==v;
+  return '<button type="button" class="netchip'+(on?' on':'')+'" data-net="'+v+'"><b>'+n[0]+'</b>'+n[1]+'</button>'}).join('');
  wrap.querySelectorAll('.netchip').forEach(function(b){b.onclick=function(){sel.value=b.getAttribute('data-net');sel.dispatchEvent(new Event('change',{bubbles:true}));render(id)}});
- var cur=NETS.filter(function(n){return sel.value==n[0]||sel.value==n[2]})[0];
+ var cur=nets.filter(function(n){return sel.value==(plain(id)?n[0]:n[2])})[0];
  if(w&&cur)w.textContent=warn(cur[0]+' ('+cur[1]+')')}
-function refresh(){['buynet','payoutnet','swapnet','depnet','wdnet','sellnet'].forEach(build);
- var bb=document.getElementById('buynetbox');if(bb)bb.style.display=((typeof side=='undefined'||side=='buy')&&typeof curSym!=='undefined'&&curSym=='USDT')?'block':'none';
- var bl=document.getElementById('buynetlabel');if(bl)bl.textContent=T({fa:'شبکه دریافت تتر',en:'USDT delivery network',ru:'Сеть получения USDT',ar:'شبكة استلام USDT'});
- var pm=document.getElementById('paymethod');if(pm&&!document.getElementById('paymethod-warn')){var w=document.createElement('p');w.id='paymethod-warn';w.className='netwarn';pm.parentNode.insertBefore(w,pm.nextSibling)}
- var pw=document.getElementById('paymethod-warn');if(pw&&pm){var m={'usdt-trc20':'TRC20 (Tron)','usdt-erc20':'ERC20 (Ethereum)','usdt-bep20':'BEP20 (BNB Chain)'}[pm.value];pw.style.display=m?'block':'none';if(m)pw.textContent=warn(m)}}
+function refresh(){ensureBoxes();
+ ['buynet','payoutnet','swapnet','swapnet2','sellfromnet','depnet','wdnet','sellnet'].forEach(build);
+ var bb=document.getElementById('buynetbox');
+ if(bb){var show=(typeof side=='undefined'||side=='buy')&&typeof curSym!=='undefined'&&!!NETSETS[curSym];
+  bb.style.display=show?'block':'none';
+  var bl=document.getElementById('buynetlabel');
+  if(bl&&show)bl.textContent=T({fa:'شبکه دریافت '+curSym,en:curSym+' delivery network',ru:'Сеть получения '+curSym,ar:'شبكة استلام '+curSym});}
+ var sl=document.getElementById('swapnetlabel');
+ if(sl){var f=val('swapfrom'),t=val('swapto'),c=NETSETS[f]?f:t;
+  sl.textContent=T({fa:'شبکه '+(NETSETS[f]?'ارسال ':'دریافت ')+c,en:c+(NETSETS[f]?' send network':' delivery network'),ru:'Сеть '+c,ar:'شبكة '+c});}
+ var pm=document.getElementById('paymethod');
+ if(pm&&!document.getElementById('paymethod-warn')){var w=document.createElement('p');w.id='paymethod-warn';w.className='netwarn';pm.parentNode.insertBefore(w,pm.nextSibling)}
+ var pw=document.getElementById('paymethod-warn');
+ if(pw&&pm){var m={'usdt-trc20':'TRC20 (Tron)','usdt-erc20':'ERC20 (Ethereum)','usdt-bep20':'BEP20 (BNB Chain)','usdt-polygon':'Polygon','usdt-base':'Base','eth':'Ethereum (ERC20)','eth-base':'Base','eth-arbitrum':'Arbitrum One','eth-optimism':'Optimism','usdc-erc20':'USDC ERC20 (Ethereum)','usdc-bep20':'USDC BEP20 (BNB Chain)','usdc-polygon':'USDC Polygon','usdc-base':'USDC Base','pol':'POL (Polygon)'}[pm.value];
+  pw.style.display=m?'block':'none';if(m)pw.textContent=warn(m)}}
 document.addEventListener('change',function(e){if(e.target&&['depcoin','wdcoin','paymethod','swapfrom','swapto'].indexOf(e.target.id)>=0)setTimeout(refresh,50)});
 refresh();setInterval(refresh,800);
 })();</script></body></html>
