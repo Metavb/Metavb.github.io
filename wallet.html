@@ -6,7 +6,7 @@
 <meta property="og:title" content="Meta | Live Crypto Prices — 10% Off Your First Buy">
 <meta property="og:description" content="Live prices for 100+ cryptocurrencies. Pay with USDT, TRX, ETH, BNB, SOL or BTC.">
 <meta property="og:url" content="https://metavb.github.io/">
-<meta property="og:image" content="https://metavb.github.io/og.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><meta property="og:image" content="https://metavb.github.io/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -82,7 +82,7 @@ body{padding-bottom:86px}
 .addrrow button{flex:none}
 .wheel{width:230px;height:230px;border-radius:50%;margin:14px auto;border:8px solid #d4af37;background:conic-gradient(#d4af37 0 60deg,#332a0d 60deg 120deg,#f6e27a 120deg 180deg,#1a1608 180deg 240deg,#b8860b 240deg 300deg,#332a0d 300deg 360deg);display:flex;align-items:center;justify-content:center;font-size:34px;transition:transform 3.2s cubic-bezier(.15,.9,.25,1)}
 @media(max-width:640px){.pricecards{grid-template-columns:1fr 1fr}.assetcard .amt{font-size:24px}}
-.nokyc{display:inline-block;vertical-align:middle;margin-inline-start:8px;padding:2px 8px;border:1px solid #f6e27a;border-radius:999px;font-size:11px;font-weight:700;color:#fff3c4;-webkit-text-fill-color:#fff3c4;background:rgba(212,175,55,.25);letter-spacing:0}</style><style>
+.nokyc{display:inline-block;vertical-align:middle;margin-inline-start:8px;padding:2px 8px;border:1px solid #f6e27a;border-radius:999px;font-size:11px;font-weight:700;color:#fff3c4;-webkit-text-fill-color:#fff3c4;background:rgba(212,175,55,.25);letter-spacing:0}.logo{display:inline-flex;align-items:center;gap:8px}.logoimg{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 10px rgba(212,175,55,.45)}.logotext{background:linear-gradient(100deg,#8c6a1d,#d4af37 35%,#f6e27a 55%,#b8860b 80%,#f1dc9a);-webkit-background-clip:text;background-clip:text;color:transparent}</style><style>
 .bottomnav{direction:rtl;height:calc(64px + env(safe-area-inset-bottom));padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 .bottomnav a{white-space:nowrap;font-size:11.5px}
 .bottomnav a.center .ic{width:56px;height:56px;margin:-24px auto 2px;border:4px solid #050505}
@@ -186,11 +186,11 @@ html[dir="ltr"] .iwchev{transform:scaleX(-1)}
 <button class="btn" style="display:block;width:100%;margin:2px 0" onclick="setLang('fa')">فارسی</button>
 <button class="btn" style="display:block;width:100%;margin:2px 0" onclick="setLang('ru')">Русский</button>
 <button class="btn" style="display:block;width:100%;margin:2px 0" onclick="setLang('ar')">العربية</button>
-</div></div><div class="logo">Meta<span class="nokyc">بدون KYC</span></div>
+</div></div><div class="logo"><img class="logoimg" src="logo.png" alt="Meta"><span class="logotext">Meta</span><span class="nokyc">بدون KYC</span></div>
 <nav><a href="#buy">خرید و فروش</a><a href="#markets">قیمت ارز دیجیتال</a><a href="#tools">ابزارهای معاملاتی</a><a href="#spot">اصلی (اسپات)</a><a href="#academy">آموزش</a><a href="#faq">پشتیبانی</a></nav><span style="display:flex;gap:8px"><button class="btn" id="headlogin" onclick="openAuth('login')">ورود</button><button class="btn primary" id="headsignup" onclick="openAuth('signup')">ثبت‌نام</button></span>
 </header>
 <section dir="rtl" id="apphome">
-<div class="apphead"><div class="logo">Meta<span class="nokyc">بدون KYC</span></div><div class="icons"><button id="applogin" onclick="openAuth('login')" style="font-size:13px;font-weight:700">ورود</button><button id="appsignup" onclick="openAuth('signup')" style="font-size:13px;font-weight:700;background:#d4af37;border-radius:999px;padding:6px 14px">ثبت‌نام</button><button id="appprofile" onclick="openAuth('login')" title="پروفایل">👤</button><button onclick="showNotifs()" title="اعلان‌ها">🔔</button><button onclick="document.getElementById('faq').scrollIntoView()" title="پشتیبانی">🎧</button></div></div>
+<div class="apphead"><div class="logo"><img class="logoimg" src="logo.png" alt="Meta"><span class="logotext">Meta</span><span class="nokyc">بدون KYC</span></div><div class="icons"><button id="applogin" onclick="openAuth('login')" style="font-size:13px;font-weight:700">ورود</button><button id="appsignup" onclick="openAuth('signup')" style="font-size:13px;font-weight:700;background:#d4af37;border-radius:999px;padding:6px 14px">ثبت‌نام</button><button id="appprofile" onclick="openAuth('login')" title="پروفایل">👤</button><button onclick="showNotifs()" title="اعلان‌ها">🔔</button><button onclick="document.getElementById('faq').scrollIntoView()" title="پشتیبانی">🎧</button></div></div>
 <div class="appbanner">🎉 ۱۰٪ تخفیف خرید اول تا سقف ۵۰ دلار — 10% OFF first buy up to $50</div>
 <div class="assetcard"><div style="display:flex;justify-content:space-between;align-items:center"><span class="muted"><button id="eyebtn" aria-label="پنهان کردن دارایی" style="background:none;border:0;font-size:18px;cursor:pointer" onclick="toggleEye()">👁</button> ارزش تقریبی کل دارایی</span><span class="tgl"><button id="tglTether" class="on">تتر (USDT)</button></span></div>
 <div class="amt" id="assetamt">0 تتر</div><div class="muted" style="font-size:13px">با خرید اول ۱۰٪ تخفیف تا سقف ۵۰ دلار بگیرید</div></div>
@@ -527,7 +527,7 @@ async function iwInit(){try{var r=await getSB().auth.getSession();var u=r.data.s
  else iwUser=null}catch(e){}}
 document.addEventListener('DOMContentLoaded',function(){iwDepNet();iwWdNet();iwInit();setInterval(iwInit,3000)});
 </script>
-<footer><div class="footgrid"><div><div class="logo">Meta</div><p>خرید و فروش ارز دیجیتال با قیمت زنده و ۱۰٪ تخفیف خرید اول تا سقف ۵۰ دلار.</p></div>
+<footer><div class="footgrid"><div><div class="logo"><img class="logoimg" src="logo.png" alt="Meta"><span class="logotext">Meta</span></div><p>خرید و فروش ارز دیجیتال با قیمت زنده و ۱۰٪ تخفیف خرید اول تا سقف ۵۰ دلار.</p></div>
 <div><b>امکانات</b><a href="#buy">خرید آسان</a><a href="#spot">اسپات</a><a href="#mtable">لیست ارزها</a><a href="#calc">ماشین حساب</a></div>
 <div><b>لینک‌های مفید</b><a href="#academy">آکادمی</a><a href="#faq">سوالات متداول</a><a href="#tools">ابزارها</a><a href="#ordersbox">سفارش‌های من</a></div>
 <div><b>پشتیبانی</b><a href="#faq">پشتیبانی ۲۴ ساعته</a><a href="#fees">قوانین و کارمزد</a><a href="#faq">حریم خصوصی</a></div></div>
