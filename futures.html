@@ -148,12 +148,12 @@ body{padding-bottom:86px}
 </head>
 <body>
 <header>
-  <a class="logo" href="index.html">Meta<span class="nokyc">بدون KYC</span></a>
+  <a class="logo" href="index.html">Meta<span class="nokyc" data-i18n="nokyc">بدون KYC</span></a>
   <nav>
     <a href="index.html" data-i18n="spot">اسپات</a>
     <a href="futures.html" class="active" data-i18n="futures">فیوچرز</a>
     <a href="markets.html" data-i18n="markets">بازارها</a>
-  </nav><span style="display:flex;gap:8px"><a class="btn" id="headlogin" href="wallet.html">ورود</a><a class="btn primary" id="headsignup" href="wallet.html">ثبت‌نام</a></span>
+  </nav><span style="display:flex;gap:8px"><a class="btn" id="headlogin" href="wallet.html" data-i18n="login">ورود</a><a class="btn primary" id="headsignup" href="wallet.html" data-i18n="signup">ثبت‌نام</a></span>
   <div class="headbtns">
     <span class="discount" data-i18n-html="discount">🎁 <b>۱۰٪ تخفیف</b> اولین خرید اسپات</span>
     <button class="btn" id="langBtn">EN</button>
@@ -322,25 +322,57 @@ var MetaFuturesEngine = (function () {
     if (!margin) return 0;
     return pnl(side, entry, mark, qty) / margin * 100;
   }
-  /* Isolated liquidation price: mark where remaining margin = maintenance margin.
-     long : entry * (1 - 1/lev + mmr)      short: entry * (1 + 1/lev - mmr)   */
+  /* Liquidation price: mark where remaining equity = maintenance margin (mmr*qty*liq).
+     Isolated, margin = entry*qty/lev:
+       long : entry*(1-1/lev)/(1-mmr)      short: entry*(1+1/lev)/(1+mmr)   */
   function liquidationPrice(side, entry, leverage, mmr) {
     var lev = clampLeverage(leverage), m = (mmr == null ? MMR : mmr);
-    if (!(entry > 0)) return 0;
-    return side === 'long' ? entry * (1 - 1 / lev + m) : entry * (1 + 1 / lev - m);
+    if (!(entry > 0) || !isFinite(entry)) return 0;
+    return side === 'long' ? Math.max(0, entry * (1 - 1 / lev) / (1 - m))
+                           : entry * (1 + 1 / lev) / (1 + m);
   }
-  /* Cross liquidation price: whole available balance backs the position. */
+  /* Cross liquidation price: available balance (already excluding this margin)
+     plus this margin backs the position. Exact solve of equity = mmr*qty*liq. */
   function crossLiquidationPrice(side, entry, qty, balance, margin, mmr) {
     var m = (mmr == null ? MMR : mmr), q = Math.abs(qty);
-    if (!(entry > 0) || !q) return 0;
-    var buffer = (balance + margin - m * q * entry) / q; // price distance the equity can absorb
-    var liq = side === 'long' ? entry - buffer : entry + buffer;
+    if (!(entry > 0) || !isFinite(entry) || !q || !isFinite(q)) return 0;
+    var backing = Math.max(0, (+balance || 0)) + Math.max(0, (+margin || 0));
+    var liq = side === 'long' ? (entry - backing / q) / (1 - m)
+                              : (entry + backing / q) / (1 + m);
     return Math.max(0, liq);
   }
   function positionLiqPrice(pos, balance) {
     if (pos.marginMode === 'cross')
       return crossLiquidationPrice(pos.side, pos.entry, pos.qty, balance, pos.margin);
-    return liquidationPrice(pos.side, pos.entry, pos.leverage);
+    /* Isolated: use the margin actually posted (may differ from entry*qty/lev
+       after stop-order slippage), exact solve of margin+pnl = mmr*qty*liq. */
+    var q = Math.abs(pos.qty);
+    if (!(pos.entry > 0) || !q || !(pos.margin >= 0)) return liquidationPrice(pos.side, pos.entry, pos.leverage);
+    var liq = pos.side === 'long' ? (pos.entry - pos.margin / q) / (1 - MMR)
+                                  : (pos.entry + pos.margin / q) / (1 + MMR);
+    return Math.max(0, liq);
+  }
+  /* Backing available to a cross position: free balance plus the equity
+     (margin + unrealized PnL) of the OTHER cross positions. Isolated
+     positions never back a cross position. */
+  function crossBacking(state, pos, marks) {
+    var backing = Math.max(0, state.balance || 0);
+    (state.positions || []).forEach(function (p) {
+      if (p === pos || p.id === pos.id || p.marginMode !== 'cross') return;
+      var mark = marks && marks[p.symbol];
+      backing += (p.margin || 0) + (mark > 0 ? pnl(p.side, p.entry, mark, p.qty) : 0);
+    });
+    return backing;
+  }
+  /* TP/SL must sit on the correct side of the entry/order price.
+     0 / empty = unset. Returns true when valid. */
+  function validTpSl(side, refPrice, tp, sl) {
+    if (!(refPrice > 0) || !isFinite(refPrice)) return false;
+    tp = +tp || 0; sl = +sl || 0;
+    if (!isFinite(tp) || !isFinite(sl) || tp < 0 || sl < 0) return false;
+    if (side === 'long') return (!tp || tp > refPrice) && (!sl || sl < refPrice);
+    if (side === 'short') return (!tp || tp < refPrice) && (!sl || sl > refPrice);
+    return false;
   }
   function isLiquidated(pos, mark, balance) {
     var liq = positionLiqPrice(pos, balance);
@@ -377,27 +409,37 @@ var MetaFuturesEngine = (function () {
     var lev = clampLeverage(req.leverage);
     var qty = Math.abs(+req.qty || 0);
     var type = req.type || 'market';
-    var execPrice = type === 'market' ? mark : (+req.price || 0);
+    if (type !== 'market' && type !== 'limit' && type !== 'stop') return { ok: false, error: 'invalid' };
+    var orderPrice = type === 'market' ? mark : (+req.price || 0);
     if (!req.symbol || (req.side !== 'long' && req.side !== 'short')) return { ok: false, error: 'invalid' };
-    if (!(qty > 0) || !(execPrice > 0)) return { ok: false, error: 'invalid_amount' };
+    if (!(qty > 0) || !isFinite(qty) || !(orderPrice > 0) || !isFinite(orderPrice))
+      return { ok: false, error: 'invalid_amount' };
+    if (!validTpSl(req.side, orderPrice, req.tp, req.sl)) return { ok: false, error: 'invalid_tpsl' };
+    var triggered = type === 'market' ||
+      (mark > 0 && isFinite(mark) && orderTriggered({ type: type, side: req.side, price: orderPrice }, mark));
+    /* A marketable limit / already-triggered stop fills at the current mark,
+       never at a worse limit price or a stale trigger price. */
+    var execPrice = triggered ? mark : orderPrice;
+    if (!(execPrice > 0) || !isFinite(execPrice)) return { ok: false, error: 'invalid_amount' };
     var margin = requiredMargin(qty, execPrice, lev);
-    var openFee = fee(qty, execPrice, type === 'limit');
-    if (margin + openFee > state.balance) return { ok: false, error: 'insufficient_balance' };
+    var openFee = fee(qty, execPrice, type === 'limit' && !triggered);
+    if (!isFinite(margin + openFee) || margin + openFee > state.balance)
+      return { ok: false, error: 'insufficient_balance' };
     var base = {
       id: nextId(), symbol: req.symbol, side: req.side, type: type, qty: qty,
       leverage: lev, marginMode: req.marginMode === 'isolated' ? 'isolated' : 'cross',
       margin: margin, tp: +req.tp || 0, sl: +req.sl || 0, time: Date.now()
     };
-    if (type !== 'market' && !orderTriggered({ type: type, side: req.side, price: execPrice }, mark)) {
-      base.price = execPrice; base.status = 'open';
+    if (!triggered) {
+      base.price = orderPrice; base.status = 'open';
       state.balance -= (margin + openFee); // reserve margin + fee while order rests
       base.reserved = margin + openFee;
       state.orders.unshift(base);
-      record(state, { symbol: base.symbol, side: base.side, type: type, qty: qty, price: execPrice, leverage: lev, status: 'open', pnl: null });
+      record(state, { symbol: base.symbol, side: base.side, type: type, qty: qty, price: orderPrice, leverage: lev, status: 'open', pnl: null });
       return { ok: true, order: base };
     }
     state.balance -= (margin + openFee);
-    base.entry = type === 'market' ? mark : execPrice;
+    base.entry = execPrice;
     base.feePaid = openFee; base.status = 'open';
     state.positions.unshift(base);
     record(state, { symbol: base.symbol, side: base.side, type: type, qty: qty, price: base.entry, leverage: lev, status: 'filled', pnl: null });
@@ -406,11 +448,31 @@ var MetaFuturesEngine = (function () {
   function fillOrder(state, order, mark) {
     var idx = state.orders.indexOf(order);
     if (idx < 0) return null;
+    /* Limit fills at its limit price; a stop fills at the triggering mark
+       (gap/slippage included), with margin and fee recomputed at that price. */
+    var entry = order.type === 'stop' ? mark : order.price;
+    if (!(entry > 0) || !isFinite(entry)) return null;
     state.orders.splice(idx, 1);
+    var reserved = order.reserved || (order.margin + fee(order.qty, order.price, order.type === 'limit'));
+    var margin = requiredMargin(order.qty, entry, order.leverage);
+    var openFee = fee(order.qty, entry, order.type === 'limit');
+    if (margin + openFee > reserved + state.balance) {
+      /* Gap too large for the reserved margin + free balance: post everything
+         available as margin (liquidation then uses the margin actually posted). */
+      margin = reserved + state.balance - openFee;
+      if (!(margin > 0)) {
+        state.balance += reserved;
+        record(state, { symbol: order.symbol, side: order.side, type: order.type, qty: order.qty,
+                        price: order.price, leverage: order.leverage, status: 'cancelled', pnl: null });
+        return null;
+      }
+    }
+    state.balance -= (margin + openFee - reserved);
+    if (state.balance < 0 && state.balance > -1e-9) state.balance = 0;
     var pos = {
       id: order.id, symbol: order.symbol, side: order.side, type: order.type, qty: order.qty,
-      leverage: order.leverage, marginMode: order.marginMode, margin: order.margin,
-      tp: order.tp, sl: order.sl, entry: order.price, feePaid: fee(order.qty, order.price, order.type === 'limit'),
+      leverage: order.leverage, marginMode: order.marginMode, margin: margin,
+      tp: order.tp, sl: order.sl, entry: entry, feePaid: openFee,
       status: 'open', time: Date.now()
     };
     state.positions.unshift(pos);
@@ -429,15 +491,20 @@ var MetaFuturesEngine = (function () {
     return { ok: false, error: 'not_found' };
   }
   function closePosition(state, posId, mark, reason) {
+    if (!(mark > 0) || !isFinite(mark)) return { ok: false, error: 'invalid_price' };
     for (var i = 0; i < state.positions.length; i++) {
       if (state.positions[i].id === posId) {
         var pos = state.positions.splice(i, 1)[0];
         var gross = pnl(pos.side, pos.entry, mark, pos.qty);
         var closeFee = fee(pos.qty, mark, false);
         var returned = pos.margin + gross - closeFee;
-        if (returned < 0) returned = 0; // loss capped at posted margin (isolated-style floor)
+        /* Isolated loss is capped at the posted margin. Cross loss may eat
+           into the free balance, but the balance never goes below zero. */
+        if (pos.marginMode === 'cross') returned = Math.max(returned, -Math.max(0, state.balance));
+        else if (returned < 0) returned = 0;
         state.balance += returned;
-        var net = returned - pos.margin;
+        if (state.balance < 0 && state.balance > -1e-9) state.balance = 0;
+        var net = returned - pos.margin - (pos.feePaid || 0); // incl. open + close fees
         record(state, { symbol: pos.symbol, side: pos.side, type: 'close', qty: pos.qty, price: mark, leverage: pos.leverage, status: reason || 'closed', pnl: net });
         return { ok: true, position: pos, pnl: net, returned: returned, fee: closeFee };
       }
@@ -457,17 +524,26 @@ var MetaFuturesEngine = (function () {
     });
     state.positions.slice().forEach(function (pos) {
       var mark = marks[pos.symbol];
-      if (!(mark > 0)) return;
+      if (!(mark > 0) || !isFinite(mark)) return;
+      if (state.positions.indexOf(pos) < 0) return; // already closed this tick
       var hit = tpSlHit(pos, mark);
-      if (hit) {
-        var r = closePosition(state, pos.id, mark, hit);
-        if (r.ok) events.push({ kind: hit, position: pos, pnl: r.pnl });
+      /* TP is on the opposite side from liquidation, so it wins. An SL placed
+         beyond the liquidation price can never be reached: liquidation first. */
+      if (hit === 'tp') {
+        var r = closePosition(state, pos.id, mark, 'tp');
+        if (r.ok) events.push({ kind: 'tp', position: pos, pnl: r.pnl });
         return;
       }
-      if (isLiquidated(pos, mark, state.balance)) {
-        var liq = positionLiqPrice(pos, state.balance);
-        var r2 = closePosition(state, pos.id, liq, 'liquidated');
+      var backing = pos.marginMode === 'cross' ? crossBacking(state, pos, marks) : state.balance;
+      if (isLiquidated(pos, mark, backing)) {
+        var liq = positionLiqPrice(pos, backing);
+        var r2 = closePosition(state, pos.id, liq > 0 ? liq : mark, 'liquidated');
         if (r2.ok) events.push({ kind: 'liquidated', position: pos, pnl: r2.pnl });
+        return;
+      }
+      if (hit === 'sl') {
+        var r3 = closePosition(state, pos.id, mark, 'sl');
+        if (r3.ok) events.push({ kind: 'sl', position: pos, pnl: r3.pnl });
       }
     });
     return events;
@@ -479,14 +555,15 @@ var MetaFuturesEngine = (function () {
       var mark = marks && marks[p.symbol];
       if (mark > 0) upnl += pnl(p.side, p.entry, mark, p.qty);
     });
-    state.orders.forEach(function (o) { marginUsed += o.margin; });
+    state.orders.forEach(function (o) { marginUsed += (o.reserved || o.margin); });
     return { available: state.balance, marginUsed: marginUsed, upnl: upnl, total: state.balance + marginUsed + upnl };
   }
   return {
     TAKER_FEE: TAKER_FEE, MAKER_FEE: MAKER_FEE, MMR: MMR, MAX_LEVERAGE: MAX_LEVERAGE,
     clampLeverage: clampLeverage, notional: notional, requiredMargin: requiredMargin, fee: fee,
     pnl: pnl, roe: roe, liquidationPrice: liquidationPrice, crossLiquidationPrice: crossLiquidationPrice,
-    positionLiqPrice: positionLiqPrice, isLiquidated: isLiquidated, tpSlHit: tpSlHit,
+    positionLiqPrice: positionLiqPrice, crossBacking: crossBacking, validTpSl: validTpSl,
+    isLiquidated: isLiquidated, tpSlHit: tpSlHit,
     orderTriggered: orderTriggered, emptyState: emptyState, placeOrder: placeOrder,
     fillOrder: fillOrder, cancelOrder: cancelOrder, closePosition: closePosition, tick: tick, equity: equity
   };
@@ -516,7 +593,9 @@ noPositions:'پوزیشن بازی وجود ندارد',noOrders:'سفارش ب�
 thSymbol:'جفت‌ارز',thSide:'جهت',thSize:'حجم',thEntry:'قیمت ورود',thMark:'قیمت مارک',thLiq:'قیمت لیکویید',thMargin:'مارجین',
 thPnl:'سود/زیان',thType:'نوع',thPrice:'قیمت',thStatus:'وضعیت',thTime:'زمان',thAction:'عملیات',close:'بستن',cancel:'لغو',
 longSide:'لانگ',shortSide:'شورت',stOpen:'باز',stFilled:'انجام‌شده',stClosed:'بسته‌شده',stCancelled:'لغوشده',
-stTp:'حد سود',stSl:'حد ضرر',stLiquidated:'لیکویید',lev:'اهرم'},
+stTp:'حد سود',stSl:'حد ضرر',stLiquidated:'لیکویید',lev:'اهرم',title:'Meta | معاملات فیوچرز',
+login:'ورود',signup:'ثبت‌نام',nokyc:'بدون KYC',home:'خانه',tradeNav:'معامله',proLev:'اهرم حرفه‌ای',walletNav:'کیف پول',
+tpSlInvalid:'حد سود/حد ضرر را در سمت درست قیمت وارد کنید'},
 en:{spot:'Spot',futures:'Futures',markets:'Markets',buySpot:'Buy Spot',discount:'🎁 <b>10% off</b> your first spot buy',
 chg24:'24h Change',high24:'24h High',low24:'24h Low',vol24:'24h Volume',funding:'Funding Rate',markPrice:'Mark Price',
 pairsTitle:'Futures Pairs',searchPh:'Search coin…',pair:'Pair',price:'Price',assets:'Assets',equity:'Total Equity (USDT)',
@@ -532,9 +611,49 @@ noPositions:'No open positions',noOrders:'No open orders',noHistory:'No order hi
 thSymbol:'Pair',thSide:'Side',thSize:'Size',thEntry:'Entry Price',thMark:'Mark Price',thLiq:'Liq. Price',thMargin:'Margin',
 thPnl:'PnL',thType:'Type',thPrice:'Price',thStatus:'Status',thTime:'Time',thAction:'Action',close:'Close',cancel:'Cancel',
 longSide:'Long',shortSide:'Short',stOpen:'Open',stFilled:'Filled',stClosed:'Closed',stCancelled:'Cancelled',
-stTp:'Take Profit',stSl:'Stop Loss',stLiquidated:'Liquidated',lev:'Leverage'}
+stTp:'Take Profit',stSl:'Stop Loss',stLiquidated:'Liquidated',lev:'Leverage',title:'Meta | Futures',
+login:'Log In',signup:'Sign Up',nokyc:'No KYC',home:'Home',tradeNav:'Trade',proLev:'Pro Leverage',walletNav:'Wallet',
+tpSlInvalid:'Enter TP/SL on the correct side of the price'},
+ru:{spot:'Спот',futures:'Фьючерсы',markets:'Рынки',buySpot:'Купить спот',discount:'🎁 <b>Скидка 10%</b> на первую спотовую покупку',
+chg24:'Изменение за 24ч',high24:'Макс. за 24ч',low24:'Мин. за 24ч',vol24:'Объём за 24ч',funding:'Ставка финансирования',markPrice:'Маркировочная цена',
+pairsTitle:'Фьючерсные пары',searchPh:'Поиск монеты…',pair:'Пара',price:'Цена',assets:'Активы',equity:'Общий баланс (USDT)',
+available:'Доступно',marginUsed:'Использованная маржа',upnl:'Нереализованный PnL',walletBal:'Баланс кошелька',positions:'Позиции',
+openOrders:'Открытые ордера',history:'История ордеров',orderBook:'Стакан ордеров',recentTrades:'Последние сделки',priceUsdt:'Цена (USDT)',
+amount:'Количество',total:'Итого',time:'Время',cross:'Кросс',isolated:'Изолированная',leverage:'Плечо',market:'Рынок',limit:'Лимит',stop:'Стоп',
+limitPrice:'Цена ордера',stopPrice:'Цена срабатывания',tpsl:'Тейк-профит / стоп-лосс (TP/SL)',tp:'Тейк-профит (TP)',sl:'Стоп-лосс (SL)',
+availBal:'Доступный баланс',notional:'Стоимость позиции',reqMargin:'Требуемая маржа',estFee:'Примерная комиссия',
+liqLong:'Цена ликвидации (лонг)',liqShort:'Цена ликвидации (шорт)',maxLev:'Макс. плечо',long:'Лонг / купить',short:'Шорт / продать',
+insufficient:'Недостаточно средств',enterAmount:'Введите сумму',enterPrice:'Введите цену',priceLoading:'Загрузка цены…',
+orderPlaced:'Ордер размещён',posOpened:'Позиция открыта',posClosed:'Позиция закрыта',orderCancelled:'Ордер отменён',
+noPositions:'Нет открытых позиций',noOrders:'Нет открытых ордеров',noHistory:'Нет истории ордеров',
+thSymbol:'Пара',thSide:'Сторона',thSize:'Размер',thEntry:'Цена входа',thMark:'Маркировочная цена',thLiq:'Цена ликвидации',thMargin:'Маржа',
+thPnl:'PnL',thType:'Тип',thPrice:'Цена',thStatus:'Статус',thTime:'Время',thAction:'Действие',close:'Закрыть',cancel:'Отмена',
+longSide:'Лонг',shortSide:'Шорт',stOpen:'Открыт',stFilled:'Исполнен',stClosed:'Закрыт',stCancelled:'Отменён',
+stTp:'Тейк-профит',stSl:'Стоп-лосс',stLiquidated:'Ликвидирован',lev:'Плечо',title:'Meta | Фьючерсы',
+login:'Войти',signup:'Регистрация',nokyc:'Без KYC',home:'Главная',tradeNav:'Торговля',proLev:'Проф. плечо',walletNav:'Кошелёк',
+tpSlInvalid:'Введите TP/SL с правильной стороны от цены'},
+ar:{spot:'الفوري',futures:'العقود الآجلة',markets:'الأسواق',buySpot:'شراء فوري',discount:'🎁 <b>خصم 10٪</b> على أول شراء فوري',
+chg24:'تغير 24 ساعة',high24:'أعلى 24 ساعة',low24:'أدنى 24 ساعة',vol24:'حجم 24 ساعة',funding:'معدل التمويل',markPrice:'سعر العلامة',
+pairsTitle:'أزواج العقود الآجلة',searchPh:'ابحث عن عملة…',pair:'الزوج',price:'السعر',assets:'الأصول',equity:'إجمالي الرصيد (USDT)',
+available:'المتاح',marginUsed:'الهامش المستخدم',upnl:'الربح/الخسارة غير المحققة',walletBal:'رصيد المحفظة',positions:'المراكز',
+openOrders:'الأوامر المفتوحة',history:'سجل الأوامر',orderBook:'دفتر الأوامر',recentTrades:'الصفقات الأخيرة',priceUsdt:'السعر (USDT)',
+amount:'الكمية',total:'المجموع',time:'الوقت',cross:'متقاطع',isolated:'معزول',leverage:'الرافعة',market:'السوق',limit:'محدود',stop:'وقف',
+limitPrice:'سعر الأمر',stopPrice:'سعر التفعيل',tpsl:'جني الربح / وقف الخسارة (TP/SL)',tp:'جني الربح (TP)',sl:'وقف الخسارة (SL)',
+availBal:'الرصيد المتاح',notional:'قيمة المركز',reqMargin:'الهامش المطلوب',estFee:'الرسوم التقديرية',
+liqLong:'سعر التصفية (شراء)',liqShort:'سعر التصفية (بيع)',maxLev:'أقصى رافعة',long:'شراء',short:'بيع',
+insufficient:'الرصيد غير كافٍ',enterAmount:'أدخل المبلغ',enterPrice:'أدخل السعر',priceLoading:'جارٍ تحميل السعر…',
+orderPlaced:'تم وضع الأمر',posOpened:'تم فتح المركز',posClosed:'تم إغلاق المركز',orderCancelled:'تم إلغاء الأمر',
+noPositions:'لا توجد مراكز مفتوحة',noOrders:'لا توجد أوامر مفتوحة',noHistory:'لا يوجد سجل أوامر',
+thSymbol:'الزوج',thSide:'الاتجاه',thSize:'الحجم',thEntry:'سعر الدخول',thMark:'سعر العلامة',thLiq:'سعر التصفية',thMargin:'الهامش',
+thPnl:'الربح/الخسارة',thType:'النوع',thPrice:'السعر',thStatus:'الحالة',thTime:'الوقت',thAction:'الإجراء',close:'إغلاق',cancel:'إلغاء',
+longSide:'شراء',shortSide:'بيع',stOpen:'مفتوح',stFilled:'تم التنفيذ',stClosed:'مغلق',stCancelled:'ملغي',
+stTp:'جني الربح',stSl:'وقف الخسارة',stLiquidated:'تمت التصفية',lev:'الرافعة',title:'Meta | العقود الآجلة',
+login:'تسجيل الدخول',signup:'إنشاء حساب',nokyc:'بدون KYC',home:'الرئيسية',tradeNav:'التداول',proLev:'الرافعة الاحترافية',walletNav:'المحفظة',
+tpSlInvalid:'أدخل TP/SL في الجهة الصحيحة من السعر'}
 };
-var lang = localStorage.getItem('meta_futures_lang') || 'fa';
+var lang = 'fa';
+try { lang = localStorage.getItem('meta-lang') || localStorage.getItem('meta_futures_lang') || 'fa'; } catch (e) {}
+if (!I18N[lang]) lang = 'fa';
 function t(k) { return (I18N[lang] && I18N[lang][k]) || I18N.fa[k] || k; }
 function applyLang() {
   document.documentElement.lang = lang;
@@ -542,10 +661,20 @@ function applyLang() {
   document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
   document.querySelectorAll('[data-i18n-html]').forEach(function (el) { el.innerHTML = t(el.getAttribute('data-i18n-html')); });
   document.querySelectorAll('[data-i18n-ph]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-i18n-ph')); });
-  $('langBtn').textContent = lang === 'fa' ? 'EN' : 'فارسی';
+  $('langBtn').textContent = lang === 'fa' ? 'EN' : 'FA';
+  document.title = t('title');
   $('priceLabel').textContent = ui.orderType === 'stop' ? t('stopPrice') : t('limitPrice');
   renderTabs(); renderCalc();
+  try { document.dispatchEvent(new CustomEvent('meta-lang-change', { detail: lang })); } catch (e) {}
 }
+/* The global language menu calls window.applyLang after storing meta-lang;
+   that stored value (fa/en/ru/ar) is authoritative here. */
+window.applyLang = function () {
+  var l = null;
+  try { l = localStorage.getItem('meta-lang'); } catch (e) {}
+  if (l && I18N[l]) lang = l;
+  applyLang(); refreshAll();
+};
 
 /* ---------- pairs & market data ---------- */
 var PAIRS = [
@@ -555,7 +684,7 @@ var PAIRS = [
  ['OP','optimism'],['INJ','injective-protocol'],['SUI','sui'],['PEPE','pepe'],['TRX','tron']
 ];
 var market = {}; // SYM -> {price, chg, high, low, vol}
-PAIRS.forEach(function (p) { market[p[0]] = { id: p[1], price: 0, chg: 0, high: 0, low: 0, vol: 0 }; });
+PAIRS.forEach(function (p) { market[p[0]] = { id: p[1], price: 0, chg: 0, high: 0, low: 0, vol: 0, updatedAt: 0 }; });
 var ui = { symbol: 'BTC', marginMode: 'cross', leverage: 10, orderType: 'market', tab: 'positions', tf: '15m' };
 
 /* ---------- persisted account state (balance starts at 0) ---------- */
@@ -563,8 +692,23 @@ var LS_KEY = 'meta_futures_state_v1';
 var state = E.emptyState();
 try {
   var saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
-  if (saved && typeof saved.balance === 'number' && Array.isArray(saved.positions) &&
-      Array.isArray(saved.orders) && Array.isArray(saved.history)) state = saved;
+  if (saved && isFinite(saved.balance) && saved.balance >= 0 && Array.isArray(saved.positions) &&
+      Array.isArray(saved.orders) && Array.isArray(saved.history)) {
+    var saneRow = function (r, needEntry) {
+      return r && typeof r.symbol === 'string' && (r.side === 'long' || r.side === 'short') &&
+        isFinite(r.qty) && r.qty > 0 && isFinite(r.margin) && r.margin >= 0 &&
+        (!needEntry || (isFinite(r.entry) && r.entry > 0)) &&
+        (needEntry || (isFinite(r.price) && r.price > 0));
+    };
+    state = {
+      balance: saved.balance,
+      positions: saved.positions.filter(function (r) { return saneRow(r, true); }),
+      orders: saved.orders.filter(function (r) { return saneRow(r, false); }),
+      history: saved.history.filter(function (r) {
+        return r && typeof r.symbol === 'string' && isFinite(r.qty) && isFinite(r.price);
+      })
+    };
+  }
 } catch (e) { state = E.emptyState(); }
 function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
 
@@ -572,6 +716,7 @@ function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } c
 function fmt(n, d) {
   if (!isFinite(n)) return '—';
   d = d == null ? 2 : d;
+  if (Math.abs(n) < Math.pow(10, -d) / 2) n = 0; // avoid -0.00
   return Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 }
 function fmtPrice(n) {
@@ -580,7 +725,9 @@ function fmtPrice(n) {
   return fmt(n, d);
 }
 function fmtQty(n) { return fmt(n, Math.abs(n) >= 100 ? 2 : Math.abs(n) >= 1 ? 4 : 6); }
-function marks() { var m = {}; PAIRS.forEach(function (p) { if (market[p[0]].price > 0) m[p[0]] = market[p[0]].price; }); return m; }
+var PRICE_FRESH_MS = 120000;
+function isFresh(sym) { return market[sym].price > 0 && Date.now() - market[sym].updatedAt < PRICE_FRESH_MS; }
+function marks() { var m = {}; PAIRS.forEach(function (p) { if (isFresh(p[0])) m[p[0]] = market[p[0]].price; }); return m; }
 function cur() { return market[ui.symbol]; }
 var toastTimer = null;
 function toast(msg) {
@@ -594,15 +741,19 @@ function fetchCoinGecko() {
   return fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=' + ids + '&price_change_percentage=24h')
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (rows) {
+      var valid = 0;
       rows.forEach(function (row) {
         var sym = row.symbol.toUpperCase();
-        if (!market[sym]) return;
-        market[sym].price = row.current_price || market[sym].price;
+        if (!market[sym] || !(row.current_price > 0)) return;
+        valid++;
+        market[sym].price = row.current_price;
+        market[sym].updatedAt = Date.now();
         market[sym].chg = row.price_change_percentage_24h || 0;
         market[sym].high = row.high_24h || 0;
         market[sym].low = row.low_24h || 0;
         market[sym].vol = row.total_volume || 0;
       });
+      if (!valid) throw new Error('no prices'); // fall through to Coinbase
       onPrices();
     });
 }
@@ -611,7 +762,9 @@ function fetchCoinbase(sym) {
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (d) {
       var price = parseFloat(d.price);
-      if (price > 0) { market[sym].price = price; }
+      if (!(price > 0)) throw new Error('no price');
+      market[sym].price = price;
+      market[sym].updatedAt = Date.now();
       return fetch('https://api.exchange.coinbase.com/products/' + sym + '-USD/stats')
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (s) {
@@ -622,8 +775,9 @@ function fetchCoinbase(sym) {
             market[sym].vol = (parseFloat(s.volume) || 0) * price;
             if (open > 0) market[sym].chg = (price - open) / open * 100;
           }
-          onPrices();
-        });
+        })
+        .catch(function () {}) // stats are optional; the ticker price stands
+        .then(function () { onPrices(); });
     });
 }
 function refreshPrices() {
@@ -809,13 +963,15 @@ function renderCalc() {
   $('cNotional').textContent = fmt(notional) + ' USDT';
   $('cMargin').textContent = fmt(margin) + ' USDT';
   $('cFee').textContent = fmt(fee, 4) + ' USDT';
+  $('cMargin').className = 'num' + (margin + fee > state.balance && inp.qty > 0 ? ' down' : '');
   var ref = inp.execPrice > 0 ? inp.execPrice : cur().price;
   if (ref > 0) {
+    var backing = Math.max(0, state.balance - margin - fee);
     var liqL = ui.marginMode === 'cross' && inp.qty > 0
-      ? E.crossLiquidationPrice('long', ref, inp.qty, state.balance, margin)
+      ? E.crossLiquidationPrice('long', ref, inp.qty, backing, margin)
       : E.liquidationPrice('long', ref, lev);
     var liqS = ui.marginMode === 'cross' && inp.qty > 0
-      ? E.crossLiquidationPrice('short', ref, inp.qty, state.balance, margin)
+      ? E.crossLiquidationPrice('short', ref, inp.qty, backing, margin)
       : E.liquidationPrice('short', ref, lev);
     $('cLiqL').textContent = fmtPrice(liqL) + ' USDT';
     $('cLiqS').textContent = fmtPrice(liqS) + ' USDT';
@@ -832,7 +988,7 @@ function statusText(s) {
 }
 function timeText(ts) {
   var d = new Date(ts);
-  return d.toLocaleDateString(lang === 'fa' ? 'fa-IR' : 'en-GB') + ' ' +
+  return d.toLocaleDateString({ fa: 'fa-IR', en: 'en-GB', ru: 'ru-RU', ar: 'ar-EG-u-nu-latn' }[lang] || 'en-GB') + ' ' +
     [d.getHours(), d.getMinutes()].map(function (x) { return String(x).padStart(2, '0'); }).join(':');
 }
 function renderTabs() {
@@ -848,7 +1004,7 @@ function renderTabs() {
         return '<tr><td class="num">' + p.symbol + '/USDT</td><td>' + sideCell(p.side) +
           ' <span class="num" style="color:var(--lav)">' + p.leverage + 'x</span></td>' +
           '<td class="num">' + fmtQty(p.qty) + ' ' + p.symbol + '</td><td class="num">' + fmtPrice(p.entry) + '</td>' +
-          '<td class="num">' + fmtPrice(mark) + '</td><td class="num">' + fmtPrice(E.positionLiqPrice(p, state.balance)) + '</td>' +
+          '<td class="num">' + fmtPrice(mark) + '</td><td class="num">' + fmtPrice(E.positionLiqPrice(p, E.crossBacking(state, p, m))) + '</td>' +
           '<td class="num">' + fmt(p.margin) + ' USDT</td>' +
           '<td class="num ' + (pnl >= 0 ? 'up' : 'down') + '">' + (pnl >= 0 ? '+' : '') + fmt(pnl) + ' (' + (roe >= 0 ? '+' : '') + fmt(roe) + '%)</td>' +
           '<td class="num">' + (p.tp > 0 ? fmtPrice(p.tp) : '—') + ' / ' + (p.sl > 0 ? fmtPrice(p.sl) : '—') + '</td>' +
@@ -858,7 +1014,8 @@ function renderTabs() {
       b.addEventListener('click', function () {
         var pos = state.positions.filter(function (p) { return String(p.id) === b.getAttribute('data-close'); })[0];
         if (!pos) return;
-        var r = E.closePosition(state, pos.id, m[pos.symbol] || pos.entry, 'closed');
+        if (!isFresh(pos.symbol)) { toast(t('priceLoading')); refreshCurrent(); return; }
+        var r = E.closePosition(state, pos.id, market[pos.symbol].price, 'closed');
         if (r.ok) { save(); toast(t('posClosed')); refreshAll(); }
       });
     });
@@ -900,19 +1057,22 @@ function renderTabs() {
 /* ---------- place order ---------- */
 function place(side) {
   var price = cur().price;
-  if (!(price > 0)) { toast(t('priceLoading')); return; }
+  if (!isFresh(ui.symbol)) { toast(t('priceLoading')); refreshCurrent(); return; }
   var inp = orderInputs();
-  if (!(inp.amount > 0)) { toast(t('enterAmount')); return; }
-  if (ui.orderType !== 'market' && !(inp.execPrice > 0)) { toast(t('enterPrice')); return; }
+  if (!(inp.amount > 0) || !isFinite(inp.amount) || !(inp.qty > 0) || !isFinite(inp.qty)) { toast(t('enterAmount')); return; }
+  if (ui.orderType !== 'market' && (!(inp.execPrice > 0) || !isFinite(inp.execPrice))) { toast(t('enterPrice')); return; }
   var useTpSl = $('tpslChk').checked;
+  var tpVal = useTpSl ? (parseFloat($('tpPrice').value) || 0) : 0;
+  var slVal = useTpSl ? (parseFloat($('slPrice').value) || 0) : 0;
+  if (useTpSl && !tpVal && !slVal) { toast(t('tpSlInvalid')); return; }
+  if (!E.validTpSl(side, inp.execPrice, tpVal, slVal)) { toast(t('tpSlInvalid')); return; }
   var r = E.placeOrder(state, {
     symbol: ui.symbol, side: side, type: ui.orderType, price: inp.execPrice, qty: inp.qty,
     leverage: ui.leverage, marginMode: ui.marginMode,
-    tp: useTpSl ? (parseFloat($('tpPrice').value) || 0) : 0,
-    sl: useTpSl ? (parseFloat($('slPrice').value) || 0) : 0
+    tp: tpVal, sl: slVal
   }, price);
   if (!r.ok) {
-    toast(r.error === 'insufficient_balance' ? t('insufficient') : t('enterAmount'));
+    toast(r.error === 'insufficient_balance' ? t('insufficient') : r.error === 'invalid_tpsl' ? t('tpSlInvalid') : t('enterAmount'));
     return;
   }
   save();
@@ -951,7 +1111,7 @@ sel.addEventListener('change', function () { selectSymbol(sel.value); });
 $('pairSearch').addEventListener('input', renderPairs);
 $('langBtn').addEventListener('click', function () {
   lang = lang === 'fa' ? 'en' : 'fa';
-  localStorage.setItem('meta_futures_lang', lang);
+  try { localStorage.setItem('meta_futures_lang', lang); localStorage.setItem('meta-lang', lang); } catch (e) {}
   applyLang(); refreshAll();
 });
 document.querySelectorAll('#tfBar .tf').forEach(function (b) {
@@ -996,7 +1156,9 @@ document.querySelectorAll('#pctBtns button').forEach(function (b) {
     document.querySelectorAll('#pctBtns button').forEach(function (x) { x.classList.remove('active'); });
     b.classList.add('active');
     var pct = +b.getAttribute('data-pct') / 100;
-    var usdt = state.balance * pct * ui.leverage; // % of available margin capacity
+    var feeRate = ui.orderType === 'limit' ? E.MAKER_FEE : E.TAKER_FEE;
+    // % of balance covering margin + open fee: notional/lev + notional*fee = pct*balance
+    var usdt = state.balance * pct / (1 / ui.leverage + feeRate);
     if ($('amtUnit').value === 'USDT') $('ordAmount').value = usdt ? usdt.toFixed(2) : '0';
     else $('ordAmount').value = cur().price > 0 && usdt ? (usdt / cur().price).toFixed(6) : '0';
     renderCalc();
@@ -1026,20 +1188,27 @@ setInterval(refreshPrices, 60000);
 setInterval(function () { if (cur().price > 0) { renderBook(); } }, 4000);
 })();
 </script>
-<nav class="bottomnav"><a class="" href="index.html"><span class="ic">🏠</span>خانه</a><a class="" href="markets.html"><span class="ic">📊</span>بازارها</a><a class="center" href="trade.html"><span class="ic">⇅</span>معامله</a><a class="on " href="futures.html"><span class="ic">🚀</span>اهرم حرفه‌ای <span class="badge100">100x</span></a><a class="" href="wallet.html"><span class="ic">👛</span>کیف پول</a></nav><script>
-// mode/pair from URL + bottom nav rtl
-(function(){var q=new URLSearchParams(location.search);var pair=q.get('pair'),mode=q.get('mode');
+<nav class="bottomnav"><a class="" href="index.html"><span class="ic">🏠</span><span data-i18n="home">خانه</span></a><a class="" href="markets.html"><span class="ic">📊</span><span data-i18n="markets">بازارها</span></a><a class="center" href="trade.html"><span class="ic">⇅</span><span data-i18n="tradeNav">معامله</span></a><a class="on " href="futures.html"><span class="ic">🚀</span><span data-i18n="proLev">اهرم حرفه‌ای</span> <span class="badge100">100x</span></a><a class="" href="wallet.html"><span class="ic">👛</span><span data-i18n="walletNav">کیف پول</span></a></nav><script>
+// mode/pair from URL + leverage preset
+(function(){var q=new URLSearchParams(location.search);var pair=(q.get('pair')||'').toUpperCase().replace(/USDT$/,''),mode=q.get('mode');
 document.addEventListener('DOMContentLoaded',function(){
- if(pair){var sel=document.querySelector('select');document.querySelectorAll('[data-pair],.pairrow,button,div').forEach(function(e){if(e.textContent.trim().replace('/','')==pair&&e.onclick)e.click()});
-  var inp=document.querySelector('input[type=search],input[placeholder*="جستجو"]');if(inp){inp.value=pair.replace('USDT','');inp.dispatchEvent(new Event('input',{bubbles:true}))}}
- if(mode){var lev={classic:10,easy:20,pro:100}[mode];var r=document.querySelector('input[type=range]');if(r&&lev){r.value=lev;r.dispatchEvent(new Event('input',{bubbles:true}))}
-  document.title='Meta | '+(mode=='classic'?'اهرم کلاسیک':mode=='easy'?'اهرم آسان':'اهرم حرفه‌ای')+' '+ (pair||'BTCUSDT');}
+ if(pair){var sel=document.getElementById('pairSel');
+  if(sel&&Array.prototype.some.call(sel.options,function(o){return o.value===pair})){
+   sel.value=pair;sel.dispatchEvent(new Event('change',{bubbles:true}));}}
+ if(mode){var lev={classic:10,easy:20,pro:100}[mode];var r=document.getElementById('levRange');
+  if(r&&lev){r.value=lev;r.dispatchEvent(new Event('input',{bubbles:true}))}
+  var l='fa';try{l=localStorage.getItem('meta-lang')||'fa'}catch(e){}
+  var names={fa:{classic:'اهرم کلاسیک',easy:'اهرم آسان',pro:'اهرم حرفه‌ای'},
+             en:{classic:'Classic Leverage',easy:'Easy Leverage',pro:'Pro Leverage'},
+             ru:{classic:'Классическое плечо',easy:'Лёгкое плечо',pro:'Проф. плечо'},
+             ar:{classic:'الرافعة الكلاسيكية',easy:'الرافعة السهلة',pro:'الرافعة الاحترافية'}};
+  document.title='Meta | '+((names[l]||names.fa)[mode]||(names[l]||names.fa).pro)+' '+(pair?pair+'/USDT':'BTC/USDT');}
 });})();
 </script><style>.bottomnav{direction:rtl}header{flex-wrap:wrap}input,select{font-size:16px}</style>
 <style>#metalangwrap{position:relative;display:inline-flex}.metalangbtn{background:#1c0f33;border:1px solid #7c3aed;color:#e9d5ff;border-radius:9px;padding:6px 10px;font-size:13px;cursor:pointer;white-space:nowrap}#metalangmenu{position:absolute;top:40px;inset-inline-end:0;background:#14092a;border:1px solid #7c3aed;border-radius:10px;padding:6px;z-index:200;min-width:150px;display:none;box-shadow:0 10px 30px #000c}#metalangmenu button{display:block;width:100%;margin:2px 0;background:transparent;border:1px solid #3b1d63;color:#e9d5ff;border-radius:8px;padding:9px;cursor:pointer;text-align:start}#metalangmenu button:hover{background:#2a1052}</style>
 <script>
 (function(){
-var E=[["بدون KYC", "No KYC", "Без KYC", "بدون KYC"],["کیف پول داخلی Meta", "Meta Internal Wallet", "Внутренний кошелёк Meta", "محفظة Meta الداخلية"],["برای دیدن کیف پول داخلی، اول با ایمیل وارد شوید یا ثبت‌نام کنید.", "Log in or sign up with email first to see your internal wallet.", "Сначала войдите или зарегистрируйтесь по email.", "سجّل الدخول أو أنشئ حسابًا بالبريد الإلكتروني أولًا."],["ورود / ثبت‌نام با ایمیل", "Email Log In / Sign Up", "Вход / регистрация по email", "تسجيل الدخول / إنشاء حساب بالبريد"],["موجودی قابل استفاده", "Available Balance", "Доступный баланс", "الرصيد المتاح"],["در انتظار تأیید", "Pending Confirmation", "Ожидает подтверждения", "بانتظار التأكيد"],["واریز به کیف پول داخلی", "Deposit to Internal Wallet", "Пополнение внутреннего кошелька", "إيداع في المحفظة الداخلية"],["برداشت / انتقال به بیرون", "Withdraw / Transfer Out", "Вывод / перевод наружу", "سحب / تحويل إلى الخارج"],["فروش از موجودی داخلی", "Sell from Internal Balance", "Продать с внутреннего баланса", "بيع من الرصيد الداخلي"],["تاریخچه", "History", "История", "السجل"],["ثبت درخواست واریز", "Submit Deposit Request", "Отправить запрос на пополнение", "إرسال طلب الإيداع"],["ثبت درخواست برداشت", "Submit Withdrawal Request", "Отправить запрос на вывод", "إرسال طلب السحب"],["ثبت درخواست فروش", "Submit Sell Request", "Отправить запрос на продажу", "إرسال طلب البيع"],["مقدار", "Amount", "Сумма", "المبلغ"],["شبکه", "Network", "Сеть", "الشبكة"],["ارز", "Coin", "Монета", "العملة"],["خانه", "Home", "Главная", "الرئيسية"], ["بازارها", "Markets", "Рынки", "الأسواق"], ["معامله", "Trade", "Торговля", "التداول"], ["اهرم حرفه‌ای", "Pro Leverage", "Проф. плечо", "الرافعة الاحترافية"], ["کیف پول", "Wallet", "Кошелёк", "المحفظة"], ["خرید و فروش", "Buy & Sell", "Покупка и продажа", "الشراء والبيع"], ["قیمت ارز دیجیتال", "Crypto Prices", "Цены криптовалют", "أسعار العملات الرقمية"], ["ابزارهای معاملاتی", "Trading Tools", "Торговые инструменты", "أدوات التداول"], ["اصلی (اسپات)", "Spot", "Спот", "الفوري"], ["اسپات", "Spot", "Спот", "الفوري"], ["آموزش", "Learn", "Обучение", "التعلم"], ["پشتیبانی", "Support", "Поддержка", "الدعم"], ["ارزش تقریبی کل دارایی", "Total Assets Value", "Общая стоимость активов", "القيمة الإجمالية للأصول"], ["تتر", "Tether", "Tether", "تيثر"], ["با خرید اول ۱۰٪ تخفیف تا سقف ۵۰ دلار بگیرید", "Get 10% off your first buy up to $50", "Скидка 10% на первую покупку до $50", "احصل على خصم 10٪ على أول شراء حتى 50 دولارًا"], ["0 تتر", "0 USDT", "0 USDT", "0 USDT"], ["واریز", "Deposit", "Пополнение", "إيداع"], ["اهرم کلاسیک", "Classic Leverage", "Классическое плечо", "الرافعة الكلاسيكية"], ["خرید آسان", "Easy Buy", "Лёгкая покупка", "شراء سهل"], ["گردونه شانس", "Lucky Wheel", "Колесо удачи", "عجلة الحظ"], ["درآمد ثابت", "Fixed Income", "Фиксированный доход", "الدخل الثابت"], ["اهرم آسان", "Easy Leverage", "Лёгкое плечо", "الرافعة السهلة"], ["بیشتر", "More", "Ещё", "المزيد"], ["تتر (یک دلار) ₮", "Tether (one dollar) ₮", "Tether (один доллар) ₮", "تيثر (دولار واحد) ₮"], ["طلای دیجیتال 🏆", "Digital Gold 🏆", "Цифровое золото 🏆", "الذهب الرقمي 🏆"], ["طلای دیجیتال", "Digital Gold", "Цифровое золото", "الذهب الرقمي"], ["🎉 ۱۰٪ تخفیف خرید اول تا سقف ۵۰ دلار — 10% OFF first buy up to $50", "🎉 10% OFF first buy up to $50", "🎉 Первая покупка: скидка 10% до $50", "🎉 أول عملية شراء: خصم 10٪ حتى 50 دولارًا"], ["🎉 10% OFF first buy up to $50 — ۱۰٪ تخفیف خرید اول تا سقف ۵۰ دلار", "🎉 10% OFF first buy up to $50", "🎉 Первая покупка: скидка 10% до $50", "🎉 أول عملية شراء: خصم 10٪ حتى 50 دولارًا"], ["خرید", "Buy", "Купить", "شراء"], ["فروش", "Sell", "Продать", "بيع"], ["تبدیل", "Swap", "Обмен", "تبديل"], ["تبدیل Swap", "Swap", "Обмен", "تبديل"], ["فروش آسان", "Easy Sell", "Лёгкая продажа", "بيع سهل"], ["خرید و فروش آسان", "Easy Buy & Sell", "Лёгкая покупка и продажа", "شراء وبيع سهل"], ["🔍 جستجوی ارز… بیت‌کوین / BTC / Bitcoin", "🔍 Search coin… Bitcoin / BTC", "🔍 Поиск монеты… Bitcoin / BTC", "🔍 ابحث عن عملة… Bitcoin / BTC"], ["جستجوی ارز…", "Search coin…", "Поиск монеты…", "ابحث عن عملة…"], ["جستجوی ارز… Search coin", "Search coin…", "Поиск монеты…", "ابحث عن عملة…"], ["جستجو در سوالات…", "Search questions…", "Поиск вопросов…", "ابحث في الأسئلة…"], ["از ارز (می‌فرستید) — From coin", "From coin (you send)", "Из монеты (отправляете)", "من عملة (ترسلها)"], ["به ارز (دریافت می‌کنید) — To coin", "To coin (you receive)", "В монету (получаете)", "إلى عملة (تستلمها)"], ["از ارز", "From coin", "Из монеты", "من عملة"], ["به ارز", "To coin", "В монету", "إلى عملة"], ["مقداری که دریافت می‌کنید — You receive", "You receive", "Вы получите", "ستستلم"], ["نرخ تبدیل زنده — Live rate", "Live rate", "Живой курс", "السعر المباشر"], ["آدرس شما برای دریافت ارز مقصد — Your receiving address", "Your receiving address", "Ваш адрес получения", "عنوان الاستلام الخاص بك"], ["آدرس تتر شما برای دریافت — Your USDT receiving address", "Your USDT receiving address", "Ваш адрес получения USDT", "عنوان استلام USDT الخاص بك"], ["شبکه دریافت تتر — USDT payout network", "USDT payout network", "Сеть выплаты USDT", "شبكة دفع USDT"], ["شبکه تتر — USDT network", "USDT network", "Сеть USDT", "شبكة USDT"], ["ارز را به این آدرس Meta بفرستید — Send your coin to this Meta address", "Send your coin to this Meta address", "Отправьте монету на этот адрес Meta", "أرسل عملتك إلى عنوان Meta هذا"], ["ارز مبدأ را به این آدرس Meta بفرستید — Send the from-coin to this Meta address", "Send the from-coin to this Meta address", "Отправьте исходную монету на этот адрес Meta", "أرسل العملة المصدر إلى عنوان Meta هذا"], ["شناسه تراکنش ارسال شما (اگر دستی فرستادید) — Your send transaction ID (manual send)", "Your send transaction ID (manual send)", "ID вашей транзакции (ручная отправка)", "معرّف معاملة الإرسال (إرسال يدوي)"], ["کپی", "Copy", "Копировать", "نسخ"], ["بستن", "Close", "Закрыть", "إغلاق"], ["مبلغ (USDT)", "Amount (USDT)", "Сумма (USDT)", "المبلغ (USDT)"], ["مقدار", "Amount", "Количество", "الكمية"], ["ارز", "Coin", "Монета", "العملة"], ["نماد", "Symbol", "Символ", "الرمز"], ["قیمت ↕", "Price ↕", "Цена ↕", "السعر ↕"], ["قیمت با ۱۰٪ تخفیف", "Price with 10% OFF", "Цена со скидкой 10%", "السعر بخصم 10٪"], ["تغییرات ۲۴h ↕", "24h Change ↕", "Изменение за 24ч ↕", "تغير 24 ساعة ↕"], ["حجم ۲۴ ساعت ↕", "24h Volume ↕", "Объём за 24ч ↕", "حجم 24 ساعة ↕"], ["لیست ارزها", "Coin List", "Список монет", "قائمة العملات"], ["لیست ارزها — قیمت زنده", "Coin List — Live Prices", "Список монет — живые цены", "قائمة العملات — أسعار مباشرة"], ["همه ارزها", "All Coins", "Все монеты", "كل العملات"], ["استیبل کوین", "Stablecoins", "Стейблкоины", "العملات المستقرة"], ["میم کوین", "Meme Coins", "Мем-монеты", "عملات الميم"], ["بیشترین رشد", "Top Gainers", "Лидеры роста", "الأكثر ارتفاعًا"], ["بیشترین ریزش", "Top Losers", "Лидеры падения", "الأكثر انخفاضًا"], ["بیشترین حجم", "Highest Volume", "Наибольший объём", "الأعلى حجمًا"], ["Meta — خرید و فروش امن و آسان ارز دیجیتال", "Meta — Safe & Easy Crypto Trading", "Meta — безопасная и лёгкая торговля криптой", "Meta — تداول عملات رقمية آمن وسهل"], ["خرید و فروش ارز دیجیتال با قیمت زنده و ۱۰٪ تخفیف خرید اول تا سقف ۵۰ دلار.", "Buy and sell crypto at live prices with 10% off your first buy up to $50.", "Покупайте и продавайте крипту по живым ценам со скидкой 10% на первую покупку до $50.", "اشترِ وبع العملات الرقمية بأسعار مباشرة مع خصم 10٪ على أول شراء حتى 50 دولارًا."], ["قیمت زنده بیش از ۱۰۰ ارز، خرید آسان و اسپات، با", "Live prices for 100+ coins, easy & spot buying, with", "Живые цены 100+ монет, лёгкая и спотовая покупка, с", "أسعار مباشرة لأكثر من 100 عملة، شراء سهل وفوري، مع"], ["۱۰٪ تخفیف خرید اول تا سقف ۵۰ دلار", "10% off first buy up to $50", "скидкой 10% на первую покупку до $50", "خصم 10٪ على أول شراء حتى 50 دولارًا"], ["شروع معامله — Start Trading", "Start Trading", "Начать торговлю", "ابدأ التداول"], ["خرید در ۳ قدم", "Buy in 3 Steps", "Покупка в 3 шага", "الشراء في 3 خطوات"], ["۱) ارز را انتخاب کنید. ۲) مقدار و روش پرداخت را مشخص کنید. ۳) پرداخت کنید و آدرس دریافت را وارد کنید.", "1) Choose a coin. 2) Set amount and payment method. 3) Pay and enter your receiving address.", "1) Выберите монету. 2) Укажите сумму и способ оплаты. 3) Оплатите и введите адрес получения.", "1) اختر عملة. 2) حدد المبلغ وطريقة الدفع. 3) ادفع وأدخل عنوان الاستلام."], ["ابزارهای معاملاتی Meta", "Meta Trading Tools", "Торговые инструменты Meta", "أدوات تداول Meta"], ["ابزارها", "Tools", "Инструменты", "الأدوات"], ["امکانات", "Features", "Возможности", "المزايا"], ["انتقال و کیف پول", "Transfer & Wallet", "Перевод и кошелёк", "التحويل والمحفظة"], ["لینک‌های مفید", "Useful Links", "Полезные ссылки", "روابط مفيدة"], ["پشتیبانی و بازار", "Support & Market", "Поддержка и рынок", "الدعم والسوق"], ["آدرس‌های واریز Meta — شبکه را درست انتخاب کنید:", "Meta deposit addresses — choose the right network:", "Адреса пополнения Meta — выберите верную сеть:", "عناوين إيداع Meta — اختر الشبكة الصحيحة:"], ["بچرخانید و کد تخفیف یا امتیاز بگیرید", "Spin and win a discount code or points", "Крутите и выигрывайте промокод или баллы", "أدر واربح كود خصم أو نقاطًا"], ["چرخاندن", "Spin", "Крутить", "أدر"], ["درآمد ثابت / استیکینگ", "Fixed Income / Staking", "Фиксированный доход / стейкинг", "الدخل الثابت / الستيكينغ"], ["نرخ سالانه ٪", "Annual rate %", "Годовая ставка %", "المعدل السنوي ٪"], ["مدت (روز)", "Duration (days)", "Срок (дни)", "المدة (أيام)"], ["محاسبه", "Calculate", "Рассчитать", "احسب"], ["ماشین حساب", "Calculator", "Калькулятор", "الحاسبة"], ["ماشین حساب ارز دیجیتال", "Crypto Calculator", "Криптокалькулятор", "حاسبة العملات الرقمية"], ["ماشین حساب و تبدیل ارز", "Calculator & Coin Swap", "Калькулятор и обмен монет", "الحاسبة وتبديل العملات"], ["تبدیل ارزها به هم با قیمت زنده در بخش ماشین‌حساب.", "Swap coins at live prices in the calculator section.", "Обменивайте монеты по живым ценам в разделе калькулятора.", "بدّل العملات بأسعار مباشرة في قسم الحاسبة."], ["تبدیل جفت‌ارز", "Coin Pair Swap", "Обмен пары монет", "تبديل زوج العملات"], ["هر ارزی را به ارز دیگر تبدیل کنید؛ ارز مبدأ را بفرستید و ارز مقصد را در کیف پولتان دریافت کنید.", "Swap any coin to another; send the from-coin and receive the to-coin in your wallet.", "Обменивайте любую монету на другую; отправьте исходную и получите целевую в кошелёк.", "بدّل أي عملة بأخرى؛ أرسل العملة المصدر واستلم العملة الهدف في محفظتك."], ["هشدار قیمت", "Price Alert", "Оповещение о цене", "تنبيه السعر"], ["قیمت هدف (تتر)", "Target price (USDT)", "Целевая цена (USDT)", "السعر المستهدف (USDT)"], ["ثبت هشدار", "Set Alert", "Установить оповещение", "تعيين التنبيه"], ["قیمت هدف بگذارید؛ وقتی رسید روی همین صفحه هشدار می‌بینید.", "Set a target price; you'll see an alert on this page when it's reached.", "Установите целевую цену; при достижении увидите оповещение на этой странице.", "حدد سعرًا مستهدفًا؛ سترى تنبيهًا في هذه الصفحة عند الوصول إليه."], ["سفارش‌های من", "My Orders", "Мои заказы", "طلباتي"], ["نمایش سفارش‌ها", "Show Orders", "Показать заказы", "عرض الطلبات"], ["سفارش‌های ثبت‌شده در حساب شما نمایش داده می‌شود.", "Your registered orders are shown here.", "Здесь показываются ваши зарегистрированные заказы.", "تظهر هنا طلباتك المسجلة."], ["بعد از ورود با ایمیل، سفارش‌های ثبت‌شده‌تان را ببینید.", "Log in with email to see your registered orders.", "Войдите по email, чтобы увидеть свои заказы.", "سجّل الدخول بالبريد لرؤية طلباتك المسجلة."], ["کیف پول / دارایی‌ها", "Wallet / Assets", "Кошелёк / Активы", "المحفظة / الأصول"], ["کیف پول داخلی، موجودی و واریز و برداشت با حساب ایمیلی.", "Internal wallet, balance, deposit and withdraw with your email account.", "Внутренний кошелёк, баланс, пополнение и вывод по email-аккаунту.", "محفظة داخلية ورصيد وإيداع وسحب بحساب البريد."], ["آکادمی", "Academy", "Академия", "الأكاديمية"], ["آکادمی Meta — آموزش", "Meta Academy — Learn", "Академия Meta — обучение", "أكاديمية Meta — التعلم"], ["آکادمی و آموزش", "Academy & Learning", "Академия и обучение", "الأكاديمية والتعلم"], ["راهنمای گام‌به‌گام خرید و امنیت کیف پول.", "Step-by-step guide to buying and wallet security.", "Пошаговое руководство по покупке и безопасности кошелька.", "دليل خطوة بخطوة للشراء وأمان المحفظة."], ["آموزش استیکینگ و درآمد ثابت و آشنایی با روش‌های کسب درآمد از ارز دیجیتال در آکادمی Meta.", "Learn staking, fixed income and ways to earn from crypto at Meta Academy.", "Изучите стейкинг, фиксированный доход и способы заработка на крипте в Академии Meta.", "تعلّم الستيكينغ والدخل الثابت وطرق الربح من العملات الرقمية في أكاديمية Meta."], ["اخبار و اطلاعیه‌ها", "News & Announcements", "Новости и объявления", "الأخبار والإعلانات"], ["آخرین تغییرات بازار از جدول قیمت‌های زنده.", "Latest market moves from the live price table.", "Последние движения рынка из таблицы живых цен.", "أحدث تحركات السوق من جدول الأسعار المباشرة."], ["تغییرات ۲۴ ساعته و بیشترین رشد و ریزش در جدول بازارها.", "24h changes and top gainers/losers in the markets table.", "Изменения за 24ч и лидеры роста/падения в таблице рынков.", "تغيرات 24 ساعة والأكثر ارتفاعًا/انخفاضًا في جدول الأسواق."], ["دعوت دوستان", "Invite Friends", "Пригласить друзей", "دعوة الأصدقاء"], ["لینک سایت را برای دوستان بفرستید و آن‌ها را به Meta دعوت کنید.", "Send the site link to friends and invite them to Meta.", "Отправьте ссылку друзьям и пригласите их в Meta.", "أرسل رابط الموقع للأصدقاء وادعهم إلى Meta."], ["اپلیکیشن موبایل", "Mobile App", "Мобильное приложение", "تطبيق الجوال"], ["سایت روی موبایل باز می‌شود و با ایمیل ثبت‌نام می‌کنید.", "The site opens on mobile; sign up with email.", "Сайт открывается на телефоне; регистрация по email.", "يفتح الموقع على الجوال؛ سجّل بالبريد الإلكتروني."], ["سیگنال", "Signals", "Сигналы", "الإشارات"], ["مستندات API", "API Docs", "Документация API", "وثائق API"], ["قوانین و کارمزد", "Rules & Fees", "Правила и комиссии", "القواعد والرسوم"], ["حریم خصوصی", "Privacy", "Конфиденциальность", "الخصوصية"], ["امنیت کیف پول", "Wallet Security", "Безопасность кошелька", "أمان المحفظة"], ["پشتیبانی ۲۴ ساعته", "24/7 Support", "Поддержка 24/7", "دعم على مدار الساعة"], ["سوالات متداول و پشتیبانی", "FAQ & Support", "Вопросы и поддержка", "الأسئلة الشائعة والدعم"], ["سوالات متداول", "FAQ", "Частые вопросы", "الأسئلة الشائعة"], ["سوالات متداول و راهنمای خرید در بخش پشتیبانی.", "FAQ and buying guide in the support section.", "Частые вопросы и руководство по покупке в разделе поддержки.", "الأسئلة الشائعة ودليل الشراء في قسم الدعم."], ["چطور خرید کنم؟", "How do I buy?", "Как купить?", "كيف أشتري؟"], ["ارز و مقدار را انتخاب کنید، با USDT، TRX، ETH، BNB، SOL یا BTC پرداخت کنید و آدرس دریافت را وارد کنید.", "Choose a coin and amount, pay with USDT, TRX, ETH, BNB, SOL or BTC, and enter your receiving address.", "Выберите монету и сумму, оплатите USDT, TRX, ETH, BNB, SOL или BTC и введите адрес получения.", "اختر عملة ومبلغًا، وادفع بـ USDT أو TRX أو ETH أو BNB أو SOL أو BTC، وأدخل عنوان الاستلام."], ["فروش چطور انجام می‌شود؟", "How does selling work?", "Как работает продажа?", "كيف يتم البيع؟"], ["در پنل معامله «فروش» را بزنید، ارز و مقدار را انتخاب کنید، آدرس تتر خود را وارد کنید و ارز را به آدرس Meta بفرستید؛ تتر به آدرس شما واریز می‌شود.", "Tap Sell in the trade panel, choose coin and amount, enter your USDT address and send the coin to the Meta address; USDT will be sent to you.", "Нажмите «Продать» в панели торговли, выберите монету и сумму, введите адрес USDT и отправьте монету на адрес Meta; USDT придёт вам.", "اضغط «بيع» في لوحة التداول، اختر العملة والمبلغ، أدخل عنوان USDT وأرسل العملة إلى عنوان Meta؛ سيصلك USDT."], ["تبدیل جفت‌ارز چطور انجام می‌شود؟", "How does coin swap work?", "Как работает обмен монет?", "كيف يتم تبديل العملات؟"], ["در پنل معامله «تبدیل» را بزنید، ارز مبدأ و مقصد و مقدار را انتخاب کنید، آدرس دریافت ارز مقصد را وارد کنید و ارز مبدأ را به آدرس Meta بفرستید؛ ارز مقصد به آدرس شما واریز می‌شود.", "Tap Swap in the trade panel, choose from/to coins and amount, enter your receiving address and send the from-coin to the Meta address; the to-coin will be sent to you.", "Нажмите «Обмен» в панели торговли, выберите монеты и сумму, введите адрес получения и отправьте исходную монету на адрес Meta; целевая монета придёт вам.", "اضغط «تبديل» في لوحة التداول، اختر العملتين والمبلغ، أدخل عنوان الاستلام وأرسل العملة المصدر إلى عنوان Meta؛ ستصلك العملة الهدف."], ["تخفیف ۱۰٪ چطور اعمال می‌شود؟", "How is the 10% discount applied?", "Как применяется скидка 10%?", "كيف يُطبق خصم 10٪؟"], ["تخفیف خرید اول ۱۰٪ تا سقف خرید ۵۰ دلار اعمال می‌شود؛ حداکثر تخفیف ۵ دلار است.", "The first-buy discount is 10% on purchases up to $50; maximum discount is $5.", "Скидка на первую покупку 10% на сумму до $50; максимум $5.", "خصم أول شراء 10٪ حتى 50 دولارًا؛ الحد الأقصى للخصم 5 دولارات."], ["تخفیف خرید اول", "First-Buy Discount", "Скидка на первую покупку", "خصم أول شراء"], ["اولین خرید شما با ۱۰٪ تخفیف تا سقف ۵۰ دلار انجام می‌شود؛ حداکثر تخفیف ۵ دلار است.", "Your first buy gets 10% off up to $50; maximum discount is $5.", "Ваша первая покупка со скидкой 10% до $50; максимум $5.", "أول شراء لك بخصم 10٪ حتى 50 دولارًا؛ الحد الأقصى 5 دولارات."], ["اهرم و استیکینگ دارید؟", "Do you have leverage & staking?", "Есть ли плечо и стейкинг?", "هل لديكم رافعة وستيكينغ؟"], ["پنل اهرم Meta را از کارت «اهرم حرفه‌ای» در بخش ابزارهای معاملاتی باز کنید:", "Open the Meta leverage panel from the Pro Leverage card in Trading Tools:", "Откройте панель плеча Meta из карточки «Проф. плечо» в торговых инструментах:", "افتح لوحة رافعة Meta من بطاقة «الرافعة الاحترافية» في أدوات التداول:"], ["باز کردن پنل اهرم", "Open Leverage Panel", "Открыть панель плеча", "فتح لوحة الرافعة"], ["— آموزش استیکینگ هم در آکادمی Meta هست.", "— Staking lessons are also in Meta Academy.", "— Уроки стейкинга также есть в Академии Meta.", "— دروس الستيكينغ موجودة أيضًا في أكاديمية Meta."], ["خرید توکن طلا مثل PAXG از لیست بازارها با قیمت زنده.", "Buy gold tokens like PAXG from the markets list at live prices.", "Покупайте золотые токены, например PAXG, из списка рынков по живым ценам.", "اشترِ رموز الذهب مثل PAXG من قائمة الأسواق بأسعار مباشرة."], ["عبارت بازیابی را هرگز به هیچ‌کس ندهید؛ Meta هیچ‌وقت آن را نمی‌خواهد.", "Never give your recovery phrase to anyone; Meta will never ask for it.", "Никогда не давайте никому фразу восстановления; Meta никогда её не попросит.", "لا تعطِ عبارة الاسترداد لأي شخص أبدًا؛ Meta لن تطلبها أبدًا."], ["کیف پول داخلی و تحویل ارز خریداری‌شده به آدرس دریافت شما.", "Internal wallet and delivery of purchased coins to your address.", "Внутренний кошелёк и доставка купленных монет на ваш адрес.", "محفظة داخلية وتسليم العملات المشتراة إلى عنوانك."], ["خرید سریع ارز و فروش ارز به Meta و دریافت تتر.", "Quickly buy coins and sell coins to Meta for USDT.", "Быстро покупайте монеты и продавайте монеты Meta за USDT.", "اشترِ العملات بسرعة وبعها إلى Meta مقابل USDT."], ["پنل معاملات اهرم‌دار Meta را باز کنید و بازارها و اهرم‌ها را بررسی کنید.", "Open the Meta leveraged trading panel and explore markets and leverage.", "Откройте панель торговли с плечом Meta и изучите рынки и плечо.", "افتح لوحة تداول Meta بالرافعة واستكشف الأسواق والرافعة."], ["اهرم حرفه‌ای 100x / اهرم آسان / کلاسیک", "Pro Leverage 100x / Easy / Classic", "Проф. плечо 100x / лёгкое / классическое", "الرافعة الاحترافية 100x / السهلة / الكلاسيكية"], ["باز کردن", "Open", "Открыть", "فتح"], ["فعال", "Active", "Активно", "نشط"], ["ارز دیجیتال", "Cryptocurrency", "Криптовалюта", "العملات الرقمية"], ["پرداخت کریپتویی", "Crypto Payment", "Оплата криптой", "الدفع بالعملات الرقمية"], ["۸ روش", "8 methods", "8 способов", "8 طرق"], ["فیوچرز", "Futures", "Фьючерсы", "العقود الآجلة"], ["خرید اسپات", "Buy Spot", "Купить спот", "شراء فوري"], ["اولین خرید اسپات", "first spot buy", "первую спотовую покупку", "أول شراء فوري"], ["۱۰٪ تخفیف", "10% off", "скидка 10%", "خصم 10٪"], ["تغییر ۲۴ ساعته", "24h Change", "Изменение за 24ч", "تغير 24 ساعة"], ["بیشترین ۲۴ ساعته", "24h High", "Макс. за 24ч", "أعلى 24 ساعة"], ["کمترین ۲۴ ساعته", "24h Low", "Мин. за 24ч", "أدنى 24 ساعة"], ["حجم ۲۴ ساعته", "24h Volume", "Объём за 24ч", "حجم 24 ساعة"], ["نرخ فاندینگ", "Funding Rate", "Ставка финансирования", "معدل التمويل"], ["قیمت مارک", "Mark Price", "Маркировочная цена", "سعر العلامة"], ["جفت‌ارزهای فیوچرز", "Futures Pairs", "Фьючерсные пары", "أزواج العقود الآجلة"], ["جفت‌ارز", "Pair", "Пара", "الزوج"], ["قیمت", "Price", "Цена", "السعر"], ["دارایی‌ها", "Assets", "Активы", "الأصول"], ["موجودی کل (USDT)", "Total Equity (USDT)", "Общий баланс (USDT)", "إجمالي الرصيد (USDT)"], ["قابل استفاده", "Available", "Доступно", "المتاح"], ["مارجین درگیر", "Margin Used", "Использованная маржа", "الهامش المستخدم"], ["سود/زیان باز", "Unrealized PnL", "Нереализованный PnL", "الربح/الخسارة غير المحققة"], ["موجودی کیف پول", "Wallet Balance", "Баланс кошелька", "رصيد المحفظة"], ["پوزیشن‌ها", "Positions", "Позиции", "المراكز"], ["سفارش‌های باز", "Open Orders", "Открытые ордера", "الأوامر المفتوحة"], ["تاریخچه سفارش‌ها", "Order History", "История ордеров", "سجل الأوامر"], ["دفتر سفارش", "Order Book", "Стакан ордеров", "دفتر الأوامر"], ["معاملات اخیر", "Recent Trades", "Последние сделки", "الصفقات الأخيرة"], ["قیمت (USDT)", "Price (USDT)", "Цена (USDT)", "السعر (USDT)"], ["مجموع", "Total", "Итого", "المجموع"], ["زمان", "Time", "Время", "الوقت"], ["کراس", "Cross", "Кросс", "متقاطع"], ["ایزوله", "Isolated", "Изолированная", "معزول"], ["اهرم", "Leverage", "Плечо", "الرافعة"], ["بازار", "Market", "Рынок", "السوق"], ["محدود", "Limit", "Лимит", "محدود"], ["استاپ", "Stop", "Стоп", "وقف"], ["قیمت سفارش", "Order Price", "Цена ордера", "سعر الأمر"], ["حد سود / حد ضرر (TP/SL)", "Take Profit / Stop Loss (TP/SL)", "Тейк-профит / стоп-лосс (TP/SL)", "جني الربح / وقف الخسارة (TP/SL)"], ["حد سود (TP)", "Take Profit (TP)", "Тейк-профит (TP)", "جني الربح (TP)"], ["حد ضرر (SL)", "Stop Loss (SL)", "Стоп-лосс (SL)", "وقف الخسارة (SL)"], ["موجودی قابل استفاده", "Available Balance", "Доступный баланс", "الرصيد المتاح"], ["ارزش پوزیشن", "Position Value", "Стоимость позиции", "قيمة المركز"], ["مارجین موردنیاز", "Required Margin", "Требуемая маржа", "الهامش المطلوب"], ["کارمزد تخمینی", "Estimated Fee", "Примерная комиссия", "الرسوم التقديرية"], ["قیمت لیکویید (لانگ)", "Liquidation Price (Long)", "Цена ликвидации (лонг)", "سعر التصفية (شراء)"], ["قیمت لیکویید (شورت)", "Liquidation Price (Short)", "Цена ликвидации (шорт)", "سعر التصفية (بيع)"], ["حداکثر اهرم", "Max Leverage", "Макс. плечо", "أقصى رافعة"], ["لانگ / خرید", "Long / Buy", "Лонг / купить", "شراء"], ["شورت / فروش", "Short / Sell", "Шорт / продать", "بيع"], ["پروفایل", "Profile", "Профиль", "الملف الشخصي"], ["اعلان‌ها", "Notifications", "Уведомления", "الإشعارات"], ["پنهان کردن دارایی", "Hide assets", "Скрыть активы", "إخفاء الأصول"], ["بازارها", "Markets", "Рынки", "الأسواق"], ["Pay with — پرداخت با", "Pay with", "Оплата через", "الدفع بـ"], ["آدرس دریافت", "Receiving address", "Адрес получения", "عنوان الاستلام"], ["آدرس تتر", "USDT address", "Адрес USDT", "عنوان USDT"],["ورود", "Log In", "Войти", "تسجيل الدخول"],["ثبت‌نام", "Sign Up", "Регистрация", "إنشاء حساب"],["تتر (USDT)", "Tether (USDT)", "Tether (USDT)", "تيثر (USDT)"],["8 روش", "8 methods", "8 способов", "8 طرق"],["نمودار، دفتر سفارش و پنل خرید و فروش اسپات.", "Chart, order book and spot buy/sell panel.", "График, стакан и панель спотовой покупки/продажи.", "الرسم البياني ودفتر الأوامر ولوحة الشراء والبيع الفوري."],["قیمت‌های زنده بازار از API عمومی خوانده می‌شود و در جدول بازارها نمایش داده می‌شود.", "Live market prices are read from a public API and shown in the markets table.", "Живые цены рынка берутся из публичного API и показываются в таблице рынков.", "تُقرأ أسعار السوق المباشرة من API عام وتظهر في جدول الأسواق."],["دستیار", "Assistant", "Помощник", "المساعد"],["دستیار Meta", "Meta Assistant", "Помощник Meta", "مساعد Meta"],["📊 آمار بازدید سایت Meta", "📊 Meta Site Visits", "📊 Посещения сайта Meta", "📊 زيارات موقع Meta"],["در حال بارگذاری…", "Loading…", "Загрузка…", "جارٍ التحميل…"],["Meta | بازارها", "Meta | Markets", "Meta | Рынки", "Meta | الأسواق"],["Meta | معامله", "Meta | Trade", "Meta | Торговля", "Meta | التداول"],["Meta | کیف پول", "Meta | Wallet", "Meta | Кошелёк", "Meta | المحفظة"],["Meta | معاملات فیوچرز — Futures", "Meta | Futures", "Meta | Фьючерсы", "Meta | العقود الآجلة"],["آدرس واریز Meta:", "Meta deposit address:", "Адрес пополнения Meta:", "عنوان إيداع Meta:"],["شناسه تراکنش (txid)", "Transaction ID (txid)", "ID транзакции (txid)", "معرّف المعاملة (txid)"],["آدرس مقصد شما", "Your destination address", "Ваш адрес назначения", "عنوان الوجهة الخاص بك"],["شبکه دریافت تتر", "USDT payout network", "Сеть выплаты USDT", "شبكة دفع USDT"],["آدرس تتر شما", "Your USDT address", "Ваш адрес USDT", "عنوان USDT الخاص بك"],["قیمت با ۱۰٪ تخفیف تا سقف ۵۰ دلار", "Price with 10% OFF up to $50", "Цена со скидкой 10% до $50", "السعر بخصم 10٪ حتى 50 دولارًا"],["Last Price", "Last Price", "Последняя цена", "آخر سعر"],["آدرس دریافت", "Receiving address", "Адрес получения", "عنوان الاستلام"],["آدرس تتر", "USDT address", "Адрес USDT", "عنوان USDT"],["دستیار Meta", "Meta assistant", "Помощник Meta", "مساعد Meta"],["۱۰٪ تخفیف", "10% OFF", "Скидка 10%", "خصم 10٪"],["Meta | معامله اسپات BTC/USDT", "Meta | BTC/USDT Spot Trading", "Meta | Спот BTC/USDT", "Meta | تداول BTC/USDT الفوري"],["قیمت خرید اول با ۱۰٪ تخفیف تا سقف ۵۰ دلار (تتر)", "First-buy price with 10% OFF up to $50 (USDT)", "Цена первой покупки со скидкой 10% до $50 (USDT)", "سعر أول شراء بخصم 10٪ حتى 50 دولارًا (USDT)"],["مجموع با ۱۰٪ تخفیف تا سقف ۵۰ دلار (تتر)", "Total with 10% OFF up to $50 (USDT)", "Итого со скидкой 10% до $50 (USDT)", "المجموع بخصم 10٪ حتى 50 دولارًا (USDT)"],["ایمیل", "Email", "Email", "البريد الإلكتروني"],["رمز عبور", "Password", "Пароль", "كلمة المرور"],["رمز را فراموش کردید؟", "Forgot password?", "Забыли пароль?", "نسيت كلمة المرور؟"],["خروج", "Log Out", "Выйти", "تسجيل الخروج"],["پرداخت با تتر، ترون، اتریوم، بایننس، سولانا یا بیت‌کوین.", "Pay with USDT, TRX, ETH, BNB, SOL or BTC.", "Оплата USDT, TRX, ETH, BNB, SOL или BTC.", "الدفع بـ USDT أو TRX أو ETH أو BNB أو SOL أو BTC."]],MAP={},IDX={fa:0,en:1,ru:2,ar:3};
+var E=[["بدون KYC", "No KYC", "Без KYC", "بدون KYC"],["کیف پول داخلی Meta", "Meta Internal Wallet", "Внутренний кошелёк Meta", "محفظة Meta الداخلية"],["برای دیدن کیف پول داخلی، اول با ایمیل وارد شوید یا ثبت‌نام کنید.", "Log in or sign up with email first to see your internal wallet.", "Сначала войдите или зарегистрируйтесь по email.", "سجّل الدخول أو أنشئ حسابًا بالبريد الإلكتروني أولًا."],["ورود / ثبت‌نام با ایمیل", "Email Log In / Sign Up", "Вход / регистрация по email", "تسجيل الدخول / إنشاء حساب بالبريد"],["موجودی قابل استفاده", "Available Balance", "Доступный баланс", "الرصيد المتاح"],["در انتظار تأیید", "Pending Confirmation", "Ожидает подтверждения", "بانتظار التأكيد"],["واریز به کیف پول داخلی", "Deposit to Internal Wallet", "Пополнение внутреннего кошелька", "إيداع في المحفظة الداخلية"],["برداشت / انتقال به بیرون", "Withdraw / Transfer Out", "Вывод / перевод наружу", "سحب / تحويل إلى الخارج"],["فروش از موجودی داخلی", "Sell from Internal Balance", "Продать с внутреннего баланса", "بيع من الرصيد الداخلي"],["تاریخچه", "History", "История", "السجل"],["ثبت درخواست واریز", "Submit Deposit Request", "Отправить запрос на пополнение", "إرسال طلب الإيداع"],["ثبت درخواست برداشت", "Submit Withdrawal Request", "Отправить запрос на вывод", "إرسال طلب السحب"],["ثبت درخواست فروش", "Submit Sell Request", "Отправить запрос на продажу", "إرسال طلب البيع"],["مقدار", "Amount", "Сумма", "المبلغ"],["شبکه", "Network", "Сеть", "الشبكة"],["ارز", "Coin", "Монета", "العملة"],["خانه", "Home", "Главная", "الرئيسية"], ["بازارها", "Markets", "Рынки", "الأسواق"], ["معامله", "Trade", "Торговля", "التداول"], ["اهرم حرفه‌ای", "Pro Leverage", "Проф. плечо", "الرافعة الاحترافية"], ["کیف پول", "Wallet", "Кошелёк", "المحفظة"], ["خرید و فروش", "Buy & Sell", "Покупка и продажа", "الشراء والبيع"], ["قیمت ارز دیجیتال", "Crypto Prices", "Цены криптовалют", "أسعار العملات الرقمية"], ["ابزارهای معاملاتی", "Trading Tools", "Торговые инструменты", "أدوات التداول"], ["اصلی (اسپات)", "Spot", "Спот", "الفوري"], ["اسپات", "Spot", "Спот", "الفوري"], ["آموزش", "Learn", "Обучение", "التعلم"], ["پشتیبانی", "Support", "Поддержка", "الدعم"], ["ارزش تقریبی کل دارایی", "Total Assets Value", "Общая стоимость активов", "القيمة الإجمالية للأصول"], ["تتر", "Tether", "Tether", "تيثر"], ["با خرید اول ۱۰٪ تخفیف تا سقف ۵۰ دلار بگیرید", "Get 10% off your first buy up to $50", "Скидка 10% на первую покупку до $50", "احصل على خصم 10٪ على أول شراء حتى 50 دولارًا"], ["0 تتر", "0 USDT", "0 USDT", "0 USDT"], ["واریز", "Deposit", "Пополнение", "إيداع"], ["اهرم کلاسیک", "Classic Leverage", "Классическое плечо", "الرافعة الكلاسيكية"], ["خرید آسان", "Easy Buy", "Лёгкая покупка", "شراء سهل"], ["گردونه شانس", "Lucky Wheel", "Колесо удачи", "عجلة الحظ"], ["درآمد ثابت", "Fixed Income", "Фиксированный доход", "الدخل الثابت"], ["اهرم آسان", "Easy Leverage", "Лёгкое плечо", "الرافعة السهلة"], ["بیشتر", "More", "Ещё", "المزيد"], ["تتر (یک دلار)", "Tether (one dollar)", "Tether (один доллар)", "تيثر (دولار واحد)"], ["طلای دیجیتال 🏆", "Digital Gold 🏆", "Цифровое золото 🏆", "الذهب الرقمي 🏆"], ["طلای دیجیتال", "Digital Gold", "Цифровое золото", "الذهب الرقمي"], ["🎉 ۱۰٪ تخفیف خرید اول تا سقف ۵۰ دلار — 10% OFF first buy up to $50", "🎉 10% OFF first buy up to $50", "🎉 Первая покупка: скидка 10% до $50", "🎉 أول عملية شراء: خصم 10٪ حتى 50 دولارًا"], ["🎉 10% OFF first buy up to $50 — ۱۰٪ تخفیف خرید اول تا سقف ۵۰ دلار", "🎉 10% OFF first buy up to $50", "🎉 Первая покупка: скидка 10% до $50", "🎉 أول عملية شراء: خصم 10٪ حتى 50 دولارًا"], ["خرید", "Buy", "Купить", "شراء"], ["فروش", "Sell", "Продать", "بيع"], ["تبدیل", "Swap", "Обмен", "تبديل"], ["تبدیل Swap", "Swap", "Обмен", "تبديل"], ["فروش آسان", "Easy Sell", "Лёгкая продажа", "بيع سهل"], ["خرید و فروش آسان", "Easy Buy & Sell", "Лёгкая покупка и продажа", "شراء وبيع سهل"], ["🔍 جستجوی ارز… بیت‌کوین / BTC / Bitcoin", "🔍 Search coin… Bitcoin / BTC", "🔍 Поиск монеты… Bitcoin / BTC", "🔍 ابحث عن عملة… Bitcoin / BTC"], ["جستجوی ارز…", "Search coin…", "Поиск монеты…", "ابحث عن عملة…"], ["جستجوی ارز… Search coin", "Search coin…", "Поиск монеты…", "ابحث عن عملة…"], ["جستجو در سوالات…", "Search questions…", "Поиск вопросов…", "ابحث في الأسئلة…"], ["از ارز (می‌فرستید) — From coin", "From coin (you send)", "Из монеты (отправляете)", "من عملة (ترسلها)"], ["به ارز (دریافت می‌کنید) — To coin", "To coin (you receive)", "В монету (получаете)", "إلى عملة (تستلمها)"], ["از ارز", "From coin", "Из монеты", "من عملة"], ["به ارز", "To coin", "В монету", "إلى عملة"], ["مقداری که دریافت می‌کنید — You receive", "You receive", "Вы получите", "ستستلم"], ["نرخ تبدیل زنده — Live rate", "Live rate", "Живой курс", "السعر المباشر"], ["آدرس شما برای دریافت ارز مقصد — Your receiving address", "Your receiving address", "Ваш адрес получения", "عنوان الاستلام الخاص بك"], ["آدرس تتر شما برای دریافت — Your USDT receiving address", "Your USDT receiving address", "Ваш адрес получения USDT", "عنوان استلام USDT الخاص بك"], ["شبکه دریافت تتر — USDT payout network", "USDT payout network", "Сеть выплаты USDT", "شبكة دفع USDT"], ["شبکه تتر — USDT network", "USDT network", "Сеть USDT", "شبكة USDT"], ["ارز را به این آدرس Meta بفرستید — Send your coin to this Meta address", "Send your coin to this Meta address", "Отправьте монету на этот адрес Meta", "أرسل عملتك إلى عنوان Meta هذا"], ["ارز مبدأ را به این آدرس Meta بفرستید — Send the from-coin to this Meta address", "Send the from-coin to this Meta address", "Отправьте исходную монету на этот адрес Meta", "أرسل العملة المصدر إلى عنوان Meta هذا"], ["شناسه تراکنش ارسال شما (اگر دستی فرستادید) — Your send transaction ID (manual send)", "Your send transaction ID (manual send)", "ID вашей транзакции (ручная отправка)", "معرّف معاملة الإرسال (إرسال يدوي)"], ["کپی", "Copy", "Копировать", "نسخ"], ["بستن", "Close", "Закрыть", "إغلاق"], ["مبلغ (USDT)", "Amount (USDT)", "Сумма (USDT)", "المبلغ (USDT)"], ["مقدار", "Amount", "Количество", "الكمية"], ["ارز", "Coin", "Монета", "العملة"], ["نماد", "Symbol", "Символ", "الرمز"], ["قیمت ↕", "Price ↕", "Цена ↕", "السعر ↕"], ["قیمت با ۱۰٪ تخفیف", "Price with 10% OFF", "Цена со скидкой 10%", "السعر بخصم 10٪"], ["تغییرات ۲۴h ↕", "24h Change ↕", "Изменение за 24ч ↕", "تغير 24 ساعة ↕"], ["حجم ۲۴ ساعت ↕", "24h Volume ↕", "Объём за 24ч ↕", "حجم 24 ساعة ↕"], ["لیست ارزها", "Coin List", "Список монет", "قائمة العملات"], ["لیست ارزها — قیمت زنده", "Coin List — Live Prices", "Список монет — живые цены", "قائمة العملات — أسعار مباشرة"], ["همه ارزها", "All Coins", "Все монеты", "كل العملات"], ["استیبل کوین", "Stablecoins", "Стейблкоины", "العملات المستقرة"], ["میم کوین", "Meme Coins", "Мем-монеты", "عملات الميم"], ["بیشترین رشد", "Top Gainers", "Лидеры роста", "الأكثر ارتفاعًا"], ["بیشترین ریزش", "Top Losers", "Лидеры падения", "الأكثر انخفاضًا"], ["بیشترین حجم", "Highest Volume", "Наибольший объём", "الأعلى حجمًا"], ["Meta — خرید و فروش امن و آسان ارز دیجیتال", "Meta — Safe & Easy Crypto Trading", "Meta — безопасная и лёгкая торговля криптой", "Meta — تداول عملات رقمية آمن وسهل"], ["خرید و فروش ارز دیجیتال با قیمت زنده و ۱۰٪ تخفیف خرید اول تا سقف ۵۰ دلار.", "Buy and sell crypto at live prices with 10% off your first buy up to $50.", "Покупайте и продавайте крипту по живым ценам со скидкой 10% на первую покупку до $50.", "اشترِ وبع العملات الرقمية بأسعار مباشرة مع خصم 10٪ على أول شراء حتى 50 دولارًا."], ["قیمت زنده بیش از ۱۰۰ ارز، خرید آسان و اسپات، با", "Live prices for 100+ coins, easy & spot buying, with", "Живые цены 100+ монет, лёгкая и спотовая покупка, с", "أسعار مباشرة لأكثر من 100 عملة، شراء سهل وفوري، مع"], ["۱۰٪ تخفیف خرید اول تا سقف ۵۰ دلار", "10% off first buy up to $50", "скидкой 10% на первую покупку до $50", "خصم 10٪ على أول شراء حتى 50 دولارًا"], ["شروع معامله — Start Trading", "Start Trading", "Начать торговлю", "ابدأ التداول"], ["خرید در ۳ قدم", "Buy in 3 Steps", "Покупка в 3 шага", "الشراء في 3 خطوات"], ["۱) ارز را انتخاب کنید. ۲) مقدار و روش پرداخت را مشخص کنید. ۳) پرداخت کنید و آدرس دریافت را وارد کنید.", "1) Choose a coin. 2) Set amount and payment method. 3) Pay and enter your receiving address.", "1) Выберите монету. 2) Укажите сумму и способ оплаты. 3) Оплатите и введите адрес получения.", "1) اختر عملة. 2) حدد المبلغ وطريقة الدفع. 3) ادفع وأدخل عنوان الاستلام."], ["ابزارهای معاملاتی Meta", "Meta Trading Tools", "Торговые инструменты Meta", "أدوات تداول Meta"], ["ابزارها", "Tools", "Инструменты", "الأدوات"], ["امکانات", "Features", "Возможности", "المزايا"], ["انتقال و کیف پول", "Transfer & Wallet", "Перевод и кошелёк", "التحويل والمحفظة"], ["لینک‌های مفید", "Useful Links", "Полезные ссылки", "روابط مفيدة"], ["پشتیبانی و بازار", "Support & Market", "Поддержка и рынок", "الدعم والسوق"], ["آدرس‌های واریز Meta — شبکه را درست انتخاب کنید:", "Meta deposit addresses — choose the right network:", "Адреса пополнения Meta — выберите верную сеть:", "عناوين إيداع Meta — اختر الشبكة الصحيحة:"], ["بچرخانید و کد تخفیف یا امتیاز بگیرید", "Spin and win a discount code or points", "Крутите и выигрывайте промокод или баллы", "أدر واربح كود خصم أو نقاطًا"], ["چرخاندن", "Spin", "Крутить", "أدر"], ["درآمد ثابت / استیکینگ", "Fixed Income / Staking", "Фиксированный доход / стейкинг", "الدخل الثابت / الستيكينغ"], ["نرخ سالانه ٪", "Annual rate %", "Годовая ставка %", "المعدل السنوي ٪"], ["مدت (روز)", "Duration (days)", "Срок (дни)", "المدة (أيام)"], ["محاسبه", "Calculate", "Рассчитать", "احسب"], ["ماشین حساب", "Calculator", "Калькулятор", "الحاسبة"], ["ماشین حساب ارز دیجیتال", "Crypto Calculator", "Криптокалькулятор", "حاسبة العملات الرقمية"], ["ماشین حساب و تبدیل ارز", "Calculator & Coin Swap", "Калькулятор и обмен монет", "الحاسبة وتبديل العملات"], ["تبدیل ارزها به هم با قیمت زنده در بخش ماشین‌حساب.", "Swap coins at live prices in the calculator section.", "Обменивайте монеты по живым ценам в разделе калькулятора.", "بدّل العملات بأسعار مباشرة في قسم الحاسبة."], ["تبدیل جفت‌ارز", "Coin Pair Swap", "Обмен пары монет", "تبديل زوج العملات"], ["هر ارزی را به ارز دیگر تبدیل کنید؛ ارز مبدأ را بفرستید و ارز مقصد را در کیف پولتان دریافت کنید.", "Swap any coin to another; send the from-coin and receive the to-coin in your wallet.", "Обменивайте любую монету на другую; отправьте исходную и получите целевую в кошелёк.", "بدّل أي عملة بأخرى؛ أرسل العملة المصدر واستلم العملة الهدف في محفظتك."], ["هشدار قیمت", "Price Alert", "Оповещение о цене", "تنبيه السعر"], ["قیمت هدف (تتر)", "Target price (USDT)", "Целевая цена (USDT)", "السعر المستهدف (USDT)"], ["ثبت هشدار", "Set Alert", "Установить оповещение", "تعيين التنبيه"], ["قیمت هدف بگذارید؛ وقتی رسید روی همین صفحه هشدار می‌بینید.", "Set a target price; you'll see an alert on this page when it's reached.", "Установите целевую цену; при достижении увидите оповещение на этой странице.", "حدد سعرًا مستهدفًا؛ سترى تنبيهًا في هذه الصفحة عند الوصول إليه."], ["سفارش‌های من", "My Orders", "Мои заказы", "طلباتي"], ["نمایش سفارش‌ها", "Show Orders", "Показать заказы", "عرض الطلبات"], ["سفارش‌های ثبت‌شده در حساب شما نمایش داده می‌شود.", "Your registered orders are shown here.", "Здесь показываются ваши зарегистрированные заказы.", "تظهر هنا طلباتك المسجلة."], ["بعد از ورود با ایمیل، سفارش‌های ثبت‌شده‌تان را ببینید.", "Log in with email to see your registered orders.", "Войдите по email, чтобы увидеть свои заказы.", "سجّل الدخول بالبريد لرؤية طلباتك المسجلة."], ["کیف پول / دارایی‌ها", "Wallet / Assets", "Кошелёк / Активы", "المحفظة / الأصول"], ["کیف پول داخلی، موجودی و واریز و برداشت با حساب ایمیلی.", "Internal wallet, balance, deposit and withdraw with your email account.", "Внутренний кошелёк, баланс, пополнение и вывод по email-аккаунту.", "محفظة داخلية ورصيد وإيداع وسحب بحساب البريد."], ["آکادمی", "Academy", "Академия", "الأكاديمية"], ["آکادمی Meta — آموزش", "Meta Academy — Learn", "Академия Meta — обучение", "أكاديمية Meta — التعلم"], ["آکادمی و آموزش", "Academy & Learning", "Академия и обучение", "الأكاديمية والتعلم"], ["راهنمای گام‌به‌گام خرید و امنیت کیف پول.", "Step-by-step guide to buying and wallet security.", "Пошаговое руководство по покупке и безопасности кошелька.", "دليل خطوة بخطوة للشراء وأمان المحفظة."], ["آموزش استیکینگ و درآمد ثابت و آشنایی با روش‌های کسب درآمد از ارز دیجیتال در آکادمی Meta.", "Learn staking, fixed income and ways to earn from crypto at Meta Academy.", "Изучите стейкинг, фиксированный доход и способы заработка на крипте в Академии Meta.", "تعلّم الستيكينغ والدخل الثابت وطرق الربح من العملات الرقمية في أكاديمية Meta."], ["اخبار و اطلاعیه‌ها", "News & Announcements", "Новости и объявления", "الأخبار والإعلانات"], ["آخرین تغییرات بازار از جدول قیمت‌های زنده.", "Latest market moves from the live price table.", "Последние движения рынка из таблицы живых цен.", "أحدث تحركات السوق من جدول الأسعار المباشرة."], ["تغییرات ۲۴ ساعته و بیشترین رشد و ریزش در جدول بازارها.", "24h changes and top gainers/losers in the markets table.", "Изменения за 24ч и лидеры роста/падения в таблице рынков.", "تغيرات 24 ساعة والأكثر ارتفاعًا/انخفاضًا في جدول الأسواق."], ["دعوت دوستان", "Invite Friends", "Пригласить друзей", "دعوة الأصدقاء"], ["لینک سایت را برای دوستان بفرستید و آن‌ها را به Meta دعوت کنید.", "Send the site link to friends and invite them to Meta.", "Отправьте ссылку друзьям и пригласите их в Meta.", "أرسل رابط الموقع للأصدقاء وادعهم إلى Meta."], ["اپلیکیشن موبایل", "Mobile App", "Мобильное приложение", "تطبيق الجوال"], ["سایت روی موبایل باز می‌شود و با ایمیل ثبت‌نام می‌کنید.", "The site opens on mobile; sign up with email.", "Сайт открывается на телефоне; регистрация по email.", "يفتح الموقع على الجوال؛ سجّل بالبريد الإلكتروني."], ["سیگنال", "Signals", "Сигналы", "الإشارات"], ["مستندات API", "API Docs", "Документация API", "وثائق API"], ["قوانین و کارمزد", "Rules & Fees", "Правила и комиссии", "القواعد والرسوم"], ["حریم خصوصی", "Privacy", "Конфиденциальность", "الخصوصية"], ["امنیت کیف پول", "Wallet Security", "Безопасность кошелька", "أمان المحفظة"], ["پشتیبانی ۲۴ ساعته", "24/7 Support", "Поддержка 24/7", "دعم على مدار الساعة"], ["سوالات متداول و پشتیبانی", "FAQ & Support", "Вопросы и поддержка", "الأسئلة الشائعة والدعم"], ["سوالات متداول", "FAQ", "Частые вопросы", "الأسئلة الشائعة"], ["سوالات متداول و راهنمای خرید در بخش پشتیبانی.", "FAQ and buying guide in the support section.", "Частые вопросы и руководство по покупке в разделе поддержки.", "الأسئلة الشائعة ودليل الشراء في قسم الدعم."], ["چطور خرید کنم؟", "How do I buy?", "Как купить?", "كيف أشتري؟"], ["ارز و مقدار را انتخاب کنید، با USDT، TRX، ETH، BNB، SOL یا BTC پرداخت کنید و آدرس دریافت را وارد کنید.", "Choose a coin and amount, pay with USDT, TRX, ETH, BNB, SOL or BTC, and enter your receiving address.", "Выберите монету и сумму, оплатите USDT, TRX, ETH, BNB, SOL или BTC и введите адрес получения.", "اختر عملة ومبلغًا، وادفع بـ USDT أو TRX أو ETH أو BNB أو SOL أو BTC، وأدخل عنوان الاستلام."], ["فروش چطور انجام می‌شود؟", "How does selling work?", "Как работает продажа?", "كيف يتم البيع؟"], ["در پنل معامله «فروش» را بزنید، ارز و مقدار را انتخاب کنید، آدرس تتر خود را وارد کنید و ارز را به آدرس Meta بفرستید؛ تتر به آدرس شما واریز می‌شود.", "Tap Sell in the trade panel, choose coin and amount, enter your USDT address and send the coin to the Meta address; USDT will be sent to you.", "Нажмите «Продать» в панели торговли, выберите монету и сумму, введите адрес USDT и отправьте монету на адрес Meta; USDT придёт вам.", "اضغط «بيع» في لوحة التداول، اختر العملة والمبلغ، أدخل عنوان USDT وأرسل العملة إلى عنوان Meta؛ سيصلك USDT."], ["تبدیل جفت‌ارز چطور انجام می‌شود؟", "How does coin swap work?", "Как работает обмен монет?", "كيف يتم تبديل العملات؟"], ["در پنل معامله «تبدیل» را بزنید، ارز مبدأ و مقصد و مقدار را انتخاب کنید، آدرس دریافت ارز مقصد را وارد کنید و ارز مبدأ را به آدرس Meta بفرستید؛ ارز مقصد به آدرس شما واریز می‌شود.", "Tap Swap in the trade panel, choose from/to coins and amount, enter your receiving address and send the from-coin to the Meta address; the to-coin will be sent to you.", "Нажмите «Обмен» в панели торговли, выберите монеты и сумму, введите адрес получения и отправьте исходную монету на адрес Meta; целевая монета придёт вам.", "اضغط «تبديل» في لوحة التداول، اختر العملتين والمبلغ، أدخل عنوان الاستلام وأرسل العملة المصدر إلى عنوان Meta؛ ستصلك العملة الهدف."], ["تخفیف ۱۰٪ چطور اعمال می‌شود؟", "How is the 10% discount applied?", "Как применяется скидка 10%?", "كيف يُطبق خصم 10٪؟"], ["تخفیف خرید اول ۱۰٪ تا سقف خرید ۵۰ دلار اعمال می‌شود؛ حداکثر تخفیف ۵ دلار است.", "The first-buy discount is 10% on purchases up to $50; maximum discount is $5.", "Скидка на первую покупку 10% на сумму до $50; максимум $5.", "خصم أول شراء 10٪ حتى 50 دولارًا؛ الحد الأقصى للخصم 5 دولارات."], ["تخفیف خرید اول", "First-Buy Discount", "Скидка на первую покупку", "خصم أول شراء"], ["اولین خرید شما با ۱۰٪ تخفیف تا سقف ۵۰ دلار انجام می‌شود؛ حداکثر تخفیف ۵ دلار است.", "Your first buy gets 10% off up to $50; maximum discount is $5.", "Ваша первая покупка со скидкой 10% до $50; максимум $5.", "أول شراء لك بخصم 10٪ حتى 50 دولارًا؛ الحد الأقصى 5 دولارات."], ["اهرم و استیکینگ دارید؟", "Do you have leverage & staking?", "Есть ли плечо и стейкинг?", "هل لديكم رافعة وستيكينغ؟"], ["پنل اهرم Meta را از کارت «اهرم حرفه‌ای» در بخش ابزارهای معاملاتی باز کنید:", "Open the Meta leverage panel from the Pro Leverage card in Trading Tools:", "Откройте панель плеча Meta из карточки «Проф. плечо» в торговых инструментах:", "افتح لوحة رافعة Meta من بطاقة «الرافعة الاحترافية» في أدوات التداول:"], ["باز کردن پنل اهرم", "Open Leverage Panel", "Открыть панель плеча", "فتح لوحة الرافعة"], ["— آموزش استیکینگ هم در آکادمی Meta هست.", "— Staking lessons are also in Meta Academy.", "— Уроки стейкинга также есть в Академии Meta.", "— دروس الستيكينغ موجودة أيضًا في أكاديمية Meta."], ["خرید توکن طلا مثل PAXG از لیست بازارها با قیمت زنده.", "Buy gold tokens like PAXG from the markets list at live prices.", "Покупайте золотые токены, например PAXG, из списка рынков по живым ценам.", "اشترِ رموز الذهب مثل PAXG من قائمة الأسواق بأسعار مباشرة."], ["عبارت بازیابی را هرگز به هیچ‌کس ندهید؛ Meta هیچ‌وقت آن را نمی‌خواهد.", "Never give your recovery phrase to anyone; Meta will never ask for it.", "Никогда не давайте никому фразу восстановления; Meta никогда её не попросит.", "لا تعطِ عبارة الاسترداد لأي شخص أبدًا؛ Meta لن تطلبها أبدًا."], ["کیف پول داخلی و تحویل ارز خریداری‌شده به آدرس دریافت شما.", "Internal wallet and delivery of purchased coins to your address.", "Внутренний кошелёк и доставка купленных монет на ваш адрес.", "محفظة داخلية وتسليم العملات المشتراة إلى عنوانك."], ["خرید سریع ارز و فروش ارز به Meta و دریافت تتر.", "Quickly buy coins and sell coins to Meta for USDT.", "Быстро покупайте монеты и продавайте монеты Meta за USDT.", "اشترِ العملات بسرعة وبعها إلى Meta مقابل USDT."], ["پنل معاملات اهرم‌دار Meta را باز کنید و بازارها و اهرم‌ها را بررسی کنید.", "Open the Meta leveraged trading panel and explore markets and leverage.", "Откройте панель торговли с плечом Meta и изучите рынки и плечо.", "افتح لوحة تداول Meta بالرافعة واستكشف الأسواق والرافعة."], ["اهرم حرفه‌ای 100x / اهرم آسان / کلاسیک", "Pro Leverage 100x / Easy / Classic", "Проф. плечо 100x / лёгкое / классическое", "الرافعة الاحترافية 100x / السهلة / الكلاسيكية"], ["باز کردن", "Open", "Открыть", "فتح"], ["فعال", "Active", "Активно", "نشط"], ["ارز دیجیتال", "Cryptocurrency", "Криптовалюта", "العملات الرقمية"], ["پرداخت کریپتویی", "Crypto Payment", "Оплата криптой", "الدفع بالعملات الرقمية"], ["۸ روش", "8 methods", "8 способов", "8 طرق"], ["فیوچرز", "Futures", "Фьючерсы", "العقود الآجلة"], ["خرید اسپات", "Buy Spot", "Купить спот", "شراء فوري"], ["اولین خرید اسپات", "first spot buy", "первую спотовую покупку", "أول شراء فوري"], ["۱۰٪ تخفیف", "10% off", "скидка 10%", "خصم 10٪"], ["تغییر ۲۴ ساعته", "24h Change", "Изменение за 24ч", "تغير 24 ساعة"], ["بیشترین ۲۴ ساعته", "24h High", "Макс. за 24ч", "أعلى 24 ساعة"], ["کمترین ۲۴ ساعته", "24h Low", "Мин. за 24ч", "أدنى 24 ساعة"], ["حجم ۲۴ ساعته", "24h Volume", "Объём за 24ч", "حجم 24 ساعة"], ["نرخ فاندینگ", "Funding Rate", "Ставка финансирования", "معدل التمويل"], ["قیمت مارک", "Mark Price", "Маркировочная цена", "سعر العلامة"], ["جفت‌ارزهای فیوچرز", "Futures Pairs", "Фьючерсные пары", "أزواج العقود الآجلة"], ["جفت‌ارز", "Pair", "Пара", "الزوج"], ["قیمت", "Price", "Цена", "السعر"], ["دارایی‌ها", "Assets", "Активы", "الأصول"], ["موجودی کل (USDT)", "Total Equity (USDT)", "Общий баланс (USDT)", "إجمالي الرصيد (USDT)"], ["قابل استفاده", "Available", "Доступно", "المتاح"], ["مارجین درگیر", "Margin Used", "Использованная маржа", "الهامش المستخدم"], ["سود/زیان باز", "Unrealized PnL", "Нереализованный PnL", "الربح/الخسارة غير المحققة"], ["موجودی کیف پول", "Wallet Balance", "Баланс кошелька", "رصيد المحفظة"], ["پوزیشن‌ها", "Positions", "Позиции", "المراكز"], ["سفارش‌های باز", "Open Orders", "Открытые ордера", "الأوامر المفتوحة"], ["تاریخچه سفارش‌ها", "Order History", "История ордеров", "سجل الأوامر"], ["دفتر سفارش", "Order Book", "Стакан ордеров", "دفتر الأوامر"], ["معاملات اخیر", "Recent Trades", "Последние сделки", "الصفقات الأخيرة"], ["قیمت (USDT)", "Price (USDT)", "Цена (USDT)", "السعر (USDT)"], ["مجموع", "Total", "Итого", "المجموع"], ["زمان", "Time", "Время", "الوقت"], ["کراس", "Cross", "Кросс", "متقاطع"], ["ایزوله", "Isolated", "Изолированная", "معزول"], ["اهرم", "Leverage", "Плечо", "الرافعة"], ["بازار", "Market", "Рынок", "السوق"], ["محدود", "Limit", "Лимит", "محدود"], ["استاپ", "Stop", "Стоп", "وقف"], ["قیمت سفارش", "Order Price", "Цена ордера", "سعر الأمر"], ["حد سود / حد ضرر (TP/SL)", "Take Profit / Stop Loss (TP/SL)", "Тейк-профит / стоп-лосс (TP/SL)", "جني الربح / وقف الخسارة (TP/SL)"], ["حد سود (TP)", "Take Profit (TP)", "Тейк-профит (TP)", "جني الربح (TP)"], ["حد ضرر (SL)", "Stop Loss (SL)", "Стоп-лосс (SL)", "وقف الخسارة (SL)"], ["موجودی قابل استفاده", "Available Balance", "Доступный баланс", "الرصيد المتاح"], ["ارزش پوزیشن", "Position Value", "Стоимость позиции", "قيمة المركز"], ["مارجین موردنیاز", "Required Margin", "Требуемая маржа", "الهامش المطلوب"], ["کارمزد تخمینی", "Estimated Fee", "Примерная комиссия", "الرسوم التقديرية"], ["قیمت لیکویید (لانگ)", "Liquidation Price (Long)", "Цена ликвидации (лонг)", "سعر التصفية (شراء)"], ["قیمت لیکویید (شورت)", "Liquidation Price (Short)", "Цена ликвидации (шорт)", "سعر التصفية (بيع)"], ["حداکثر اهرم", "Max Leverage", "Макс. плечо", "أقصى رافعة"], ["لانگ / خرید", "Long / Buy", "Лонг / купить", "شراء"], ["شورت / فروش", "Short / Sell", "Шорт / продать", "بيع"], ["پروفایل", "Profile", "Профиль", "الملف الشخصي"], ["اعلان‌ها", "Notifications", "Уведомления", "الإشعارات"], ["پنهان کردن دارایی", "Hide assets", "Скрыть активы", "إخفاء الأصول"], ["بازارها", "Markets", "Рынки", "الأسواق"], ["Pay with — پرداخت با", "Pay with", "Оплата через", "الدفع بـ"], ["آدرس دریافت", "Receiving address", "Адрес получения", "عنوان الاستلام"], ["آدرس تتر", "USDT address", "Адрес USDT", "عنوان USDT"],["ورود", "Log In", "Войти", "تسجيل الدخول"],["ثبت‌نام", "Sign Up", "Регистрация", "إنشاء حساب"],["تتر (USDT)", "Tether (USDT)", "Tether (USDT)", "تيثر (USDT)"],["8 روش", "8 methods", "8 способов", "8 طرق"],["نمودار، دفتر سفارش و پنل خرید و فروش اسپات.", "Chart, order book and spot buy/sell panel.", "График, стакан и панель спотовой покупки/продажи.", "الرسم البياني ودفتر الأوامر ولوحة الشراء والبيع الفوري."],["قیمت‌های زنده بازار از API عمومی خوانده می‌شود و در جدول بازارها نمایش داده می‌شود.", "Live market prices are read from a public API and shown in the markets table.", "Живые цены рынка берутся из публичного API и показываются в таблице рынков.", "تُقرأ أسعار السوق المباشرة من API عام وتظهر في جدول الأسواق."],["دستیار", "Assistant", "Помощник", "المساعد"],["دستیار Meta", "Meta Assistant", "Помощник Meta", "مساعد Meta"],["📊 آمار بازدید سایت Meta", "📊 Meta Site Visits", "📊 Посещения сайта Meta", "📊 زيارات موقع Meta"],["در حال بارگذاری…", "Loading…", "Загрузка…", "جارٍ التحميل…"],["Meta | بازارها", "Meta | Markets", "Meta | Рынки", "Meta | الأسواق"],["Meta | معامله", "Meta | Trade", "Meta | Торговля", "Meta | التداول"],["Meta | کیف پول", "Meta | Wallet", "Meta | Кошелёк", "Meta | المحفظة"],["Meta | معاملات فیوچرز — Futures", "Meta | Futures", "Meta | Фьючерсы", "Meta | العقود الآجلة"],["آدرس واریز Meta:", "Meta deposit address:", "Адрес пополнения Meta:", "عنوان إيداع Meta:"],["شناسه تراکنش (txid)", "Transaction ID (txid)", "ID транзакции (txid)", "معرّف المعاملة (txid)"],["آدرس مقصد شما", "Your destination address", "Ваш адрес назначения", "عنوان الوجهة الخاص بك"],["شبکه دریافت تتر", "USDT payout network", "Сеть выплаты USDT", "شبكة دفع USDT"],["آدرس تتر شما", "Your USDT address", "Ваш адрес USDT", "عنوان USDT الخاص بك"],["قیمت با ۱۰٪ تخفیف تا سقف ۵۰ دلار", "Price with 10% OFF up to $50", "Цена со скидкой 10% до $50", "السعر بخصم 10٪ حتى 50 دولارًا"],["Last Price", "Last Price", "Последняя цена", "آخر سعر"],["آدرس دریافت", "Receiving address", "Адрес получения", "عنوان الاستلام"],["آدرس تتر", "USDT address", "Адрес USDT", "عنوان USDT"],["دستیار Meta", "Meta assistant", "Помощник Meta", "مساعد Meta"],["۱۰٪ تخفیف", "10% OFF", "Скидка 10%", "خصم 10٪"],["Meta | معامله اسپات BTC/USDT", "Meta | BTC/USDT Spot Trading", "Meta | Спот BTC/USDT", "Meta | تداول BTC/USDT الفوري"],["قیمت خرید اول با ۱۰٪ تخفیف تا سقف ۵۰ دلار (تتر)", "First-buy price with 10% OFF up to $50 (USDT)", "Цена первой покупки со скидкой 10% до $50 (USDT)", "سعر أول شراء بخصم 10٪ حتى 50 دولارًا (USDT)"],["مجموع با ۱۰٪ تخفیف تا سقف ۵۰ دلار (تتر)", "Total with 10% OFF up to $50 (USDT)", "Итого со скидкой 10% до $50 (USDT)", "المجموع بخصم 10٪ حتى 50 دولارًا (USDT)"],["ایمیل", "Email", "Email", "البريد الإلكتروني"],["رمز عبور", "Password", "Пароль", "كلمة المرور"],["رمز را فراموش کردید؟", "Forgot password?", "Забыли пароль?", "نسيت كلمة المرور؟"],["خروج", "Log Out", "Выйти", "تسجيل الخروج"],["پرداخت با تتر، ترون، اتریوم، بایننس، سولانا یا بیت‌کوین.", "Pay with USDT, TRX, ETH, BNB, SOL or BTC.", "Оплата USDT, TRX, ETH, BNB, SOL или BTC.", "الدفع بـ USDT أو TRX أو ETH أو BNB أو SOL أو BTC."]],MAP={},IDX={fa:0,en:1,ru:2,ar:3};
 E.forEach(function(e){e.forEach(function(v){if(v)MAP[v]=e})});
 var cur='fa';try{cur=localStorage.getItem('meta-lang')||localStorage.getItem('meta_futures_lang')||'fa'}catch(e){}
 if(!IDX.hasOwnProperty(cur))cur='fa';
@@ -1172,14 +1341,29 @@ if(/[?&]stats=1(&|$)/.test(location.search)){
   var sp=document.getElementById('metaStatsPanel'),sb2=document.getElementById('metaStatsBody');
   sp.classList.add('open');
   document.getElementById('metaStatsClose').onclick=function(){sp.classList.remove('open')};
-  var names={index:'خانه',markets:'بازارها',trade:'معامله',futures:'اهرم حرفه‌ای',wallet:'کیف پول'};
-  var keys=[['metavb-total-views','مجموع بازدیدها'],['metavb-unique-visitors','بازدیدکننده یکتا'],['metavb-day-'+tehranDay(),'بازدید امروز']];
-  ['index','markets','trade','futures','wallet'].forEach(function(p){keys.push(['metavb-page-'+p,'صفحه '+names[p]])});
+  var sl2=ls('meta-lang')||'fa';
+  var ST={fa:{t:'📊 آمار بازدید سایت Meta',close:'بستن',total:'مجموع بازدیدها',uniq:'بازدیدکننده یکتا',today:'بازدید امروز',page:'صفحه ',
+      names:{index:'خانه',markets:'بازارها',trade:'معامله',futures:'اهرم حرفه‌ای',wallet:'کیف پول'},
+      note:'شمارش ناشناس است؛ اطلاعات شخصی مشتری ذخیره نمی‌شود. این آمار فقط با همین لینک خصوصی دیده می‌شود.',err:'آمار در دسترس نیست.',loc:'fa-IR'},
+    en:{t:'📊 Meta Site Visits',close:'Close',total:'Total views',uniq:'Unique visitors',today:'Views today',page:'Page: ',
+      names:{index:'Home',markets:'Markets',trade:'Trade',futures:'Pro Leverage',wallet:'Wallet'},
+      note:'Anonymous counting; no personal customer data is stored. Visible only via this private link.',err:'Stats unavailable.',loc:'en-US'},
+    ru:{t:'📊 Посещения сайта Meta',close:'Закрыть',total:'Всего посещений',uniq:'Уникальные посетители',today:'Посещений сегодня',page:'Страница: ',
+      names:{index:'Главная',markets:'Рынки',trade:'Торговля',futures:'Проф. плечо',wallet:'Кошелёк'},
+      note:'Анонимный подсчёт; личные данные клиентов не хранятся. Видно только по этой частной ссылке.',err:'Статистика недоступна.',loc:'ru-RU'},
+    ar:{t:'📊 زيارات موقع Meta',close:'إغلاق',total:'إجمالي الزيارات',uniq:'زوار فريدون',today:'زيارات اليوم',page:'صفحة ',
+      names:{index:'الرئيسية',markets:'الأسواق',trade:'التداول',futures:'الرافعة الاحترافية',wallet:'المحفظة'},
+      note:'عدّ مجهول؛ لا تُحفظ بيانات شخصية للعملاء. يظهر فقط عبر هذا الرابط الخاص.',err:'الإحصاءات غير متاحة.',loc:'ar-EG-u-nu-latn'}};
+  var stx=ST[sl2]||ST.fa;
+  var h2=sp.querySelector('h2');if(h2)h2.textContent=stx.t;
+  document.getElementById('metaStatsClose').textContent=stx.close;
+  var keys=[['metavb-total-views',stx.total],['metavb-unique-visitors',stx.uniq],['metavb-day-'+tehranDay(),stx.today]];
+  ['index','markets','trade','futures','wallet'].forEach(function(p){keys.push(['metavb-page-'+p,stx.page+stx.names[p]])});
   Promise.all(keys.map(function(k){return getCount(k[0])})).then(function(vals){
     var h='<table>';
-    keys.forEach(function(k,i){h+='<tr><td>'+k[1]+'</td><td style="text-align:left;font-weight:800">'+(vals[i]==null?'—':vals[i].toLocaleString('fa-IR'))+'</td></tr>'});
-    sb2.innerHTML=h+'</table><p style="font-size:12px;opacity:.75">شمارش ناشناس است؛ اطلاعات شخصی مشتری ذخیره نمی‌شود. این آمار فقط با همین لینک خصوصی دیده می‌شود.</p>';
-  }).catch(function(){sb2.textContent='آمار در دسترس نیست.'});
+    keys.forEach(function(k,i){h+='<tr><td>'+k[1]+'</td><td style="text-align:left;font-weight:800">'+(vals[i]==null?'—':vals[i].toLocaleString(stx.loc))+'</td></tr>'});
+    sb2.innerHTML=h+'</table><p style="font-size:12px;opacity:.75">'+stx.note+'</p>';
+  }).catch(function(){sb2.textContent=stx.err});
 }
 /* ---- small assistant ---- */
 var L={
@@ -1216,11 +1400,11 @@ support:'Поддержка 24/7. Вопросы и ответы: 👉 <a href="
 futures:'Торговля с плечом на странице профессионального плеча. 👉 <a href="futures.html">Плечо</a>',
 price:'Живые цены всех монет на странице рынков, есть поиск. 👉 <a href="markets.html">Рынки</a>',
 fallback:'Не понял 🙏 Спросите о покупке, продаже, обмене, скидке, кошельке или комиссиях.'},
-ar:{btn:'المساعد',title:'مساعد Meta',ph:'اكتب سؤالك…',hello:'مرحباً! 👋 أنا مساعد Meta. اسألني عن الشراء أو البيع أو التحويل أو الخصم أو المحفظة.',chips:['كيف أشتري؟','كيف أبيع؟','تحويل العملات','خصم ١٠٪','المحفظة الداخلية','الرسوم','الدعم'],
+ar:{btn:'المساعد',title:'مساعد Meta',ph:'اكتب سؤالك…',hello:'مرحباً! 👋 أنا مساعد Meta. اسألني عن الشراء أو البيع أو التحويل أو الخصم أو المحفظة.',chips:['كيف أشتري؟','كيف أبيع؟','تحويل العملات','خصم 10٪','المحفظة الداخلية','الرسوم','الدعم'],
 buy:'اذهب إلى صفحة التداول، اختر العملة والمبلغ، أرسل المبلغ إلى عنوان Meta وأدخل معرّف المعاملة. بعد تأكيد الدفع تُرسل العملة إلى محفظتك. 👉 <a href="trade.html">صفحة التداول</a>',
 sell:'في صفحة التداول افتح تبويب البيع، اختر العملة والمبلغ، أرسل العملة إلى عنوان Meta وأعطِ عنوان USDT الخاص بك. 👉 <a href="trade.html">صفحة التداول</a>',
 swap:'في صفحة التداول افتح تبويب التحويل: اختر العملتين، شاهد السعر المباشر، أرسل عملة واستلم الأخرى. 👉 <a href="trade.html">صفحة التداول</a>',
-discount:'أول عملية شراء في Meta بخصم ١٠٪ حتى ٥٠ دولارًا (بحد أقصى ٥ دولارات) يُطبق تلقائياً. 🎁',
+discount:'أول عملية شراء في Meta بخصم 10٪ حتى 50 دولارًا (بحد أقصى 5 دولارات) يُطبق تلقائياً. 🎁',
 wallet:'سجّل بالبريد الإلكتروني لتحصل على محفظتك الداخلية: الرصيد والإيداع والبيع والسحب هناك. 👉 <a href="wallet.html">المحفظة</a>',
 fees:'السعر النهائي يظهر قبل الدفع. رسوم الشبكة تظهر في محفظتك عند الإرسال.',
 support:'الدعم على مدار الساعة. الأسئلة الشائعة: 👉 <a href="index.html#faq">الدعم والأسئلة</a>',
@@ -1269,6 +1453,7 @@ document.getElementById('metaAsstForm').onsubmit=function(e){e.preventDefault();
   setTimeout(function(){addMsg(answer(q),'bot')},250)};
 if(typeof window.setLang==='function'){var _sl=window.setLang;
   window.setLang=function(l){_sl(l);try{renderLang()}catch(e){}}}
+document.addEventListener('meta-lang-change',function(){try{renderLang()}catch(e){}});
 renderLang();
 })();
 </script>
