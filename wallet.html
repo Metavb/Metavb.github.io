@@ -98,7 +98,7 @@ body{font-family:Vazirmatn,Tahoma,Arial,sans-serif;overflow-x:hidden}
 @media(min-width:1001px){.bottomnav{display:none}body{padding-bottom:0}}
 </style><style>@media(min-width:1001px){#apphome{display:none!important}}#internalwallet .iwactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#internalwallet .iwactions .btn{flex:1;min-width:96px;padding:12px}#iwtotalbalance{font-size:30px;font-weight:800;color:#e9d5ff}.iwbalrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}.iwbalrow>div{flex:1;min-width:140px}</style>
 <style id="meta-polish-2121">
-/* Tabdeal-parity polish 2026-12-21: layout only, Meta black-purple kept */
+/* Layout polish 2026-12-21: layout only, Meta black-purple kept */
 @media(max-width:1000px){.hero,#discstrip{display:none!important}body{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}}
 .apphead{padding:10px 14px!important;gap:8px!important}.apphead .logo{font-size:24px}
 .apphead .icons{gap:4px!important}.apphead .icons button{min-width:40px;min-height:40px}
@@ -115,7 +115,7 @@ td,th{font-variant-numeric:tabular-nums}
 .iwactions .btn{min-width:0!important;flex:1}.iwbalrow>div{min-width:0!important}
 @media(max-width:640px){#iwtotalbalance{font-size:24px!important}}
 </style>
-<style id="meta-wallet-tabdeal">
+<style id="meta-wallet-layout">
 /* wallet layout like reference screenshots, Meta black-purple */
 #internalwallet{max-width:680px;margin:0 auto}
 #internalwallet .iwtop{background:linear-gradient(180deg,#160a2e,#0b0616);border:1px solid #2a1745;border-radius:18px;padding:18px 16px 16px}
@@ -153,7 +153,33 @@ td,th{font-variant-numeric:tabular-nums}
 html[dir="ltr"] .iwchev{transform:scaleX(-1)}
 @media(max-width:480px){.iwtotalbig{font-size:28px}.iwrowbtns button{padding:10px 16px}.iwactions3 .btn{font-size:14px;padding:13px 2px}}
 </style>
-<style>/*metaUsdtNet*/.netchips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.netchip{background:#120826;border:1px solid #3b1d63;color:#d8ccff;border-radius:12px;padding:10px 12px;cursor:pointer;font-size:14px;text-align:center;flex:1;min-width:92px}.netchip b{display:block;font-size:15px}.netchip.on{background:#7c3aed;color:#fff;border-color:#a855f7}.netwarn{color:#fbbf24;font-size:13px;line-height:1.7;margin:4px 0 10px}</style></head><body>
+<style>/*metaUsdtNet*/.netchips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.netchip{background:#120826;border:1px solid #3b1d63;color:#d8ccff;border-radius:12px;padding:10px 12px;cursor:pointer;font-size:14px;text-align:center;flex:1;min-width:92px}.netchip b{display:block;font-size:15px}.netchip.on{background:#7c3aed;color:#fff;border-color:#a855f7}.netwarn{color:#fbbf24;font-size:13px;line-height:1.7;margin:4px 0 10px}</style><style id="meta-coin-sheet">
+#iw-deposit,#iw-withdraw,#iw-sell{display:none}
+#iwsheetwrap{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:1200;display:none;align-items:flex-end;justify-content:center}
+#iwsheetwrap.open{display:flex}
+#iwsheet{background:#171021;color:#fff;width:100%;max-width:560px;max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.5);animation:iwsheetup .22s ease}
+@keyframes iwsheetup{from{transform:translateY(36px);opacity:.6}to{transform:none;opacity:1}}
+.iwsheethead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.iwsheethead h3{margin:0;font-size:19px}
+.iwsheetx{background:none;border:0;color:#cbb8e8;font-size:26px;line-height:1;cursor:pointer;padding:4px 8px}
+.iwsheetcoin{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.iwsheetid{display:flex;align-items:center;gap:10px}
+.iwsheetid .iwicon{width:46px;height:46px;font-size:20px}
+.iwsheetsym{font-size:20px;font-weight:800}
+.iwsheetname{color:#b9a8d9;font-size:13px}
+.iwsheetamt{text-align:end}
+.iwsheetamt b{font-size:24px}
+.iwsheetamt div{color:#b9a8d9;margin-top:3px}
+.iwsheetgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid #33204f;margin:18px 0;padding-top:16px;text-align:center}
+.iwsheetgrid span{display:block;color:#b9a8d9;font-size:13px;margin-bottom:6px}
+.iwsheetgrid b{font-size:17px}
+.iwsheetbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.iwsheetbtns button,.iwsheettrade{border:0;border-radius:13px;padding:15px;font-size:16px;font-weight:700;cursor:pointer;background:#2a1b40;color:#fff}
+.iwsheettrade{width:100%;margin-top:10px;background:linear-gradient(90deg,#7c3aed,#a855f7)}
+#iwsheetform{margin-top:14px}
+#iwsheetform .card{display:block!important;margin:0!important;background:#120a1e}
+@media(min-width:641px){#iwsheetwrap{align-items:center}#iwsheet{border-radius:22px}}
+</style></head><body>
 <header><div style="position:relative"><button class="btn" id="langbtn" onclick="toggleLang()">🌐 EN ▾</button>
 <div id="langmenu" style="display:none;position:absolute;top:44px;left:0;background:#14092a;border:1px solid #7c3aed;border-radius:10px;padding:6px;z-index:20;min-width:150px">
 <button class="btn" style="display:block;width:100%;margin:2px 0" onclick="setLang('en')">English</button>
@@ -196,7 +222,7 @@ html[dir="ltr"] .iwchev{transform:scaleX(-1)}
 <div class="iwtotalbig" id="iwtotalbalance">0 <span class="iwunit">تتر</span></div>
 <div class="iwsubrow"><span>قابل استفاده <b id="iwtotal">0</b></span><span>در انتظار تأیید <b id="iwpendingtotal">0</b></span></div>
 <p id="iwpending" class="muted" style="margin:6px 0 0;font-size:13px"></p>
-<div class="iwactions3"><button class="btn primary" onclick="iwScroll('iw-deposit')">واریز <span aria-hidden="true">↓</span></button><button class="btn" onclick="iwScroll('iw-withdraw')">برداشت <span aria-hidden="true">↑</span></button><button class="btn" onclick="iwScroll('iw-history')">سود و زیان <span aria-hidden="true">↗</span></button></div>
+<div class="iwactions3"><button class="btn primary" onclick="iwCoinActions('USDT');iwSheetAction('deposit')">واریز <span aria-hidden="true">↓</span></button><button class="btn" onclick="iwCoinActions('USDT');iwSheetAction('withdraw')">برداشت <span aria-hidden="true">↑</span></button><button class="btn" onclick="iwScroll('iw-history')">سود و زیان <span aria-hidden="true">↗</span></button></div>
 </div>
 <div class="iwtoolsrow"><button id="iwconvert" onclick="iwConvertSmall()">تبدیل مقادیر اندک دارایی</button><label class="iwcheck"><input type="checkbox" id="iwhidesmall" onchange="iwFilterAssets()">پنهان کردن مقادیر اندک</label></div>
 <p id="iwconvertmsg" class="muted" style="font-size:13px;margin:0 2px 8px"></p>
@@ -393,13 +419,13 @@ function iwFmt(v){return iwEyeHidden?'••••••':iwNum(v,2)+' '+metaUni
 function iwToggleEye(){iwEyeHidden=!iwEyeHidden;var b=document.getElementById('iweye');if(b){b.textContent=iwEyeHidden?'🙈':'👁';var t=iwEyeHidden?MT({fa:'نمایش دارایی',en:'Show assets',ru:'Показать активы',ar:'إظهار الأصول'}):MT({fa:'پنهان کردن دارایی',en:'Hide assets',ru:'Скрыть активы',ar:'إخفاء الأصول'});b.setAttribute('aria-label',t);b.title=t}iwRenderSig='';iwRenderBalances()}
 function iwBuyCoin(c,ev){if(ev)ev.stopPropagation();location.href=(c=='USDT'?'trade.html':'trade.html?pair='+c+'USDT')}
 function iwSetCoin(id,c){var el=document.getElementById(id);if(!el)return;var has=false;for(var i=0;i<el.options.length;i++)if(el.options[i].value==c)has=true;if(!has){var o=document.createElement('option');o.textContent=c;el.appendChild(o)}el.value=c}
-function iwDepCoin(c,ev){if(ev)ev.stopPropagation();iwSetCoin('depcoin',c);iwDepNet();iwScroll('iw-deposit')}
-function iwCoinActions(c){iwSetCoin('depcoin',c);iwDepNet();iwSetCoin('wdcoin',c);iwWdNet();if(c!='USDT')iwSetCoin('sellcoin',c);iwScroll('iw-deposit')}
+function iwDepCoin(c,ev){if(ev)ev.stopPropagation();iwCoinActions(c);iwSheetAction('deposit')}
+/* coin sheet below */
 function iwConvertSmall(){var m=document.getElementById('iwconvertmsg');var small=Object.keys(iwAvail).filter(function(c){var v=Math.max(0,iwAvail[c]||0);return c!='USDT'&&v>0&&v*iwPrice(c)<10});
  if(!small.length){if(m)m.textContent=MT({fa:'موجودی اندکی برای تبدیل نیست.',en:'No small balance to convert.',ru:'Нет небольшого баланса для конвертации.',ar:'لا يوجد رصيد صغير للتحويل.'});return}
  var c=small[0];iwSetCoin('sellcoin',c);var a=document.getElementById('sellamt');if(a)a.value=iwAvail[c];
  if(m)m.textContent=MT({fa:'فروش '+c+' آماده است؛ آدرس تتر را وارد و ثبت کنید.',en:'Sell '+c+' is ready; enter your USDT address and submit.',ru:'Продажа '+c+' готова; введите адрес USDT и отправьте.',ar:'بيع '+c+' جاهز؛ أدخل عنوان USDT وأرسل.'});
- iwScroll('iw-sell')}
+ iwCoinActions(c);iwSheetRestore();var _sc=document.getElementById('iw-sell');if(_sc){if(!iwCardHome)iwCardHome=document.createComment('iwcardhome');_sc.parentNode.insertBefore(iwCardHome,_sc);document.getElementById('iwsheetform').appendChild(_sc);iwMovedCard=_sc}}
 function iwRenderBalances(){var extra=Object.keys(iwAvail).concat(Object.keys(iwPending)).filter(function(c){return IW_COINS.indexOf(c)<0&&((iwAvail[c]||0)>0||(iwPending[c]||0)>0)});
  var coins=IW_COINS.concat(extra.filter(function(c,i){return extra.indexOf(c)==i}));
  var data=coins.map(function(c,i){var v=Math.max(0,iwAvail[c]||0),p=Math.max(0,iwPending[c]||0);return{c:c,v:v,p:p,usd:(v+p)*iwPrice(c),i:i}});
@@ -420,7 +446,7 @@ function iwRenderBalances(){var extra=Object.keys(iwAvail).concat(Object.keys(iw
  var pt=document.getElementById('iwpendingtotal');if(pt)pt.textContent=iwFmt(pendUsd);
  var pk=Object.keys(iwPending).filter(function(c){return iwPending[c]>0});
  var pe=document.getElementById('iwpending');if(pe)pe.textContent=pk.length?(MT({fa:'در انتظار تأیید: ',en:'Pending confirmation: ',ru:'Ожидает подтверждения: ',ar:'بانتظار التأكيد: '})+pk.map(function(c){return iwPending[c]+' '+c}).join(', ')):''}
-function iwLangTexts(){if(!iwUser)return;iwRenderSig='';iwRenderBalances();if(typeof iwRenderHistory=='function')iwRenderHistory()}
+function iwLangTexts(){if(typeof iwSheetTexts=='function')iwSheetTexts();if(!iwUser)return;iwRenderSig='';iwRenderBalances();if(typeof iwRenderHistory=='function')iwRenderHistory()}
 function iwPrice(c){if(c=='USDT')return 1;try{for(var i=0;i<pairData.length;i++)if(pairData[i][2]==c)return pairData[i][1]}catch(e){}return 0}
 function iwCode(){return iwUser?('META-'+String(iwUser.id||'').slice(0,8).toUpperCase()):''}
 async function iwInsert(side,sym,amount,dest,txid,net){
@@ -1500,4 +1526,45 @@ function refresh(){['buynet','payoutnet','swapnet','depnet','wdnet','sellnet'].f
  var pw=document.getElementById('paymethod-warn');if(pw&&pm){var m={'usdt-trc20':'TRC20 (Tron)','usdt-erc20':'ERC20 (Ethereum)','usdt-bep20':'BEP20 (BNB Chain)'}[pm.value];pw.style.display=m?'block':'none';if(m)pw.textContent=warn(m)}}
 document.addEventListener('change',function(e){if(e.target&&['depcoin','wdcoin','paymethod','swapfrom','swapto'].indexOf(e.target.id)>=0)setTimeout(refresh,50)});
 refresh();setInterval(refresh,800);
-})();</script></body></html>
+})();
+var iwSheetCoin='USDT',iwMovedCard=null,iwCardHome=null;
+function iwSheetFmt(v){return iwEyeHidden?'••••••':parseFloat((+v||0).toFixed(8)).toLocaleString(metaLocale(),{maximumFractionDigits:8})}
+function iwSheetRestore(){if(iwMovedCard&&iwCardHome){iwCardHome.parentNode.insertBefore(iwMovedCard,iwCardHome);iwMovedCard=null}}
+function iwSheetTexts(){var set=function(id,o){var e=document.getElementById(id);if(e)e.textContent=MT(o)};
+ set('iwsheettitle',{fa:'موجودی کل',en:'Total balance',ru:'Общий баланс',ar:'الرصيد الإجمالي'});
+ set('iwsheetavlbl',{fa:'موجودی در دسترس',en:'Available balance',ru:'Доступный баланс',ar:'الرصيد المتاح'});
+ set('iwsheetpendlbl',{fa:'در معامله یا برداشت',en:'In trade or withdrawal',ru:'В сделке или выводе',ar:'في التداول أو السحب'});
+ set('iwsheetdep',{fa:'واریز ↓',en:'Deposit ↓',ru:'Пополнение ↓',ar:'إيداع ↓'});
+ set('iwsheetwd',{fa:'برداشت ↑',en:'Withdraw ↑',ru:'Вывод ↑',ar:'سحب ↑'});
+ set('iwsheettrade',{fa:'خرید و فروش',en:'Buy & Sell',ru:'Купить и продать',ar:'شراء وبيع'});}
+function iwCoinActions(c){iwSheetCoin=c;var meta=IW_META[c]||{g:c.slice(0,1),bg:'#4c1d95'};
+ var v=Math.max(0,iwAvail[c]||0),p=Math.max(0,iwPending[c]||0);
+ iwSheetRestore();document.getElementById('iwsheetform').innerHTML='';
+ var ic=document.getElementById('iwsheeticon');ic.textContent=meta.g;ic.style.background=meta.bg;
+ document.getElementById('iwsheetsym').textContent=c;
+ document.getElementById('iwsheetname').textContent=iwCoinName(c);
+ document.getElementById('iwsheettotal').textContent=iwSheetFmt(v+p);
+ document.getElementById('iwsheetusd').textContent='~ '+(iwEyeHidden?'••••••':iwNum((v+p)*iwPrice(c),2)+' '+metaUnit());
+ document.getElementById('iwsheetavail').textContent=iwSheetFmt(v);
+ document.getElementById('iwsheetpend').textContent=iwSheetFmt(p);
+ iwSheetTexts();
+ document.getElementById('iwsheetwrap').classList.add('open');document.body.style.overflow='hidden';}
+function iwSheetClose(){iwSheetRestore();var w=document.getElementById('iwsheetwrap');if(w)w.classList.remove('open');document.body.style.overflow=''}
+function iwSheetAction(kind){var c=iwSheetCoin;
+ if(kind=='trade'){location.href=(c=='USDT'?'trade.html':'trade.html?pair='+c+'USDT');return}
+ iwSheetRestore();
+ var id=kind=='deposit'?'iw-deposit':'iw-withdraw';var card=document.getElementById(id);if(!card)return;
+ if(!iwCardHome){iwCardHome=document.createComment('iwcardhome')}
+ card.parentNode.insertBefore(iwCardHome,card);
+ document.getElementById('iwsheetform').appendChild(card);iwMovedCard=card;
+ if(kind=='deposit'){iwSetCoin('depcoin',c);iwDepNet()}else{iwSetCoin('wdcoin',c);iwWdNet()}
+ card.scrollIntoView({behavior:'smooth',block:'nearest'});}
+document.addEventListener('keydown',function(e){if(e.key=='Escape')iwSheetClose()});
+</script><div id="iwsheetwrap" onclick="if(event.target===this)iwSheetClose()"><div id="iwsheet" role="dialog" aria-modal="true">
+<div class="iwsheethead"><h3 id="iwsheettitle">موجودی کل</h3><button class="iwsheetx" onclick="iwSheetClose()" aria-label="Close">×</button></div>
+<div class="iwsheetcoin"><div class="iwsheetid"><div class="iwicon" id="iwsheeticon"></div><div><div class="iwsheetsym" id="iwsheetsym"></div><div class="iwsheetname" id="iwsheetname"></div></div></div>
+<div class="iwsheetamt"><b id="iwsheettotal"></b><div id="iwsheetusd"></div></div></div>
+<div class="iwsheetgrid"><div><span id="iwsheetavlbl">موجودی در دسترس</span><b id="iwsheetavail"></b></div><div><span id="iwsheetpendlbl">در معامله یا برداشت</span><b id="iwsheetpend"></b></div></div>
+<div class="iwsheetbtns"><button id="iwsheetdep" onclick="iwSheetAction('deposit')">واریز ↓</button><button id="iwsheetwd" onclick="iwSheetAction('withdraw')">برداشت ↑</button></div>
+<button class="iwsheettrade" id="iwsheettrade" onclick="iwSheetAction('trade')">خرید و فروش</button>
+<div id="iwsheetform"></div></div></div></body></html>
