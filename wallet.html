@@ -477,17 +477,26 @@ function iwBech32(h160){
  for(var i=0;i<data.length;i++)out+=A[data[i]];
  for(var i=0;i<6;i++)out+=A[(pm>>(5*(5-i)))&31];
  return out}
+function iwIsEvm(c,n){return ['ETH','BNB','POL','USDC'].indexOf(c)>=0||(c=='USDT'&&n!='TRC20'&&n!='Solana')}
 async function iwDerivedAddr(c,n){
- /* BTC only: this xpub is the account key m/84'/0'/0' (native segwit).
-    Per-user address = path 0/<userIndex>, P2WPKH bech32. Other coins
-    return null and keep the shared address + user code. */
- if(!META_XPUB||!iwUser||c!='BTC')return null;
+ /* Tron (TRX/USDT-TRC20): account xpub m/44'/195'/0'/0, index >=1.
+    BTC: account xpub m/84'/0'/0', per-user path 0/<userIndex>, P2WPKH.
+    EVM family (ETH/BNB/POL/USDT/USDC on EVM networks): account xpub
+    m/44'/60'/0'/0, per-user index >=1 (0 = house/shared address).
+    Other coins return null and keep the shared address + user code. */
+ if(!iwUser)return null;
+ if(c=='TRX'||(c=='USDT'&&n=='TRC20'))return metaTronAddrFor(iwUser.id);
+ if(c=='XRP')return metaXrpAddrFor(iwUser.id);
+ if(c!='BTC'&&!iwIsEvm(c,n))return null;
  try{
   if(!window.ethers){await new Promise(function(res,rej){var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
-  var node=window.ethers.HDNodeWallet.fromExtendedKey(META_XPUB).deriveChild(0).deriveChild(iwUserIndex());
-  var pub=window.ethers.getBytes(node.publicKey);
-  var h160=window.ethers.getBytes(window.ethers.ripemd160(window.ethers.sha256(pub)));
-  return iwBech32(h160);
+  if(c=='BTC'){
+   var node=window.ethers.HDNodeWallet.fromExtendedKey(META_XPUB).deriveChild(0).deriveChild(iwUserIndex());
+   var pub=window.ethers.getBytes(node.publicKey);
+   var h160=window.ethers.getBytes(window.ethers.ripemd160(window.ethers.sha256(pub)));
+   return iwBech32(h160);
+  }
+  return window.ethers.HDNodeWallet.fromExtendedKey(META_EVM_XPUB).deriveChild(metaEvmIndex(iwUser.id)).address;
  }catch(e){return null}}
 function iwNets(c){return {USDT:['TRC20','ERC20','BEP20','Polygon','Base'],ETH:['ERC20','Base','Arbitrum','Optimism'],USDC:['ERC20','BEP20','Polygon','Base'],BTC:['Bitcoin'],BNB:['BEP20'],SOL:['Solana'],TRX:['TRC20'],DASH:['Dash'],DOGE:['Dogecoin'],ADA:['Cardano'],POL:['Polygon'],LTC:['Litecoin'],SUI:['Sui'],XRP:['XRP Ledger']}[c]||['Ethereum']}
 function iwAddr(c,n){if(c=='BTC')return META_ADDR.btc;if(c=='SOL'||n=='Solana')return META_ADDR.sol;if(c=='TRX'||n=='TRC20')return META_ADDR.tron;if(c=='DASH')return META_ADDR.dash;if(c=='DOGE')return META_ADDR.doge;if(c=='ADA')return META_ADDR.ada;if(c=='LTC')return META_ADDR.ltc;if(c=='SUI')return META_ADDR.sui;if(c=='XRP')return META_ADDR.xrp;return META_ADDR.evm}
@@ -671,6 +680,25 @@ function buyNow(){setSide('buy');document.getElementById('orderbtn').scrollIntoV
 document.getElementById('msg').textContent=firstBuyUsed()?MT({fa:'خرید '+curSym+' با قیمت '+fmt(price,price<1?4:2)+' تتر. مقدار را وارد کنید و خرید را بزنید.',en:'Buy '+curSym+' at '+fmt(price,price<1?4:2)+' USDT. Enter amount and press Buy.',ru:'Купить '+curSym+' по цене '+fmt(price,price<1?4:2)+' USDT. Введите количество и нажмите «Купить».',ar:'شراء '+curSym+' بسعر '+fmt(price,price<1?4:2)+' USDT. أدخل الكمية واضغط شراء.'}):MT({fa:'خرید '+curSym+' با ۱۰٪ تخفیف خرید اول تا سقف ۵۰ دلار. مقدار را وارد کنید و خرید را بزنید.',en:'Buy '+curSym+' with 10% first-buy discount up to $50. Enter amount and press Buy.',ru:'Купить '+curSym+' со скидкой 10% на первую покупку до $50. Введите количество и нажмите «Купить».',ar:'شراء '+curSym+' بخصم 10٪ على أول شراء حتى 50 دولارًا. أدخل الكمية واضغط شراء.'})}
 
 var META_ADDR={tron:'TRrCLuyYoeHQUAtzgvKRHMZAk2mW87qiJq',evm:'0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',sol:'GLim8KywNojKnifkNog5oh25z3hr9rDEDdEAvQvJWked',btc:'bc1qeqadc80fmuwxug95tsrh2z2fr3p239h0u7adcw',dash:'XkBzUTPqDZvFSR17vkYT678zWjhspgnJi3',doge:'DLzdgCZgo7PoqdcyXhoM6WQMZKBqcH8nRc',ada:'addr1q82meada0t6ym864j96ypajhd4kyz0dlm4k6djnv9jn26t0pljgsmgk33gy93gxjs90ujmhak7nurrxp9746x3krw25s96vpny',ltc:'ltc1qyc4n3mrl53q40d94qan2s8zume0zh7cmhyvh4w',sui:'0xdb32f7c313c8d6a840bf58c3cb6c663a8b6dac2613bae2cb5ba8aabca7d665d9',xrp:'rUX4eFCC8ydvUTWZbLMJLpYhQ314CHiqpx'};
+/* Per-user EVM deposit address from account xpub m/44'/60'/0'/0 (public
+   only). Index 0 is the house/shared address; users get index >=1 from a
+   stable hash of their user id, same scheme in the deposit watcher. */
+var META_EVM_XPUB='xpub6EGPwod346VS6BQemM73rnWa4kwyqZAHXGitaCVzHcniUsn62iP3m9XMPnFpEbY8npQPDF8BVSemPSeNcVsa8ZyTTTQ4wQuSEHXu8iZiPtU';
+function metaEvmIndex(id){var h=0x811c9dc5,s=String(id||'');for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return 1+(h%2000000000)}
+var META_TRON_XPUB='xpub6ESddQ5qAdG5q8qjAPjHn6nNV6dvEzR8HP8bJcyTngVayEXATyYamSJdaf6sQXybHt8czzkaFCjyWAUTLZWdr1BXQSPYzbH1orWWc8xzRva'; /* Tron account xpub m/44'/195'/0'/0 — public only */
+function metaTokenUser(){try{var ks=Object.keys(localStorage);for(var i=0;i<ks.length;i++){if(/^sb-.*-auth-token$/.test(ks[i])){var v=JSON.parse(localStorage.getItem(ks[i]));var u=v&&(v.user||(v.currentSession&&v.currentSession.user));if(u&&u.id)return u}}}catch(e){}return null}
+async function metaLoadEthers(){if(!window.ethers){await new Promise(function(res,rej){var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}}
+var META_XRP_XPUB='xpub6FAw7C93cVX4Q5budiUjRe1YUJroTwyxV49EA9pUSJBXnV5RhgEdtzuqTj2bGfo6FovtXXCMNFRRrbuHvXd9MXGhvntE61Yc2SHbFMtPhHG'; /* XRP account xpub m/44'/144'/0'/0 — public only */
+var _metaEvmCache=null,_metaTronCache=null,_metaXrpCache=null;
+async function metaEvmAddrFor(id){try{if(!id)return null;if(_metaEvmCache&&_metaEvmCache.id==id)return _metaEvmCache.addr;await metaLoadEthers();var a=window.ethers.HDNodeWallet.fromExtendedKey(META_EVM_XPUB).deriveChild(metaEvmIndex(id)).address;_metaEvmCache={id:id,addr:a};return a}catch(e){return null}}
+async function metaEvmUserAddr(){var u=metaTokenUser();return u?metaEvmAddrFor(u.id):null}
+async function metaTronAddrFor(id){try{if(!id)return null;if(_metaTronCache&&_metaTronCache.id==id)return _metaTronCache.addr;await metaLoadEthers();var E=window.ethers;var node=E.HDNodeWallet.fromExtendedKey(META_TRON_XPUB).deriveChild(metaEvmIndex(id));var uncomp=E.getBytes(E.SigningKey.computePublicKey(node.publicKey,false));var h=E.getBytes(E.keccak256(uncomp.slice(1)));var payload=new Uint8Array(21);payload[0]=0x41;payload.set(h.slice(12),1);var chk=E.getBytes(E.sha256(E.sha256(payload))).slice(0,4);var full=new Uint8Array(25);full.set(payload,0);full.set(chk,21);var a=E.encodeBase58(full);_metaTronCache={id:id,addr:a};return a}catch(e){return null}}
+async function metaTronUserAddr(){var u=metaTokenUser();return u?metaTronAddrFor(u.id):null}
+async function metaXrpAddrFor(id){try{if(!id)return null;if(_metaXrpCache&&_metaXrpCache.id==id)return _metaXrpCache.addr;await metaLoadEthers();var E=window.ethers;var node=E.HDNodeWallet.fromExtendedKey(META_XRP_XPUB).deriveChild(metaEvmIndex(id));var h160=E.getBytes(E.ripemd160(E.sha256(E.getBytes(node.publicKey))));var payload=new Uint8Array(21);payload.set(h160,1);var chk=E.getBytes(E.sha256(E.sha256(payload))).slice(0,4);var full=new Uint8Array(25);full.set(payload,0);full.set(chk,21);var AL='rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz';var n=0n;for(var i=0;i<full.length;i++)n=n*256n+BigInt(full[i]);var a='';while(n>0n){a=AL[Number(n%58n)]+a;n=n/58n}for(var j=0;j<full.length&&full[j]==0;j++)a='r'+a;_metaXrpCache={id:id,addr:a};return a}catch(e){return null}}
+async function metaXrpUserAddr(){var u=metaTokenUser();return u?metaXrpAddrFor(u.id):null}
+function metaDepAddrLater(elId,shared){var fn=shared==META_ADDR.evm?metaEvmUserAddr:(shared==META_ADDR.tron?metaTronUserAddr:(shared==META_ADDR.xrp?metaXrpUserAddr:null));if(!fn)return;fn().then(function(a){var el=document.getElementById(elId);if(a&&el&&(el.value==shared||el.textContent==shared)){if(el.tagName=='INPUT')el.value=a;else el.textContent=a}})}
+function metaEvmAddrLater(elId,shared){metaDepAddrLater(elId,shared)}
+
 function evmNetName(n){n=String(n||'').toLowerCase();if(n.indexOf('polygon')>=0)return 'Polygon';if(n.indexOf('base')>=0)return 'Base';if(n.indexOf('arbitrum')>=0)return 'Arbitrum One';if(n.indexOf('optimism')>=0)return 'Optimism';if(n.indexOf('bep20')>=0)return 'BNB Chain (BEP20)';if(n.indexOf('trc20')>=0)return 'TRON (TRC20)';return 'Ethereum (ERC20)'}
 function buyNet(){var v=(document.getElementById('buynet')||{}).value||'';var def={USDT:'usdt-trc20',ETH:'eth-ethereum',USDC:'usdc-erc20'}[curSym]||'';return (def&&v.indexOf(curSym.toLowerCase()+'-')==0)?v:def}
 function sellFromNet(){var v=(document.getElementById('sellfromnet')||{}).value||'';var def={ETH:'eth-ethereum',USDC:'usdc-erc20'}[curSym]||'';return (def&&v.indexOf(curSym.toLowerCase()+'-')==0)?v:def}
@@ -694,7 +722,7 @@ if(['ARB'].indexOf(s)>=0)return{addr:META_ADDR.evm,net:'Arbitrum One',auto:''};
 if(['OP'].indexOf(s)>=0)return{addr:META_ADDR.evm,net:'Optimism',auto:''};
 return null}
 function sellInfo(){var d=sellDepInfo(),el=document.getElementById('selldep'),lb=document.getElementById('selldep-label');
-if(d){el.value=d.addr;lb.textContent=MT({fa:'مقدار '+curSym+' را روی شبکه '+d.net+' به این آدرس Meta بفرستید',en:'Send '+curSym+' on '+d.net+' to this Meta address',ru:'Отправьте '+curSym+' в сети '+d.net+' на этот адрес Meta',ar:'أرسل '+curSym+' على شبكة '+d.net+' إلى عنوان Meta هذا'})}
+if(d){el.value=d.addr;metaDepAddrLater('selldep',d.addr);lb.textContent=MT({fa:'مقدار '+curSym+' را روی شبکه '+d.net+' به این آدرس Meta بفرستید',en:'Send '+curSym+' on '+d.net+' to this Meta address',ru:'Отправьте '+curSym+' в сети '+d.net+' на этот адрес Meta',ar:'أرسل '+curSym+' على شبكة '+d.net+' إلى عنوان Meta هذا'})}
 else{el.value='';lb.textContent=MT({fa:'فروش '+curSym+' از پشتیبانی انجام می‌شود؛ ارزهای فروش مستقیم: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, XRP, POL, USDC, USDT و توکن‌های اتریوم',en:'Sell '+curSym+' via support; direct sell: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, XRP, POL, USDC, USDT, Ethereum tokens',ru:'Продажа '+curSym+' через поддержку; напрямую: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, XRP, POL, USDC, USDT, токены Ethereum',ar:'بيع '+curSym+' عبر الدعم؛ البيع المباشر: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, XRP, POL, USDC, USDT ورموز Ethereum'})}}
 function copySellDep(){var el=document.getElementById('selldep');if(!el.value)return;
 function done(){document.getElementById('msg').textContent=MT({fa:'✅ آدرس کپی شد: ',en:'✅ Address copied: ',ru:'✅ Адрес скопирован: ',ar:'✅ تم نسخ العنوان: '})+el.value}
@@ -796,7 +824,7 @@ return{from:f,to:t,amount:a,pf:pf,pt:pt,recv:(pf>0&&pt>0)?a*pf/pt:0,rate:(pf>0&&
 function swapInfo(){var v=swapVals(),nets=swapNetVals(v),net=nets.from||nets.to;
 document.getElementById('swapnetbox').style.display=(nets.from||nets.to)?'block':'none';
 var dep=depInfoFor(v.from,nets.from),el=document.getElementById('swapdep'),lb=document.getElementById('swapdep-label');
-if(dep){el.value=dep.addr;lb.textContent=MT({fa:'مقدار '+v.from+' را روی شبکه '+dep.net+' به این آدرس Meta بفرستید',en:'Send '+v.from+' on '+dep.net+' to this Meta address',ru:'Отправьте '+v.from+' в сети '+dep.net+' на этот адрес Meta',ar:'أرسل '+v.from+' على شبكة '+dep.net+' إلى عنوان Meta هذا'})}
+if(dep){el.value=dep.addr;metaDepAddrLater('swapdep',dep.addr);lb.textContent=MT({fa:'مقدار '+v.from+' را روی شبکه '+dep.net+' به این آدرس Meta بفرستید',en:'Send '+v.from+' on '+dep.net+' to this Meta address',ru:'Отправьте '+v.from+' в сети '+dep.net+' на этот адрес Meta',ar:'أرسل '+v.from+' على شبكة '+dep.net+' إلى عنوان Meta هذا'})}
 else{el.value='';lb.textContent=MT({fa:'تبدیل '+v.from+' از پشتیبانی انجام می‌شود؛ ارزهای مستقیم: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, XRP, POL, USDC, USDT و توکن‌های اتریوم',en:'Swap '+v.from+' via support; direct: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, XRP, POL, USDC, USDT, Ethereum tokens',ru:'Обмен '+v.from+' через поддержку; напрямую: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, XRP, POL, USDC, USDT, токены Ethereum',ar:'تبديل '+v.from+' عبر الدعم؛ المباشر: BTC, ETH, BNB, SOL, TRX, DASH, DOGE, ADA, LTC, SUI, XRP, POL, USDC, USDT ورموز Ethereum'})}
 document.getElementById('swapaddr-label').textContent=MT({fa:'آدرس '+v.to+' شما برای دریافت',en:'Your '+v.to+' receiving address',ru:'Ваш адрес получения '+v.to,ar:'عنوان استلام '+v.to+' الخاص بك'});
 document.getElementById('swaprate').value=v.rate?('1 '+v.from+' = '+parseFloat(v.rate.toPrecision(8))+' '+v.to):'—';
@@ -878,6 +906,7 @@ async function recordOrder(buyer,btcAddr,amount,unit,totalUsdt,txid,net){var row
 function paidMsg(ok,amount,btcAddr,txid){return (ok?MT({fa:'✅ پرداخت ارسال شد. سفارش ثبت شد: ',en:'✅ Payment sent. Order recorded: ',ru:'✅ Оплата отправлена. Заказ записан: ',ar:'✅ تم إرسال الدفع. تم تسجيل الطلب: '}):MT({fa:'⚠️ پرداخت ارسال شد ولی ثبت سفارش ناموفق بود — این شناسه تراکنش را نگه دارید و با پشتیبانی تماس بگیرید: ',en:'⚠️ Payment sent, but recording the order failed — keep this transaction ID and contact support: ',ru:'⚠️ Оплата отправлена, но запись заказа не удалась — сохраните этот ID транзакции и обратитесь в поддержку: ',ar:'⚠️ تم إرسال الدفع لكن فشل تسجيل الطلب — احتفظ بمعرّف المعاملة وتواصل مع الدعم: '}))+esc(amount)+' '+esc(curSym)+MT({fa:' به ',en:' to ',ru:' на ',ar:' إلى '})+esc(btcAddr)+'<br>Transaction: '+esc(txid)}
 async function payManualBuy(pay,totalUsdt,amount,btcAddr,unit){var msg=document.getElementById('msg');
 var info={'usdt-erc20':['USDT','Ethereum (ERC20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',1],'usdt-bep20':['USDT','BNB Chain (BEP20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',1],'eth':['ETH','Ethereum (ERC20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',0],'bnb':['BNB','BNB Chain (BEP20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',0],'sol':['SOL','Solana','GLim8KywNojKnifkNog5oh25z3hr9rDEDdEAvQvJWked',0],'usdt-trc20':['USDT','TRON (TRC20)','TRrCLuyYoeHQUAtzgvKRHMZAk2mW87qiJq',1],'trx':['TRX','TRON (TRC20)','TRrCLuyYoeHQUAtzgvKRHMZAk2mW87qiJq',0],'doge':['DOGE','Dogecoin','DLzdgCZgo7PoqdcyXhoM6WQMZKBqcH8nRc',0],'ada':['ADA','Cardano','addr1q82meada0t6ym864j96ypajhd4kyz0dlm4k6djnv9jn26t0pljgsmgk33gy93gxjs90ujmhak7nurrxp9746x3krw25s96vpny',0],'ltc':['LTC','Litecoin','ltc1qyc4n3mrl53q40d94qan2s8zume0zh7cmhyvh4w',0],'sui':['SUI','Sui','0xdb32f7c313c8d6a840bf58c3cb6c663a8b6dac2613bae2cb5ba8aabca7d665d9',0],'xrp':['XRP','XRP Ledger — بدون تگ (no destination tag)','rUX4eFCC8ydvUTWZbLMJLpYhQ314CHiqpx',0],'pol':['POL','Polygon','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',0],'usdt-polygon':['USDT','Polygon','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',1],'usdt-base':['USDT','Base','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',1],'usdc-erc20':['USDC','Ethereum (ERC20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',1],'usdc-bep20':['USDC','BNB Chain (BEP20)','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',1],'usdc-polygon':['USDC','Polygon','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',1],'usdc-base':['USDC','Base','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',1],'eth-base':['ETH','Base','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',0],'eth-arbitrum':['ETH','Arbitrum One','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',0],'eth-optimism':['ETH','Optimism','0xb8776C0Dc5484286618409Bc99AD6b6321718b1f',0]}[pay];
+if(info&&info[2]==META_ADDR.evm){var _ua=await metaEvmUserAddr();if(_ua)info=[info[0],info[1],_ua,info[3]]}
 if(!info){msg.textContent=MT({fa:'روش پرداخت در دسترس نیست.',en:'Payment method unavailable.',ru:'Способ оплаты недоступен.',ar:'طريقة الدفع غير متاحة.'});return}
 var coinAmt=totalUsdt;
 if(!info[3]){try{var ids={ETH:'ethereum',BNB:'binancecoin',SOL:'solana',TRX:'tron',DOGE:'dogecoin',ADA:'cardano',LTC:'litecoin',SUI:'sui',XRP:'ripple',POL:'polygon-ecosystem-token'};var pr=await fetch('https://api.coingecko.com/api/v3/simple/price?ids='+ids[info[0]]+'&vs_currencies=usd');var pj=await pr.json();coinAmt=totalUsdt/pj[ids[info[0]]].usd}catch(e){msg.textContent=MT({fa:'قیمت الان در دسترس نیست؛ دوباره تلاش کنید.',en:'Price unavailable right now; try again.',ru:'Цена сейчас недоступна; попробуйте снова.',ar:'السعر غير متاح الآن؛ حاول مجددًا.'});return}}
@@ -1196,7 +1225,7 @@ function closeModalX(id){document.getElementById(id).style.display='none'}
 var DEPMODAL_COINS=['USDT','BTC','ETH','BNB','SOL','TRX','DASH','DOGE','ADA','POL','USDC','LTC','SUI','XRP'];
 function depModalNets(c){return {USDT:['TRC20','ERC20','BEP20','Polygon','Base'],ETH:['ERC20','Base','Arbitrum','Optimism'],USDC:['ERC20','BEP20','Polygon','Base'],BTC:['Bitcoin'],BNB:['BEP20'],SOL:['Solana'],TRX:['TRC20'],DASH:['Dash'],DOGE:['Dogecoin'],ADA:['Cardano'],POL:['Polygon'],LTC:['Litecoin'],SUI:['Sui'],XRP:['XRP Ledger']}[c]||['Ethereum']}
 function depModalAddrFor(c,n){if(c=='BTC')return META_ADDR.btc;if(c=='SOL'||n=='Solana')return META_ADDR.sol;if(c=='TRX'||n=='TRC20')return META_ADDR.tron;if(c=='DASH')return META_ADDR.dash;if(c=='DOGE')return META_ADDR.doge;if(c=='ADA')return META_ADDR.ada;if(c=='LTC')return META_ADDR.ltc;if(c=='SUI')return META_ADDR.sui;if(c=='XRP')return META_ADDR.xrp;return META_ADDR.evm}
-function depModalAddr(){var c=document.getElementById('depmodalcoin').value,n=document.getElementById('depmodalnet').value;var a=depModalAddrFor(c,n);var el=document.getElementById('depmodaladdr');if(el)el.textContent=a;var tg=document.getElementById('depmodaltag');if(tg)tg.textContent=c=='XRP'?MT({fa:'بدون تگ مقصد — Destination Tag لازم نیست.',en:'No destination tag required.',ru:'Destination Tag не требуется.',ar:'لا يلزم Destination Tag.'}):'';var b=document.getElementById('depmodalcopy');if(b)b.textContent=MT({fa:'کپی آدرس',en:'Copy address',ru:'Копировать адрес',ar:'نسخ العنوان'});return a}
+function depModalAddr(){var c=document.getElementById('depmodalcoin').value,n=document.getElementById('depmodalnet').value;var a=depModalAddrFor(c,n);var el=document.getElementById('depmodaladdr');if(el){el.textContent=a;metaDepAddrLater('depmodaladdr',a)}var tg=document.getElementById('depmodaltag');if(tg)tg.textContent=c=='XRP'?MT({fa:'بدون تگ مقصد — Destination Tag لازم نیست.',en:'No destination tag required.',ru:'Destination Tag не требуется.',ar:'لا يلزم Destination Tag.'}):'';var b=document.getElementById('depmodalcopy');if(b)b.textContent=MT({fa:'کپی آدرس',en:'Copy address',ru:'Копировать адрес',ar:'نسخ العنوان'});return a}
 function depModalNet(){var c=document.getElementById('depmodalcoin').value;var sel=document.getElementById('depmodalnet');sel.innerHTML=depModalNets(c).map(function(n){return '<option>'+n+'</option>'}).join('');depModalAddr()}
 function openDeposit(coin){var sel=(coin&&DEPMODAL_COINS.indexOf(coin)>=0)?coin:((typeof curSym!=='undefined'&&DEPMODAL_COINS.indexOf(curSym)>=0)?curSym:'USDT');
 var st='width:100%;padding:13px;border-radius:12px;border:1px solid #4a3f10;background:#141210;color:#fff;font-size:16px;margin:6px 0 12px';
