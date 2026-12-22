@@ -555,13 +555,15 @@ var iwHistRows=[],iwHistCat='all';
 function iwHistCatOf(o){var side=String(o.side||''),coin=String(o.coin||'');
  if(side=='deposit'||side=='deposit-confirmed'||coin.indexOf('DEPOSIT-')==0||coin.indexOf('CONFIRMED-DEPOSIT-')==0)return 'deposit';
  if(side=='withdraw'||coin.indexOf('WITHDRAW-')==0)return 'withdraw';
+ if(side=='spot-buy'||coin.indexOf('SPOT-BUY-')==0)return 'buy';
+ if(side=='spot-sell'||coin.indexOf('SPOT-SELL-')==0)return 'sell';
  if(side=='sell'||coin.indexOf('SELL-')==0)return 'sell';
  if(side=='swap'||coin.indexOf('SWAP-')==0)return 'swap';
  return 'buy'}
 function iwHistLabel(cat){return MT({deposit:{fa:'واریز',en:'Deposit',ru:'Пополнение',ar:'إيداع'},withdraw:{fa:'برداشت',en:'Withdraw',ru:'Вывод',ar:'سحب'},buy:{fa:'خرید',en:'Buy',ru:'Покупка',ar:'شراء'},sell:{fa:'فروش',en:'Sell',ru:'Продажа',ar:'بيع'},swap:{fa:'تبدیل',en:'Swap',ru:'Обмен',ar:'تبديل'}}[cat]||{fa:'',en:'',ru:'',ar:''})}
 function iwRenderHistory(){var box=document.getElementById('iwhistory');if(!box)return;
  var rows=iwHistRows.filter(function(o){return iwHistCat=='all'||iwHistCatOf(o)==iwHistCat});
- box.innerHTML=rows.length?rows.slice(0,20).map(function(o){var sym=String(o.coin||'').replace(/^(CONFIRMED-DEPOSIT|DEPOSIT|WITHDRAW|SELL|SWAP)-/,'');
+ box.innerHTML=rows.length?rows.slice(0,20).map(function(o){var sym=String(o.coin||'').replace(/^(CONFIRMED-DEPOSIT|DEPOSIT|WITHDRAW|SELL|SWAP|SPOT-BUY|SPOT-SELL)-/,'');
   return '<p><b>'+iwHistLabel(iwHistCatOf(o))+'</b> — '+esc(sym||o.side||'')+' — '+esc(o.amount||'')+' — '+esc(String(o.created_at||'').slice(0,10))+(o.txid?' — '+esc(String(o.txid).slice(0,24)):'')+'</p>'}).join('')
  :'<p class="muted">'+MT({fa:'موردی در این دسته نیست.',en:'Nothing in this category yet.',ru:'В этой категории пока пусто.',ar:'لا يوجد شيء في هذه الفئة بعد.'})+'</p>'}
 function iwHistFilter(cat,el){iwHistCat=cat;document.querySelectorAll('#iwhistfilter .chip').forEach(function(c){c.classList.remove('on')});if(el)el.classList.add('on');iwRenderHistory()}
@@ -580,8 +582,10 @@ async function iwLoad(){if(!iwUser)return;var rows=[];
  if(!Array.isArray(rows))rows=[];
  rows=rows.filter(function(o){return o.buyer_wallet&&(o.buyer_wallet.indexOf(iwUser.email)>=0||(iwUser.id&&o.buyer_wallet.indexOf(iwUser.id)>=0))});
  iwAvail={};var pending={};
- rows.forEach(function(o){var coin=String(o.coin||''),side=String(o.side||''),amt=parseFloat(o.amount)||0,sym=coin.replace(/^(DEPOSIT|WITHDRAW|SELL|CONFIRMED-DEPOSIT)-/,'');
-  if(side=='deposit-confirmed'||coin.indexOf('CONFIRMED-DEPOSIT-')==0)iwAvail[sym]=(iwAvail[sym]||0)+amt;
+ rows.forEach(function(o){var coin=String(o.coin||''),side=String(o.side||''),amt=parseFloat(o.amount)||0,tot=parseFloat(o.total_usdt)||0,sym=coin.replace(/^(DEPOSIT|WITHDRAW|SELL|CONFIRMED-DEPOSIT)-/,'');
+  if(side=='spot-buy'||coin.indexOf('SPOT-BUY-')==0){var ss=coin.replace(/^SPOT-BUY-/,'');iwAvail[ss]=(iwAvail[ss]||0)+amt;iwAvail.USDT=(iwAvail.USDT||0)-tot}
+  else if(side=='spot-sell'||coin.indexOf('SPOT-SELL-')==0){var ss2=coin.replace(/^SPOT-SELL-/,'');iwAvail[ss2]=(iwAvail[ss2]||0)-amt;iwAvail.USDT=(iwAvail.USDT||0)+tot}
+  else if(side=='deposit-confirmed'||coin.indexOf('CONFIRMED-DEPOSIT-')==0)iwAvail[sym]=(iwAvail[sym]||0)+amt;
   else if(side=='deposit'||coin.indexOf('DEPOSIT-')==0)pending[sym]=(pending[sym]||0)+amt;
   else if(side=='withdraw'||coin.indexOf('WITHDRAW-')==0)iwAvail[sym]=(iwAvail[sym]||0)-amt;
   else if((side=='sell'||coin.indexOf('SELL-')==0)&&String(o.txid||'').indexOf('internal-balance')==0)iwAvail[sym]=(iwAvail[sym]||0)-amt});
@@ -1233,7 +1237,7 @@ setInterval(function(){var p=pairData.find(function(x){return x[2]==curSym});if(
 document.addEventListener('DOMContentLoaded',async function(){try{var sb=getSB();if(sb){var r=await sb.auth.getSession();
  if(window.metaRenderAuth)window.metaRenderAuth(r&&r.data&&r.data.session?r.data.session.user:null)}}catch(e){}});
 })();
-</script><nav class="bottomnav"><a href="index.html"><span class="ic">🏠</span>خانه</a><a class="" href="markets.html"><span class="ic">📊</span>بازارها</a><a class="center" href="trade.html"><span class="ic">⇅</span>معامله</a><a class="" href="futures.html"><span class="ic">🚀</span>اهرم حرفه‌ای</a><a class="on" href="wallet.html"><span class="ic">👛</span>کیف پول</a></nav><script>document.addEventListener('DOMContentLoaded',()=>{let KEEP=['apphome','internalwallet','tools','calc'];document.querySelectorAll('section').forEach(s=>{if(!KEEP.includes(s.id))s.style.display='none'});document.querySelectorAll('.hero,.ticker,.layout,#bottombtns').forEach(e=>e.style.display='none');let ah=document.getElementById('apphome');if(ah)ah.querySelectorAll(':scope > *:not(.apphead)').forEach(e=>e.style.display='none');let o=document.getElementById('ordersbox');if(o)o.style.display='block';})</script>
+</script><nav class="bottomnav"><a href="index.html"><span class="ic">🏠</span>خانه</a><a class="" href="markets.html"><span class="ic">📊</span>بازارها</a><a class="center" href="trade.html"><span class="ic">⇅</span>معامله</a><a class="" href="futures.html"><span class="ic">🚀</span>اهرم حرفه‌ای <span class="b100" style="background:#d4af37;color:#111;border-radius:99px;padding:0 5px;font-size:10px;font-weight:800">100x</span></a><a class="on" href="wallet.html"><span class="ic">👛</span>کیف پول</a></nav><script>document.addEventListener('DOMContentLoaded',()=>{let KEEP=['internalwallet'];document.querySelectorAll('section').forEach(s=>{if(!KEEP.includes(s.id))s.style.display='none'});document.querySelectorAll('.hero,.ticker,.layout,#bottombtns').forEach(e=>e.style.display='none');let ah=document.getElementById('apphome');if(ah)ah.querySelectorAll(':scope > *:not(.apphead)').forEach(e=>e.style.display='none');let o=document.getElementById('ordersbox');if(o)o.style.display='block';})</script>
 <style>#metalangwrap{position:relative;display:inline-flex}.metalangbtn{background:#211b09;border:1px solid #d4af37;color:#fff3c4;border-radius:9px;padding:6px 10px;font-size:13px;cursor:pointer;white-space:nowrap}#metalangmenu{position:absolute;top:40px;inset-inline-end:0;background:#171408;border:1px solid #d4af37;border-radius:10px;padding:6px;z-index:200;min-width:150px;display:none;box-shadow:0 10px 30px #000c}#metalangmenu button{display:block;width:100%;margin:2px 0;background:transparent;border:1px solid #4a3f10;color:#fff3c4;border-radius:8px;padding:9px;cursor:pointer;text-align:start}#metalangmenu button:hover{background:#332a0d}</style>
 <script>
 (function(){
@@ -1759,4 +1763,13 @@ window.iwCopy=function(){var a=document.getElementById('depaddr').textContent.tr
  function fallback(){var ta=document.createElement('textarea');ta.value=a;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();done(ok)}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(a).then(function(){done(true)}).catch(fallback);else fallback()};
 </script>
-</body></html>
+<script>/*meta-wallet-userbar*/(function(){function init(){var p=document.getElementById('iwpanel');if(!p||document.getElementById('iwuserbar'))return;
+var bar=document.createElement('div');bar.id='iwuserbar';
+bar.style.cssText='display:flex;justify-content:space-between;align-items:center;margin:0 0 10px';
+bar.innerHTML='<span id="iwusername" style="font-weight:700"></span><button type="button" class="btn" id="iwlogout"></button>';
+p.insertBefore(bar,p.firstChild);
+document.getElementById('iwlogout').onclick=function(){if(window.doLogout)doLogout()};
+setInterval(function(){var u=window.iwUser;var n=document.getElementById('iwusername'),b=document.getElementById('iwlogout');
+ if(n)n.textContent=u?('👤 '+String(u.email||'').split('@')[0]):'';
+ if(b)b.textContent=MT({fa:'خروج',en:'Log out',ru:'Выйти',ar:'تسجيل الخروج'})},1000)}
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',init);else init()})();</script></body></html>

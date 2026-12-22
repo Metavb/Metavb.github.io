@@ -169,6 +169,472 @@ td,th{font-variant-numeric:tabular-nums}
 <div><div class="price" id="discprice" style="color:#4ade80">—</div><div class="stat">BTC with 10% OFF — قیمت با ۱۰٪ تخفیف</div></div>
 <button class="btn primary" style="padding:13px 34px;font-size:16px;font-weight:700" onclick="buyNow()">Buy BTC — خرید</button>
 </div>
+<!-- meta-spot-trade v1: internal-wallet spot buy/sell at live price + limit orders -->
+<style>
+.layout{display:none!important}
+#mttrade{max-width:1180px;margin:0 auto;padding:10px}
+#mttrade .mtbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 10px}
+#mttrade select,#mttrade input{background:#141414;border:1px solid #3a3a3a;color:#fff;border-radius:9px;padding:11px 12px;font-size:15px;width:100%}
+#mttrade .mtpairsel{width:auto;font-weight:800;font-size:17px}
+#mttrade .mtlive{font-size:20px;font-weight:800;color:#f6e27a}
+#mttrade .mtgrid{display:grid;grid-template-columns:1.05fr .95fr;gap:12px;align-items:start}
+#mttrade .mtpanel{background:#0d0d0d;border:1px solid #2e270f;border-radius:14px;padding:14px}
+#mttrade .mttabs{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:12px}
+#mttrade .mttab{border:0;padding:13px;font-size:17px;font-weight:800;cursor:pointer;background:#262626;color:#ddd}
+#mttrade .mttab:first-child{border-radius:10px 0 0 10px}#mttrade .mttab:last-child{border-radius:0 10px 10px 0}
+[dir=rtl] #mttrade .mttab:first-child{border-radius:0 10px 10px 0}[dir=rtl] #mttrade .mttab:last-child{border-radius:10px 0 0 10px}
+#mttrade .mttab.buy.on{background:#00c853;color:#fff}
+#mttrade .mttab.sell.on{background:#e11d48;color:#fff}
+#mttrade label{display:block;font-size:13px;color:#cfc7ae;margin:12px 0 5px}
+#mttrade .mtrow{display:flex;align-items:center;gap:8px}
+#mttrade .mtunit{font-weight:700;color:#f1dc9a;white-space:nowrap}
+#mttrade input[type=range]{padding:0;accent-color:#d4af37}
+#mttrade .mtpcts{display:flex;justify-content:space-between;font-size:13px;color:#b8b0a0}
+#mttrade .mtpcts button{background:none;border:0;color:inherit;cursor:pointer;font-size:13px;padding:2px}
+#mttrade .mtpcts button.on{color:#f6e27a;font-weight:800}
+#mttrade .mtbal{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:14px}
+#mttrade .mtbal a{color:#f6e27a;font-weight:800}
+#mttrade .mtmin{font-size:13px;color:#b8b0a0;margin-top:6px}
+#mttrade #mtsubmit{width:100%;border:0;border-radius:11px;padding:16px;font-size:18px;font-weight:800;cursor:pointer;margin-top:14px;background:#00c853;color:#fff}
+#mttrade #mtsubmit.sell{background:#e11d48}
+#mttrade #mtsubmit:disabled{opacity:.55}
+#mttrade #mtmsg{min-height:22px;font-size:14px;line-height:1.7}
+#mttrade .mtbookhead,#mttrade .mtbookrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;padding:3px 2px}
+#mttrade .mtbookhead{color:#b8b0a0}
+#mttrade .mtask{color:#fb7185}#mttrade .mtbid{color:#34d399}
+#mttrade .mtmid{font-size:18px;font-weight:800;margin:8px 0}
+#mttrade .mtbsbar{display:flex;height:7px;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+#mttrade .mtbs{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+#mttrade .mtorders{margin-top:14px}
+#mttrade .mtotabs{display:flex;gap:18px;border-bottom:1px solid #333}
+#mttrade .mtotab{background:none;border:0;color:#b8b0a0;font-size:16px;font-weight:700;padding:10px 2px;cursor:pointer}
+#mttrade .mtotab.on{color:#fff;border-bottom:3px solid #d4af37}
+#mttrade .mtorow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid #222;font-size:14px;flex-wrap:wrap}
+#mttrade .mtcancel{background:#262626;color:#fda4af;border:1px solid #7f1d2d;border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:700}
+#mttrade .mtchartbtn{background:none;border:0;color:#f6e27a;font-weight:800;cursor:pointer;font-size:15px}
+#mttrade #mtchartbox{display:none;margin-bottom:12px}
+#mttrade #mtchartbox canvas{width:100%;height:auto}
+@media(max-width:640px){#mttrade .mtgrid{grid-template-columns:1.05fr .95fr;gap:7px}#mttrade .mtpanel{padding:10px}#mttrade select,#mttrade input{padding:9px 8px;font-size:14px}#mttrade .mtbookhead,#mttrade .mtbookrow{font-size:11px}}
+</style>
+<section id="mttrade">
+ <div class="mtbar">
+  <select id="mtpair" class="mtpairsel" aria-label="pair"></select>
+  <span class="mtlive" id="mtlive">—</span><span class="mtunit">USDT</span>
+  <span id="mtchg"></span>
+  <button type="button" class="mtchartbtn" id="mtchartbtn"></button>
+  <button type="button" class="mtchartbtn" id="mtoldbtn"></button>
+ </div>
+ <div class="mtpanel" id="mtchartbox"></div>
+ <div class="mtgrid">
+  <div class="mtpanel">
+   <div class="mttabs">
+    <button type="button" class="mttab buy on" id="mtbuytab"></button>
+    <button type="button" class="mttab sell" id="mtselltab"></button>
+   </div>
+   <label id="mttypelabel"></label>
+   <select id="mttype">
+    <option value="limit"></option>
+    <option value="market"></option>
+   </select>
+   <div class="mtrow" style="margin-top:8px"><span class="mtunit" id="mtbestlabel"></span><b id="mtbest">—</b><span class="mtunit">USDT</span></div>
+   <label id="mtpricelabel"></label>
+   <div class="mtrow"><input id="mtprice" type="number" step="any" min="0"><span class="mtunit">USDT</span></div>
+   <label id="mtamtlabel"></label>
+   <div class="mtrow"><input id="mtamount" type="number" step="any" min="0"><span class="mtunit" id="mtamtsym">BTC</span></div>
+   <input id="mtslider" type="range" min="0" max="100" step="1" value="0">
+   <div class="mtpcts" id="mtpcts"></div>
+   <div class="mtbal"><span id="mtballabel"></span><span><b id="mtbalval">0.00</b> <span class="mtunit" id="mtbalsym">USDT</span> <a href="wallet.html" id="mtdeplink">+</a></span></div>
+   <label id="mttotallabel"></label>
+   <div class="mtrow"><input id="mttotal" type="number" step="any" min="0"><span class="mtunit">USDT</span></div>
+   <div class="mtmin" id="mtmin"></div>
+   <div class="mtmin" id="mtdisc"></div>
+   <button type="button" id="mtsubmit"></button>
+   <p id="mtmsg"></p>
+  </div>
+  <div class="mtpanel">
+   <div class="mtbookhead"><span id="mtbookamt"></span><span id="mtbookprice"></span></div>
+   <div id="mtasks"></div>
+   <div class="mtmid" id="mtmid">—</div>
+   <div id="mtbids"></div>
+   <div class="mtbsbar"><div id="mtbsb" style="background:#00c853"></div><div id="mtbss" style="background:#e11d48"></div></div>
+   <div class="mtbs"><span style="color:#34d399" id="mtbspb"></span><span style="color:#fb7185" id="mtbsps"></span></div>
+  </div>
+ </div>
+ <div class="mtpanel mtorders">
+  <div class="mtotabs">
+   <button type="button" class="mtotab on" id="mtoactive"></button>
+   <button type="button" class="mtotab" id="mtodone"></button>
+  </div>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mtonly" style="width:auto"><span id="mtonlylabel"></span></label>
+  <div id="mtolist"></div>
+ </div>
+</section>
+<script>
+/* MetaSpot core: pure ledger math (also unit-tested in node).
+   Ledger rows in meta_orders:
+     side='spot-buy'  coin=SYM amount=coinAmt total_usdt=USDT paid
+     side='spot-sell' coin=SYM amount=coinAmt total_usdt=USDT received
+   Fallback rows (if side column missing): coin='SPOT-BUY-SYM'/'SPOT-SELL-SYM'.
+   Wallet balance logic mirrors these rows exactly (no double count:
+   spot rows are neither deposit/withdraw nor internal-balance sell). */
+var MetaSpot=(function(){
+ function spotSide(o){var s=String((o&&o.side)||''),c=String((o&&o.coin)||'');
+  if(s=='spot-buy'||c.indexOf('SPOT-BUY-')==0)return 'buy';
+  if(s=='spot-sell'||c.indexOf('SPOT-SELL-')==0)return 'sell';return ''}
+ function spotSym(o){return String((o&&o.coin)||'').replace(/^SPOT-(BUY|SELL)-/,'')}
+ function belongs(o,u){var bw=String((o&&o.buyer_wallet)||'');
+  return !!bw&&!!u&&((u.id&&bw.indexOf(u.id)>=0)||(u.email&&bw.indexOf(u.email)>=0))}
+ function computeAvail(rows,u){var avail={},pending={};
+  (rows||[]).forEach(function(o){if(u&&!belongs(o,u))return;
+   var coin=String(o.coin||''),side=String(o.side||''),amt=parseFloat(o.amount)||0,
+       tot=parseFloat(o.total_usdt)||0,sym=coin.replace(/^(DEPOSIT|WITHDRAW|SELL|CONFIRMED-DEPOSIT)-/,''),
+       sp=spotSide(o);
+   if(sp){var ss=spotSym(o);
+    if(sp=='buy'){avail[ss]=(avail[ss]||0)+amt;avail.USDT=(avail.USDT||0)-tot}
+    else{avail[ss]=(avail[ss]||0)-amt;avail.USDT=(avail.USDT||0)+tot}}
+   else if(side=='deposit-confirmed'||coin.indexOf('CONFIRMED-DEPOSIT-')==0)avail[sym]=(avail[sym]||0)+amt;
+   else if(side=='deposit'||coin.indexOf('DEPOSIT-')==0)pending[sym]=(pending[sym]||0)+amt;
+   else if(side=='withdraw'||coin.indexOf('WITHDRAW-')==0)avail[sym]=(avail[sym]||0)-amt;
+   else if((side=='sell'||coin.indexOf('SELL-')==0)&&String(o.txid||'').indexOf('internal-balance')==0)avail[sym]=(avail[sym]||0)-amt});
+  return {avail:avail,pending:pending}}
+ function reserved(orders,exceptId){var r={};
+  (orders||[]).forEach(function(o){if(!o||o.status!='open'||o.id===exceptId)return;
+   if(o.side=='buy')r.USDT=(r.USDT||0)+(parseFloat(o.price)||0)*(parseFloat(o.amount)||0);
+   else r[o.sym]=(r[o.sym]||0)+(parseFloat(o.amount)||0)});
+  return r}
+ function freeBal(avail,orders,sym,exceptId){var r=reserved(orders,exceptId);
+  return (parseFloat(avail&&avail[sym])||0)-(r[sym]||0)}
+ function shouldExecute(o,live){if(!o||o.status!='open'||!(live>0))return false;
+  return o.side=='buy'?live<=o.price:live>=o.price}
+ function validate(o){/* {side,sym,amount,price,total,avail,orders,exceptId} -> error key or '' */
+  if(!o.sym||o.sym=='USDT')return 'pair';
+  if(!(o.amount>0)||!(o.price>0))return 'amount';
+  if(!(o.total>=1))return 'min';
+  if(o.side=='buy'){if(o.total>freeBal(o.avail,o.orders,'USDT',o.exceptId)+1e-9)return 'balance'}
+  else if(o.amount>freeBal(o.avail,o.orders,o.sym,o.exceptId)+1e-9)return 'balance';
+  return ''}
+ return {spotSide:spotSide,spotSym:spotSym,belongs:belongs,computeAvail:computeAvail,
+         reserved:reserved,freeBal:freeBal,shouldExecute:shouldExecute,validate:validate};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=MetaSpot;
+</script>
+<script>
+(function(){
+"use strict";
+var T={
+ chart:{fa:'مشاهده نمودار ▾',en:'View chart ▾',ru:'Показать график ▾',ar:'عرض الرسم البياني ▾'},
+ old:{fa:'خرید آسان / تبدیل',en:'Easy buy / Swap',ru:'Простая покупка / Обмен',ar:'شراء سهل / تبديل'},
+ buy:{fa:'خرید',en:'Buy',ru:'Купить',ar:'شراء'},
+ sell:{fa:'فروش',en:'Sell',ru:'Продать',ar:'بيع'},
+ type:{fa:'نوع سفارش',en:'Order type',ru:'Тип ордера',ar:'نوع الأمر'},
+ limit:{fa:'با تعیین قیمت — Limit',en:'Limit',ru:'Лимитный — Limit',ar:'بسعر محدد — Limit'},
+ market:{fa:'بازار — Market (قیمت زنده)',en:'Market (live price)',ru:'Рыночный — Market',ar:'السوق — Market'},
+ bestBuy:{fa:'سرخط فروش',en:'Best ask',ru:'Лучший аск',ar:'أفضل سعر بيع'},
+ bestSell:{fa:'سرخط خرید',en:'Best bid',ru:'Лучший бид',ar:'أفضل سعر شراء'},
+ price:{fa:'قیمت (USDT)',en:'Price (USDT)',ru:'Цена (USDT)',ar:'السعر (USDT)'},
+ amount:{fa:'مقدار',en:'Amount',ru:'Количество',ar:'الكمية'},
+ balance:{fa:'موجودی',en:'Balance',ru:'Баланс',ar:'الرصيد'},
+ total:{fa:'مبلغ کل سفارش',en:'Order total',ru:'Сумма ордера',ar:'إجمالي الأمر'},
+ min:{fa:'حداقل مبلغ سفارش: 1 USDT',en:'Minimum order: 1 USDT',ru:'Минимальный ордер: 1 USDT',ar:'الحد الأدنى للأمر: 1 USDT'},
+ disc:{fa:'🎉 تخفیف خرید اول اعمال می‌شود: پرداخت شما ',en:'🎉 First-buy discount applied: you pay ',ru:'🎉 Скидка на первую покупку: вы платите ',ar:'🎉 خصم الشراء الأول: تدفع '},
+ bookAmt:{fa:'مقدار',en:'Amount',ru:'Количество',ar:'الكمية'},
+ bookPrice:{fa:'قیمت (USDT)',en:'Price (USDT)',ru:'Цена (USDT)',ar:'السعر (USDT)'},
+ active:{fa:'سفارش‌های فعال',en:'Open orders',ru:'Активные ордера',ar:'الأوامر النشطة'},
+ done:{fa:'سفارش‌های انجام شده',en:'Order history',ru:'История ордеров',ar:'سجل الأوامر'},
+ only:{fa:'فقط بازار فعلی',en:'Current market only',ru:'Только текущий рынок',ar:'السوق الحالي فقط'},
+ cancel:{fa:'لغو',en:'Cancel',ru:'Отменить',ar:'إلغاء'},
+ none:{fa:'سفارشی نیست.',en:'No orders.',ru:'Ордеров нет.',ar:'لا توجد أوامر.'},
+ login:{fa:'اول با ایمیل وارد شوید تا با موجودی کیف پول معامله کنید.',en:'Log in with email first to trade from your wallet balance.',ru:'Сначала войдите по email, чтобы торговать с баланса кошелька.',ar:'سجّل الدخول بالبريد أولًا للتداول من رصيد محفظتك.'},
+ pair:{fa:'یک ارز غیر از تتر انتخاب کنید.',en:'Choose a coin other than USDT.',ru:'Выберите монету, кроме USDT.',ar:'اختر عملة غير USDT.'},
+ amountErr:{fa:'مقدار و قیمت معتبر وارد کنید.',en:'Enter a valid amount and price.',ru:'Введите верные количество и цену.',ar:'أدخل كمية وسعرًا صحيحين.'},
+ minErr:{fa:'حداقل مبلغ سفارش ۱ تتر است.',en:'Minimum order is 1 USDT.',ru:'Минимальный ордер — 1 USDT.',ar:'الحد الأدنى للأمر 1 USDT.'},
+ balErr:{fa:'موجودی کافی نیست؛ اول واریز کنید.',en:'Insufficient balance; deposit first.',ru:'Недостаточно баланса; сначала пополните.',ar:'الرصيد غير كافٍ؛ قم بالإيداع أولًا.'},
+ stale:{fa:'قیمت زنده الان در دسترس نیست؛ چند لحظه دیگر تلاش کنید.',en:'Live price unavailable right now; try again in a moment.',ru:'Живая цена сейчас недоступна; попробуйте позже.',ar:'السعر المباشر غير متاح الآن؛ حاول بعد لحظات.'},
+ okBuy:{fa:'✅ خرید انجام شد: ',en:'✅ Bought: ',ru:'✅ Куплено: ',ar:'✅ تم الشراء: '},
+ okSell:{fa:'✅ فروش انجام شد: ',en:'✅ Sold: ',ru:'✅ Продано: ',ar:'✅ تم البيع: '},
+ limitOk:{fa:'✅ سفارش محدود ثبت شد؛ وقتی قیمت برسد خودکار انجام می‌شود.',en:'✅ Limit order placed; it executes automatically when price reaches it.',ru:'✅ Лимитный ордер размещён; исполнится при достижении цены.',ar:'✅ تم وضع أمر الحد؛ سيُنفذ عند وصول السعر.'},
+ limitExec:{fa:'✅ سفارش محدود انجام شد: ',en:'✅ Limit order executed: ',ru:'✅ Лимитный ордер исполнен: ',ar:'✅ تم تنفيذ أمر الحد: '},
+ fail:{fa:'⚠️ ثبت سفارش ناموفق بود؛ دوباره تلاش کنید.',en:'⚠️ Recording the order failed; try again.',ru:'⚠️ Не удалось записать ордер; попробуйте снова.',ar:'⚠️ فشل تسجيل الأمر؛ حاول مجددًا.'},
+ cancelled:{fa:'لغوشده',en:'Cancelled',ru:'Отменён',ar:'ملغي'},
+ executed:{fa:'انجام‌شده',en:'Executed',ru:'Исполнен',ar:'منفذ'}
+};
+function t(k){return MT(T[k])}
+var side='buy',user=null,avail={},rows=[],priceTs=0,busy=false,otab='active',lastLang='';
+function $(id){return document.getElementById(id)}
+function sym(){return window.curSym||'BTC'}
+function live(){return parseFloat(window.price)||0}
+function dec(p){return p>=100?2:p>=1?4:p>=0.01?6:8}
+function fmtP(p){return fmt(p,dec(p))}
+function fmtA(a){return parseFloat((+a||0).toPrecision(8)).toString()}
+function limitsKey(){return 'meta-spot-limits-'+(user?(user.id||user.email):'guest')}
+function loadLimits(){try{var v=JSON.parse(localStorage.getItem(limitsKey())||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}}
+function saveLimits(v){try{localStorage.setItem(limitsKey(),JSON.stringify(v))}catch(e){}}
+function effPrice(){return $('mttype').value=='limit'?(parseFloat($('mtprice').value)||0):live()}
+function gross(){return effPrice()*(parseFloat($('mtamount').value)||0)}
+function payTotal(){var g=gross();return side=='buy'?discTotal(g):g}
+function msg(s){$('mtmsg').textContent=s||''}
+function texts(){
+ var sec=$('mttrade');sec.dir=(metaLang()=='fa'||metaLang()=='ar')?'rtl':'ltr';
+ $('mtchartbtn').textContent=t('chart');$('mtoldbtn').textContent=t('old');
+ $('mtbuytab').textContent=t('buy');$('mtselltab').textContent=t('sell');
+ $('mttypelabel').textContent=t('type');
+ $('mttype').options[0].textContent=t('limit');$('mttype').options[1].textContent=t('market');
+ $('mtbestlabel').textContent=side=='buy'?t('bestBuy'):t('bestSell');
+ $('mtpricelabel').textContent=t('price');
+ $('mtamtlabel').textContent=t('amount')+' ('+sym()+')';$('mtamtsym').textContent=sym();
+ $('mtballabel').textContent=t('balance');
+ $('mttotallabel').textContent=t('total');$('mtmin').textContent=t('min');
+ $('mtbookamt').textContent=t('bookAmt')+' ('+sym()+')';$('mtbookprice').textContent=t('bookPrice');
+ $('mtoactive').textContent=t('active')+' ('+loadLimits().filter(function(o){return o.status=='open'}).length+')';
+ $('mtodone').textContent=t('done');$('mtonlylabel').textContent=t('only');
+ $('mtsubmit').textContent=(side=='buy'?t('buy'):t('sell'))+' '+sym();
+ lastLang=metaLang();
+}
+function renderPairsSel(){
+ var sel=$('mtpair'),cur=sym(),seen={};
+ var opts=(window.pairData||[]).filter(function(p){return p[2]&&p[2]!='USDT'&&!seen[p[2]]&&(seen[p[2]]=1)});
+ var html=opts.map(function(p){return '<option value="'+esc(p[2])+'">'+esc(p[2])+'/USDT</option>'}).join('');
+ if(sel.innerHTML!==html)sel.innerHTML=html;
+ if(seen[cur])sel.value=cur;
+}
+function renderBook(){
+ var p=live();if(!(p>0))return;
+ function seedAmt(i,k){var x=Math.sin((sym().charCodeAt(0)||7)*12.9898+i*78.233+k*37.7)*43758.5453;
+  var f=x-Math.floor(x);return Math.max(0.0001,(f*f)*9000/Math.max(p,0.0001)*0.02)}
+ var asks='',bids='',av=0,bv=0,step=p*0.0009;
+ for(var i=7;i>=1;i--){var ap=p+step*i,aa=seedAmt(i,1);av+=aa;
+  asks+='<div class="mtbookrow"><span>'+fmtA(aa)+'</span><span class="mtask">'+fmtP(ap)+'</span></div>'}
+ for(var j=1;j<=7;j++){var bp=p-step*j,ba=seedAmt(j,2);bv+=ba;
+  bids+='<div class="mtbookrow"><span>'+fmtA(ba)+'</span><span class="mtbid">'+fmtP(bp)+'</span></div>'}
+ $('mtasks').innerHTML=asks;$('mtbids').innerHTML=bids;
+ $('mtmid').textContent=fmtP(p);$('mtmid').style.color=side=='buy'?'#fb7185':'#34d399';
+ $('mtlive').textContent=fmtP(p);
+ $('mtbest').textContent=fmtP(side=='buy'?p+step:p-step);
+ var bpct=Math.round(bv/(av+bv)*100)||50;
+ $('mtbsb').style.width=bpct+'%';$('mtbss').style.width=(100-bpct)+'%';
+ $('mtbspb').textContent='B '+bpct+'%';$('mtbsps').textContent=(100-bpct)+'% S';
+}
+function renderBal(){
+ var s=side=='buy'?'USDT':sym();
+ var free=MetaSpot.freeBal(avail,loadLimits(),s);
+ $('mtbalsym').textContent=s;
+ $('mtbalval').textContent=s=='USDT'?fmt(Math.max(free,0),2):fmtA(Math.max(free,0));
+}
+function syncTotal(fromTotal){
+ var p=effPrice();
+ if(fromTotal){var tot=parseFloat($('mttotal').value)||0;
+  if(p>0)$('mtamount').value=fmtA(tot/p)}
+ else $('mttotal').value=gross()?gross().toFixed(2):'';
+ var g=gross(),pay=payTotal();
+ $('mtdisc').textContent=(side=='buy'&&g>=1&&pay<g-0.004)?t('disc')+fmt(pay,2)+' USDT':'';
+ renderBal();
+}
+function setSide2(s){side=s;
+ $('mtbuytab').classList.toggle('on',s=='buy');$('mtselltab').classList.toggle('on',s=='sell');
+ $('mtsubmit').classList.toggle('sell',s=='sell');
+ if(window.setSide)try{setSide(s)}catch(e){}
+ texts();renderBook();syncTotal(false)}
+function setPct(n){
+ $('mtslider').value=n;
+ document.querySelectorAll('#mtpcts button').forEach(function(b){
+  b.classList.toggle('on',+b.getAttribute('data-p')===n)});
+ var p=effPrice();if(!(p>0))return;
+ if(side=='buy'){var usdt=MetaSpot.freeBal(avail,loadLimits(),'USDT');
+  $('mtamount').value=fmtA(Math.max(usdt,0)*n/100/p)}
+ else{var coin=MetaSpot.freeBal(avail,loadLimits(),sym());
+  $('mtamount').value=fmtA(Math.max(coin,0)*n/100)}
+ syncTotal(false);
+}
+async function fetchRows(){
+ var base='https://eghojluowfcofbtpefyo.supabase.co/rest/v1/meta_orders?select=coin,amount,total_usdt,txid,created_at,buyer_wallet,btc_address';
+ var h={apikey:'sb_publishable_czz-eBpVXtmsT1XjeX8WAQ_VL4njHeK',Authorization:'Bearer sb_publishable_czz-eBpVXtmsT1XjeX8WAQ_VL4njHeK'};
+ try{var r=await fetch(base+',side,payout_network&order=created_at.desc&limit=200',{headers:h});
+  var d=await r.json();if(Array.isArray(d))return d;
+  r=await fetch(base+'&order=created_at.desc&limit=200',{headers:h});d=await r.json();
+  return Array.isArray(d)?d:[]}catch(e){return[]}
+}
+async function loadUser(){
+ try{var r=await getSB().auth.getSession();
+  user=(r.data.session&&r.data.session.user)||null}catch(e){user=null}
+ if(!user){avail={};rows=[];renderBal();renderOrders();return}
+ rows=await fetchRows();
+ avail=MetaSpot.computeAvail(rows,user).avail;
+ try{var rb=await fetch('https://eghojluowfcofbtpefyo.supabase.co/rest/v1/user_balances?select=coin,balance&user_id=eq.'+encodeURIComponent(user.id),
+   {headers:{apikey:'sb_publishable_czz-eBpVXtmsT1XjeX8WAQ_VL4njHeK',Authorization:'Bearer sb_publishable_czz-eBpVXtmsT1XjeX8WAQ_VL4njHeK'}});
+  var bd=await rb.json();
+  if(Array.isArray(bd)&&bd.length){avail={};bd.forEach(function(x){avail[x.coin]=parseFloat(x.balance)||0})}}catch(e){}
+ renderBal();renderOrders();checkLimits();
+}
+async function insertSpot(sd,s,amt,pr,tot){
+ var who='user:'+(user.id||'')+'|'+(user.email||'');
+ var tx='spot-'+sd+':'+Date.now();
+ var row={buyer_wallet:who,btc_address:'internal-wallet',coin:s,amount:amt,
+  price_usdt:pr,total_usdt:parseFloat(tot.toFixed(2)),txid:tx,
+  side:'spot-'+sd,payout_network:'spot-internal'};
+ try{var r=await getSB().from('meta_orders').insert(row);if(!(r&&r.error))return true}catch(e){}
+ try{var r2=await getSB().from('meta_orders').insert({buyer_wallet:who,
+  btc_address:'internal-wallet (spot-internal)',
+  coin:'SPOT-'+sd.toUpperCase()+'-'+s,amount:amt,price_usdt:pr,
+  total_usdt:parseFloat(tot.toFixed(2)),txid:tx});
+  return !(r2&&r2.error)}catch(e){return false}
+}
+function errText(k){return t(k=='pair'?'pair':k=='min'?'minErr':k=='balance'?'balErr':'amountErr')}
+async function execute(sd,s,amt,pr,exceptId){
+ var g=pr*amt,tot=sd=='buy'?discTotal(g):g;
+ var err=MetaSpot.validate({side:sd,sym:s,amount:amt,price:pr,total:g,
+  avail:avail,orders:loadLimits(),exceptId:exceptId});
+ if(err){msg(errText(err));return false}
+ var ok=await insertSpot(sd,s,amt,pr,tot);
+ if(!ok){msg(t('fail'));return false}
+ if(sd=='buy'){try{localStorage.setItem('meta-first-buy-done','1')}catch(e){}}
+ msg((sd=='buy'?t('okBuy'):t('okSell'))+fmtA(amt)+' '+s+' @ '+fmtP(pr)+' USDT = '+fmt(tot,2)+' USDT');
+ await loadUser();syncTotal(false);
+ return true;
+}
+async function submit(){
+ if(busy)return;
+ if(!user){msg(t('login'));if(window.openAuth)openAuth('login');return}
+ var s=sym(),amt=parseFloat($('mtamount').value)||0,type=$('mttype').value;
+ busy=true;$('mtsubmit').disabled=true;
+ try{
+  if(type=='market'){
+   if(Date.now()-priceTs>120000){await refreshPrice()}
+   if(Date.now()-priceTs>120000||!(live()>0)){msg(t('stale'));return}
+   await execute(side,s,amt,live(),null);
+  }else{
+   var pr=parseFloat($('mtprice').value)||0;
+   var err=MetaSpot.validate({side:side,sym:s,amount:amt,price:pr,total:pr*amt,
+    avail:avail,orders:loadLimits(),exceptId:null});
+   if(err){msg(errText(err));return}
+   var v=loadLimits();
+   v.unshift({id:'lim'+Date.now()+Math.floor(Math.random()*1e6),sym:s,side:side,
+    price:pr,amount:amt,ts:Date.now(),status:'open'});
+   saveLimits(v);msg(t('limitOk'));texts();renderBal();renderOrders();
+  }
+ }finally{busy=false;$('mtsubmit').disabled=false}
+ if($('mttype').value=='limit')checkLimits();
+}
+async function checkLimits(){
+ if(!user||busy)return;
+ var v=loadLimits(),changed=false;
+ for(var i=0;i<v.length;i++){var o=v[i];
+  if(o.status!='open')continue;
+  var lp=o.sym==sym()?live():0;
+  if(!lp){var pd=(window.pairData||[]).filter(function(p){return p[2]==o.sym})[0];lp=pd?pd[1]:0}
+  if(!MetaSpot.shouldExecute(o,lp))continue;
+  busy=true;
+  var ok=await execute(o.side,o.sym,o.amount,lp,o.id);
+  busy=false;
+  if(ok){o.status='done';o.execPrice=lp;o.doneTs=Date.now();changed=true;
+   msg(t('limitExec')+fmtA(o.amount)+' '+o.sym+' @ '+fmtP(lp)+' USDT')}
+  else{o.status='open'}
+ }
+ if(changed){saveLimits(v);texts();renderOrders();renderBal()}
+}
+function renderOrders(){
+ var only=$('mtonly').checked,html='';
+ if(otab=='active'){
+  var v=loadLimits().filter(function(o){return o.status=='open'&&(!only||o.sym==sym())});
+  html=v.map(function(o){
+   return '<div class="mtorow"><span><b style="color:'+(o.side=='buy'?'#34d399':'#fb7185')+'">'+
+    (o.side=='buy'?t('buy'):t('sell'))+'</b> '+fmtA(o.amount)+' '+esc(o.sym)+' @ '+fmtP(o.price)+
+    ' USDT · Limit</span><button type="button" class="mtcancel" data-cancel="'+esc(o.id)+'">'+t('cancel')+'</button></div>'}).join('');
+ }else{
+  var done=rows.filter(function(o){return MetaSpot.belongs(o,user)&&MetaSpot.spotSide(o)&&
+    (!only||MetaSpot.spotSym(o)==sym())}).map(function(o){
+    var sd=MetaSpot.spotSide(o);
+    return {ts:String(o.created_at||'').slice(0,16).replace('T',' '),sd:sd,
+     sym:MetaSpot.spotSym(o),amt:parseFloat(o.amount)||0,
+     tot:parseFloat(o.total_usdt)||0,st:t('executed')}});
+  loadLimits().filter(function(o){return o.status!='open'&&(!only||o.sym==sym())})
+   .forEach(function(o){done.push({ts:new Date(o.doneTs||o.ts).toISOString().slice(0,16).replace('T',' '),
+    sd:o.side,sym:o.sym,amt:o.amount,tot:o.price*o.amount,
+    st:o.status=='done'?t('executed'):t('cancelled')})});
+  done.sort(function(a,b){return a.ts<b.ts?1:-1});
+  html=done.slice(0,30).map(function(o){
+   return '<div class="mtorow"><span><b style="color:'+(o.sd=='buy'?'#34d399':'#fb7185')+'">'+
+    (o.sd=='buy'?t('buy'):t('sell'))+'</b> '+fmtA(o.amt)+' '+esc(o.sym)+' · '+fmt(o.tot,2)+
+    ' USDT</span><span>'+esc(o.st)+' · '+esc(o.ts)+'</span></div>'}).join('');
+ }
+ $('mtolist').innerHTML=html||'<p style="color:#b8b0a0">'+t('none')+'</p>';
+ document.querySelectorAll('[data-cancel]').forEach(function(b){
+  b.onclick=function(){var v=loadLimits();
+   v.forEach(function(o){if(o.id===b.getAttribute('data-cancel')){o.status='cancelled';o.doneTs=Date.now()}});
+   saveLimits(v);texts();renderBal();renderOrders()}});
+}
+async function refreshPrice(){
+ var s=sym();if(s=='USDT')return;
+ try{var r=await fetch('https://api.exchange.coinbase.com/products/'+s+'-USD/stats');
+  var d=await r.json();
+  if(d&&parseFloat(d.last)>0){window.price=parseFloat(d.last);priceTs=Date.now();
+   var lp=$('lastprice');if(lp)lp.textContent=fmtP(window.price);
+   var ch=(window.price-parseFloat(d.open))/parseFloat(d.open)*100;
+   $('mtchg').textContent=(ch>=0?'+':'')+ch.toFixed(2)+'%';
+   $('mtchg').style.color=ch>=0?'#34d399':'#fb7185';
+   if($('mttype').value=='market')$('mtprice').value=fmtP(window.price);
+   renderBook();syncTotal(false);checkLimits();return}}catch(e){}
+ var pd=(window.pairData||[]).filter(function(p){return p[2]==s})[0];
+ if(pd&&pd[1]>0&&Date.now()-priceTs>60000){window.price=pd[1];priceTs=Date.now();renderBook();syncTotal(false)}
+}
+function init(){
+ /* move existing chart canvas into the toggle box */
+ var cv=$('chart');if(cv)$('mtchartbox').appendChild(cv);
+ $('mtpcts').innerHTML=[0,25,50,75,100].map(function(n){
+  return '<button type="button" data-p="'+n+'">'+n+'%</button>'}).join('');
+ document.querySelectorAll('#mtpcts button').forEach(function(b){
+  b.onclick=function(){setPct(+b.getAttribute('data-p'))}});
+ $('mtbuytab').onclick=function(){setSide2('buy')};
+ $('mtselltab').onclick=function(){setSide2('sell')};
+ $('mtsubmit').onclick=submit;
+ $('mttype').onchange=function(){
+  $('mtprice').readOnly=$('mttype').value=='market';
+  if($('mttype').value=='market')$('mtprice').value=fmtP(live());
+  syncTotal(false)};
+ $('mtprice').oninput=function(){syncTotal(false)};
+ $('mtamount').oninput=function(){syncTotal(false)};
+ $('mttotal').oninput=function(){syncTotal(true)};
+ $('mtslider').oninput=function(){setPct(+$('mtslider').value)};
+ $('mtchartbtn').onclick=function(){
+  var b=$('mtchartbox');b.style.display=b.style.display=='block'?'none':'block';
+  if(b.style.display=='block'&&window.draw)try{draw()}catch(e){}};
+ $('mtoldbtn').onclick=function(){
+  var l=document.querySelector('.layout');
+  if(l){l.style.display='grid';l.scrollIntoView({behavior:'smooth'})}
+  if(window.setSide)try{setSide('swap')}catch(e){}};
+ $('mtpair').onchange=function(){
+  var s=$('mtpair').value;
+  var pd=(window.pairData||[]).filter(function(p){return p[2]==s})[0];
+  if(window.selectCoin)selectCoin(s,pd?pd[1]:live());
+  setTimeout(function(){priceTs=Date.now();texts();renderBook();syncTotal(false);refreshPrice()},60)};
+ $('mtoactive').onclick=function(){otab='active';
+  $('mtoactive').classList.add('on');$('mtodone').classList.remove('on');renderOrders()};
+ $('mtodone').onclick=function(){otab='done';
+  $('mtodone').classList.add('on');$('mtoactive').classList.remove('on');renderOrders()};
+ $('mtonly').onchange=renderOrders;
+ /* pair from URL: trade.html?pair=ETHUSDT */
+ var m=/[?&]pair=([A-Za-z0-9]+)/.exec(location.search);
+ renderPairsSel();texts();setSide2('buy');
+ if(m){var s=m[1].toUpperCase().replace(/USDT$/,'');
+  if(s&&s!='USDT'&&s!=sym()){
+   var pd=(window.pairData||[]).filter(function(p){return p[2]==s})[0];
+   if(window.selectCoin)selectCoin(s,pd?pd[1]:0);
+   setTimeout(function(){renderPairsSel();texts();refreshPrice()},80)}}
+ if(live()>0){priceTs=Date.now();$('mtprice').value=fmtP(live())}
+ $('mtprice').readOnly=false;
+ renderBook();syncTotal(false);loadUser();refreshPrice();
+ setInterval(function(){
+  if(metaLang()!==lastLang){texts();renderOrders();syncTotal(false)}
+  renderPairsSel();
+  if($('mttype').value=='market'&&live()>0)$('mtprice').value=fmtP(live());
+  renderBook()},2500);
+ setInterval(refreshPrice,10000);
+ setInterval(loadUser,20000);
+}
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',init);
+else init();
+})();
+</script>
+
 <div class="layout">
 <aside class="panel" id="markets"><h3>بازارها</h3><input id="pairsearch" type="search" placeholder="🔍 جستجوی ارز… بیت‌کوین / BTC / Bitcoin" oninput="renderPairs()" style="width:100%;padding:10px 12px;border-radius:9px;border:1px solid #4a3f10;background:#070707;color:#fff;font-size:14px;margin-bottom:8px" autocomplete="off"><div id="pairfavtabs" style="display:flex;gap:8px;margin-bottom:8px"><button class="chip on" onclick="setPairFav(false,this)">همه ارزها</button><button class="chip" onclick="setPairFav(true,this)">★ علاقه‌مندی‌ها</button></div><div id="pairs" style="max-height:760px;overflow:auto"></div></aside>
 <main class="panel"><h3>BTC/USDT Chart</h3><canvas id="chart" width="1000" height="520"></canvas></main>
@@ -912,7 +1378,7 @@ setInterval(function(){var p=pairData.find(function(x){return x[2]==curSym});if(
 document.addEventListener('DOMContentLoaded',async function(){try{var sb=getSB();if(sb){var r=await sb.auth.getSession();
  if(window.metaRenderAuth)window.metaRenderAuth(r&&r.data&&r.data.session?r.data.session.user:null)}}catch(e){}});
 })();
-</script><nav class="bottomnav"><a href="index.html"><span class="ic">🏠</span>خانه</a><a class="" href="markets.html"><span class="ic">📊</span>بازارها</a><a class="center on" href="trade.html" data-on="1"><span class="ic">⇅</span>معامله</a><a class="" href="futures.html"><span class="ic">🚀</span>اهرم حرفه‌ای</a><a class="" href="wallet.html"><span class="ic">👛</span>کیف پول</a></nav><script>document.addEventListener('DOMContentLoaded',()=>{let KEEP=['spot'];document.querySelectorAll('section').forEach(s=>{if(!KEEP.includes(s.id))s.style.display='none'});document.querySelectorAll('.hero,#apphome').forEach(e=>e.style.display='none');})</script>
+</script><nav class="bottomnav"><a href="index.html"><span class="ic">🏠</span>خانه</a><a class="" href="markets.html"><span class="ic">📊</span>بازارها</a><a class="center on" href="trade.html" data-on="1"><span class="ic">⇅</span>معامله</a><a class="" href="futures.html"><span class="ic">🚀</span>اهرم حرفه‌ای <span class="b100" style="background:#d4af37;color:#111;border-radius:99px;padding:0 5px;font-size:10px;font-weight:800">100x</span></a><a class="" href="wallet.html"><span class="ic">👛</span>کیف پول</a></nav><script>document.addEventListener('DOMContentLoaded',()=>{let KEEP=['spot','mttrade'];document.querySelectorAll('section').forEach(s=>{if(!KEEP.includes(s.id))s.style.display='none'});document.querySelectorAll('.hero,#apphome').forEach(e=>e.style.display='none');})</script>
 <style>#metalangwrap{position:relative;display:inline-flex}.metalangbtn{background:#211b09;border:1px solid #d4af37;color:#fff3c4;border-radius:9px;padding:6px 10px;font-size:13px;cursor:pointer;white-space:nowrap}#metalangmenu{position:absolute;top:40px;inset-inline-end:0;background:#171408;border:1px solid #d4af37;border-radius:10px;padding:6px;z-index:200;min-width:150px;display:none;box-shadow:0 10px 30px #000c}#metalangmenu button{display:block;width:100%;margin:2px 0;background:transparent;border:1px solid #4a3f10;color:#fff3c4;border-radius:8px;padding:9px;cursor:pointer;text-align:start}#metalangmenu button:hover{background:#332a0d}</style>
 <script>
 (function(){
