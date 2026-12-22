@@ -718,13 +718,18 @@ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent=MT({fa:'ایمیل
 msg.textContent=MT({fa:'لطفاً صبر کنید…',en:'Please wait...',ru:'Подождите...',ar:'انتظر من فضلك...'});
 try{if(!otpSent||otpEmail!==email){var r=await getSB().auth.signInWithOtp({email:email,options:{shouldCreateUser:true}});if(r.error)throw r.error;otpSent=true;otpEmail=email;otpUI();msg.textContent=MT({fa:'✅ کد ۶ رقمی به ایمیل شما فرستاده شد؛ آن را وارد کنید.',en:'✅ A 6-digit code was sent to your email; enter it here.',ru:'✅ 6-значный код отправлен на email; введите его.',ar:'✅ تم إرسال رمز من 6 أرقام إلى بريدك؛ أدخله هنا.'});var c=document.getElementById('acode');if(c)c.focus()}
 else{var code=document.getElementById('acode').value.trim();if(!/^\d{6}$/.test(code)){msg.textContent=MT({fa:'کد ۶ رقمی را وارد کنید.',en:'Enter the 6-digit code.',ru:'Введите 6-значный код.',ar:'أدخل الرمز المكوّن من 6 أرقام.'});return}
-var r2=await getSB().auth.verifyOtp({email:email,token:code,type:'email'});if(r2.error)throw r2.error;otpSent=false;otpUI();msg.textContent=MT({fa:'✅ با موفقیت وارد شدید.',en:'✅ Logged in successfully.',ru:'✅ Вход выполнен.',ar:'✅ تم تسجيل الدخول بنجاح.'});checkSession();if(typeof iwInit=='function')iwInit()}}
+var r2=await getSB().auth.verifyOtp({email:email,token:code,type:'email'});if(r2.error)throw r2.error;otpSent=false;otpUI();metaEnterAfterAuth(MT({fa:'✅ با موفقیت وارد شدید.',en:'✅ Logged in successfully.',ru:'✅ Вход выполнен.',ar:'✅ تم تسجيل الدخول بنجاح.'}))}}
 catch(e){msg.textContent=MT({fa:'خطا: ',en:'Error: ',ru:'Ошибка: ',ar:'خطأ: '})+(e.message||e)}}
 function getSB(){if(!window.supabase)throw new Error('Auth service unavailable right now; try again in a moment.');if(!sb)sb=window.supabase.createClient('https://eghojluowfcofbtpefyo.supabase.co','sb_publishable_czz-eBpVXtmsT1XjeX8WAQ_VL4njHeK');return sb}
 function openAuth(m){authMode=m;otpSent=false;otpEmail='';document.getElementById('authmodal').style.display='flex';
 document.getElementById('authtitle').textContent=I18N[curLang][m=='login'?'login':'signup'];
 document.getElementById('authgo').textContent=I18N[curLang][m=='login'?'login':'signup'];otpUI();checkSession()}
 function closeAuth(){document.getElementById('authmodal').style.display='none'}
+/* meta-auth-enter: after successful login/signup close the modal and refresh into the logged-in site (Milad order 2026-12-22) */
+var __metaEntering=false;
+function metaReloadPage(){location.reload()}
+function metaEnterAfterAuth(text){if(__metaEntering)return;__metaEntering=true;var m=document.getElementById('authmsg');if(m)m.textContent=text;checkSession();setTimeout(function(){closeAuth();metaReloadPage()},600)}
+document.addEventListener('DOMContentLoaded',function(){try{if(location.hash&&location.hash.indexOf('access_token')>=0&&location.hash.indexOf('type=recovery')<0){getSB().auth.getSession().then(function(r){checkSession();if(r&&r.data&&r.data.session){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}).catch(function(){})}}catch(e){}});
 async function checkSession(){try{var r=await getSB().auth.getSession();var u=r.data.session&&r.data.session.user;
 document.getElementById('authuser').textContent=u?(MT({fa:'✅ وارد شده‌اید: ',en:'✅ Logged in: ',ru:'✅ Вы вошли: ',ar:'✅ تم تسجيل الدخول: '})+u.email):'';
 document.getElementById('logoutbtn').style.display=u?'block':'none';if(window.metaRenderAuth)window.metaRenderAuth(u||null)}catch(e){}}
@@ -735,18 +740,18 @@ if(authMode=='signup'&&pass.length<6){msg.textContent=MT({fa:'رمز عبور ب
 msg.textContent=MT({fa:'لطفاً صبر کنید…',en:'Please wait...',ru:'Подождите...',ar:'انتظر من فضلك...'});
 try{if(authMode=='signup'){var r=await getSB().auth.signUp({email:email,password:pass,options:{emailRedirectTo:location.origin+location.pathname}});
 if(r.error)msg.textContent=MT({fa:'خطا: ',en:'Error: ',ru:'Ошибка: ',ar:'خطأ: '})+r.error.message;
-else{if(window.metaCountSignup)metaCountSignup(email,r.data&&r.data.user);if(r.data.session){msg.textContent=MT({fa:'✅ حساب ساخته شد و وارد شدید.',en:'✅ Account created and logged in.',ru:'✅ Аккаунт создан, вы вошли.',ar:'✅ تم إنشاء الحساب وتسجيل الدخول.'});checkSession()}
-else msg.textContent=MT({fa:'✅ لینک تأیید به ایمیل شما فرستاده شد. برای فعال‌سازی حساب روی آن بزنید.',en:'✅ Confirmation link sent to your email. Click it to activate your account.',ru:'✅ Ссылка подтверждения отправлена на email. Нажмите её, чтобы активировать аккаунт.',ar:'✅ تم إرسال رابط التأكيد إلى بريدك. اضغطه لتفعيل حسابك.'});}}
+else{if(window.metaCountSignup)metaCountSignup(email,r.data&&r.data.user);if(r.data.session){metaEnterAfterAuth(MT({fa:'✅ حساب ساخته شد و وارد شدید.',en:'✅ Account created and logged in.',ru:'✅ Аккаунт создан, вы вошли.',ar:'✅ تم إنشاء الحساب وتسجيل الدخول.'}))}
+else msg.textContent=MT({fa:'✅ لینک تأیید به ایمیلت ارسال شد، روی آن بزن و بعد وارد شو.',en:'✅ Confirmation link sent to your email; click it, then log in.',ru:'✅ Ссылка подтверждения отправлена на вашу почту; нажмите её, затем войдите.',ar:'✅ تم إرسال رابط التأكيد إلى بريدك؛ اضغطه ثم سجّل الدخول.'});}}
 else{var r2=await getSB().auth.signInWithPassword({email:email,password:pass});
 if(r2.error)msg.textContent=MT({fa:'خطا: ',en:'Error: ',ru:'Ошибка: ',ar:'خطأ: '})+r2.error.message;
-else{msg.textContent=MT({fa:'✅ با موفقیت وارد شدید.',en:'✅ Logged in successfully.',ru:'✅ Вход выполнен.',ar:'✅ تم تسجيل الدخول بنجاح.'});checkSession()}}
+else{metaEnterAfterAuth(MT({fa:'✅ با موفقیت وارد شدید.',en:'✅ Logged in successfully.',ru:'✅ Вход выполнен.',ar:'✅ تم تسجيل الدخول بنجاح.'}))}}
 }catch(e){msg.textContent=MT({fa:'خطا: ',en:'Error: ',ru:'Ошибка: ',ar:'خطأ: '})+e.message}}
 
 async function forgotPass(){var email=document.getElementById('aemail').value.trim(),msg=document.getElementById('authmsg');
 if(!email){msg.textContent=MT({fa:'اول ایمیل خود را وارد کنید.',en:'Enter your email first.',ru:'Сначала введите email.',ar:'أدخل بريدك الإلكتروني أولًا.'});return}
 try{var r=await getSB().auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
 msg.textContent=r.error?(MT({fa:'خطا: ',en:'Error: ',ru:'Ошибка: ',ar:'خطأ: '})+r.error.message):MT({fa:'✅ لینک بازیابی رمز به ایمیل شما فرستاده شد.',en:'✅ Password reset link sent to your email.',ru:'✅ Ссылка сброса пароля отправлена на email.',ar:'✅ تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك.'})}catch(e){msg.textContent=MT({fa:'خطا: ',en:'Error: ',ru:'Ошибка: ',ar:'خطأ: '})+(e.message||e)}}
-async function doLogout(){try{await getSB().auth.signOut()}catch(e){}document.getElementById('authmsg').textContent=MT({fa:'خارج شدید.',en:'Logged out.',ru:'Вы вышли.',ar:'تم تسجيل الخروج.'});checkSession()}
+async function doLogout(){try{await getSB().auth.signOut()}catch(e){}var m=document.getElementById('authmsg');if(m)m.textContent=MT({fa:'خارج شدید.',en:'Logged out.',ru:'Вы вышли.',ar:'تم تسجيل الخروج.'});checkSession();if(!__metaEntering){__metaEntering=true;setTimeout(function(){closeAuth();metaReloadPage()},300)}}
 
 var I18N2={
 en:{spotlbl:'Spot',discbanner:'BTC with 10% OFF',buybtc:'Buy BTC',paynote:'Pay with USDT, TRX, ETH, BNB, SOL or BTC.',footer:'Meta © 2026 — Spot trading.',email:'Email',password:'Password',forgot:'Forgot password?',choose:'Choose your wallet',evm:'🦊 MetaMask / Trust Wallet (EVM: ETH, BNB, USDT...)',tron:'🔴 TronLink (TRX, USDT-TRC20)',phantom:'👻 Phantom (Solana)',phone:'On phone? Open this site inside your wallet app:',openmm:'🦊 Open in MetaMask app',opentrust:'🛡️ Open in Trust Wallet app',openph:'👻 Open in Phantom app',logout:'Log Out'},
