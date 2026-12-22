@@ -266,7 +266,15 @@ td,th{font-variant-numeric:tabular-nums}
 <label>Email</label><input id="aemail" type="email" placeholder="you@email.com">
 <label>Password</label><input id="apass" type="password" placeholder="••••••••">
 <div id="otpbox" style="display:none"><label id="otplabel">6-digit code</label><input id="acode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></div>
-<button id="authgo" class="btn primary" style="width:100%;margin-top:18px;padding:13px" onclick="doAuth()">Log In</button>
+<div id="authrobotrow" style="margin-top:16px;position:relative">
+<label for="authrobot" style="display:flex;align-items:center;gap:10px;cursor:pointer;background:linear-gradient(160deg,#241c08,#141004);border:1px solid rgba(212,175,55,.55);border-radius:12px;padding:12px 14px;font-size:15px;color:#f6e27a;user-select:none;-webkit-tap-highlight-color:transparent">
+<input type="checkbox" id="authrobot" onchange="metaRobotToggle()" style="width:22px;height:22px;flex:none;accent-color:#d4af37;cursor:pointer;margin:0">
+<span id="authrobotlabel" style="flex:1">من ربات نیستم</span>
+<svg class="msvg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;filter:drop-shadow(0 2px 6px rgba(212,175,55,.4))"><path d="M12 3l7 2.6v5.2c0 4.6-3 8-7 10.2-4-2.2-7-5.6-7-10.2V5.6z"/><path d="M9 11.6l2.1 2.1L15.4 9.4"/></svg>
+</label>
+<input id="authhp" type="text" name="meta_hp_x" autocomplete="off" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;opacity:0;pointer-events:none">
+</div>
+<button id="authgo" class="btn primary" disabled style="width:100%;margin-top:14px;padding:13px;opacity:0.45;filter:grayscale(0.4);cursor:not-allowed" onclick="doAuth()">Log In</button>
 <button class="btn" style="width:100%;margin-top:8px" onclick="forgotPass()">Forgot password?</button>
 <p id="authmsg" style="font-size:13px;color:#f1dc9a;line-height:1.7"></p>
 <p id="authuser" style="font-size:13px;color:#4ade80"></p>
@@ -744,10 +752,19 @@ else{var code=document.getElementById('acode').value.trim();if(!/^\d{6}$/.test(c
 var r2=await getSB().auth.verifyOtp({email:email,token:code,type:'email'});if(r2.error)throw r2.error;otpSent=false;otpUI();metaEnterAfterAuth(MT({fa:'✅ با موفقیت وارد شدید.',en:'✅ Logged in successfully.',ru:'✅ Вход выполнен.',ar:'✅ تم تسجيل الدخول بنجاح.'}))}}
 catch(e){msg.textContent=MT({fa:'خطا: ',en:'Error: ',ru:'Ошибка: ',ar:'خطأ: '})+(e.message||e)}}
 function getSB(){if(!window.supabase)throw new Error('Auth service unavailable right now; try again in a moment.');if(!sb)sb=window.supabase.createClient('https://eghojluowfcofbtpefyo.supabase.co','sb_publishable_czz-eBpVXtmsT1XjeX8WAQ_VL4njHeK');return sb}
-function openAuth(m){authMode=m;otpSent=false;otpEmail='';document.getElementById('authmodal').style.display='flex';
+function openAuth(m){authMode=m;otpSent=false;otpEmail='';document.getElementById('authmodal').style.display='flex';metaRobotReset();
 document.getElementById('authtitle').textContent=I18N[curLang][m=='login'?'login':'signup'];
 document.getElementById('authgo').textContent=I18N[curLang][m=='login'?'login':'signup'];otpUI();checkSession()}
-function closeAuth(){document.getElementById('authmodal').style.display='none'}
+function closeAuth(){document.getElementById('authmodal').style.display='none';metaRobotReset()}
+/* meta-robot-check: simple «I am not a robot» checkbox (Milad order 2026-12-22). Stops simple bots only; professional bots can tick it. */
+function metaRobotLabel(){var l=document.getElementById('authrobotlabel');if(l)l.textContent=MT({fa:'من ربات نیستم',en:'I am not a robot',ru:'Я не робот',ar:'أنا لست روبوتًا'})}
+function metaRobotToggle(){var c=document.getElementById('authrobot'),g=document.getElementById('authgo');if(!g)return;var on=!!(c&&c.checked);g.disabled=!on;g.style.opacity=on?'':'0.45';g.style.filter=on?'':'grayscale(0.4)';g.style.cursor=on?'':'not-allowed';var row=document.getElementById('authrobotrow');if(row&&on)row.querySelector('label').style.borderColor='rgba(212,175,55,.55)'}
+function metaRobotReset(){var c=document.getElementById('authrobot');if(c)c.checked=false;var hp=document.getElementById('authhp');if(hp)hp.value='';metaRobotLabel();metaRobotToggle()}
+function metaRobotFail(){var c=document.getElementById('authrobot');if(c)c.checked=false;metaRobotToggle()}
+function metaRobotGuard(){var c=document.getElementById('authrobot'),hp=document.getElementById('authhp'),msg=document.getElementById('authmsg');
+if((hp&&hp.value)||!(c&&c.checked)){if(msg)msg.textContent=MT({fa:'اول گزینه «من ربات نیستم» را تیک بزنید.',en:'Please tick “I am not a robot” first.',ru:'Сначала отметьте «Я не робот».',ar:'يرجى تحديد «أنا لست روبوتًا» أولًا.'});
+var row=document.getElementById('authrobotrow');if(row){var lb=row.querySelector('label');if(lb)lb.style.borderColor='#e6c65c';if(c)c.focus()}return false}
+return true}
 /* meta-auth-enter: after successful login/signup close the modal and refresh into the logged-in site (Milad order 2026-12-22) */
 var __metaEntering=false;
 function metaReloadPage(){location.reload()}
@@ -756,7 +773,7 @@ document.addEventListener('DOMContentLoaded',function(){try{if(location.hash&&lo
 async function checkSession(){try{var r=await getSB().auth.getSession();var u=r.data.session&&r.data.session.user;
 document.getElementById('authuser').textContent=u?(MT({fa:'✅ وارد شده‌اید: ',en:'✅ Logged in: ',ru:'✅ Вы вошли: ',ar:'✅ تم تسجيل الدخول: '})+u.email):'';
 document.getElementById('logoutbtn').style.display=u?'block':'none';if(window.metaRenderAuth)window.metaRenderAuth(u||null)}catch(e){}}
-async function doAuth(){if(META_OTP)return doOtp();var email=document.getElementById('aemail').value.trim(),pass=document.getElementById('apass').value,msg=document.getElementById('authmsg');
+async function doAuth(){if(!metaRobotGuard())return;if(META_OTP)return doOtp();var email=document.getElementById('aemail').value.trim(),pass=document.getElementById('apass').value,msg=document.getElementById('authmsg');
 if(!email||!pass){msg.textContent=MT({fa:'ایمیل و رمز عبور را وارد کنید.',en:'Enter email and password.',ru:'Введите email и пароль.',ar:'أدخل البريد الإلكتروني وكلمة المرور.'});return}
 if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg.textContent=MT({fa:'ایمیل معتبر وارد کنید.',en:'Enter a valid email.',ru:'Введите верный email.',ar:'أدخل بريدًا إلكترونيًا صحيحًا.'});return}
 if(authMode=='signup'&&pass.length<6){msg.textContent=MT({fa:'رمز عبور باید حداقل ۶ نویسه باشد.',en:'Password must be at least 6 characters.',ru:'Пароль должен быть не короче 6 символов.',ar:'يجب أن تكون كلمة المرور 6 أحرف على الأقل.'});return}
@@ -768,7 +785,7 @@ else msg.textContent=MT({fa:'✅ لینک تأیید به ایمیلت ارسا�
 else{var r2=await getSB().auth.signInWithPassword({email:email,password:pass});
 if(r2.error)msg.textContent=MT({fa:'خطا: ',en:'Error: ',ru:'Ошибка: ',ar:'خطأ: '})+r2.error.message;
 else{metaEnterAfterAuth(MT({fa:'✅ با موفقیت وارد شدید.',en:'✅ Logged in successfully.',ru:'✅ Вход выполнен.',ar:'✅ تم تسجيل الدخول بنجاح.'}))}}
-}catch(e){msg.textContent=MT({fa:'خطا: ',en:'Error: ',ru:'Ошибка: ',ar:'خطأ: '})+e.message}}
+}catch(e){msg.textContent=MT({fa:'خطا: ',en:'Error: ',ru:'Ошибка: ',ar:'خطأ: '})+e.message}if(!__metaEntering)metaRobotFail()}
 
 async function forgotPass(){var email=document.getElementById('aemail').value.trim(),msg=document.getElementById('authmsg');
 if(!email){msg.textContent=MT({fa:'اول ایمیل خود را وارد کنید.',en:'Enter your email first.',ru:'Сначала введите email.',ar:'أدخل بريدك الإلكتروني أولًا.'});return}
@@ -1674,4 +1691,8 @@ if(pw)pw.setAttribute('autocomplete','current-password');
 @media(max-width:380px){.icongrid .ic{width:52px!important;height:52px!important;border-radius:16px}.icongrid .ic .msvg{width:27px;height:27px}}
 @media(prefers-reduced-motion:reduce){.icongrid>button,.icongrid>a,.icongrid .ic{transition:none!important}}
 </style>
+<script id="meta-robot-lang">
+(function(){var orig=window.metaSetLang;if(orig&&!orig.__robot){window.metaSetLang=function(l){orig(l);setTimeout(function(){if(window.metaRobotLabel)metaRobotLabel()},60)};window.metaSetLang.__robot=1}
+if(window.metaRobotReset)metaRobotReset()})();
+</script>
 </body></html>
