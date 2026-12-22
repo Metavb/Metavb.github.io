@@ -228,8 +228,8 @@ html[dir="ltr"] .iwchev{transform:scaleX(-1)}
 <input id="iwassetsearch" type="search" placeholder="جستجو نام، نماد و ..." oninput="iwFilterAssets()" autocomplete="off">
 <div id="iwbalances" class="iwassets"></div><p id="iwassetempty" class="muted" style="display:none"></p>
 <div class="card" id="iw-deposit" style="margin-top:18px"><h3>واریز</h3>
-<label>ارز</label><select id="depcoin" onchange="iwDepNet()"><option>USDT</option><option>BTC</option><option>ETH</option><option>BNB</option><option>SOL</option><option>TRX</option><option>DASH</option><option>DOGE</option><option>ADA</option><option>POL</option><option>USDC</option><option>LTC</option><option>SUI</option><option>XRP</option></select>
-<label>شبکه</label><select id="depnet" onchange="iwDepAddr()"></select>
+<label>ارز</label><select id="depcoin" onchange="iwDepNet(1)"><option>USDT</option><option>BTC</option><option>ETH</option><option>BNB</option><option>SOL</option><option>TRX</option><option>DASH</option><option>DOGE</option><option>ADA</option><option>POL</option><option>USDC</option><option>LTC</option><option>SUI</option><option>XRP</option></select>
+<label>شبکه</label><select id="depnet" onchange="iwDepAddr(1)"></select>
 <p>آدرس واریز Meta:</p><p id="depaddr" style="word-break:break-all"></p><p id="depnotag" class="muted" style="font-size:13px;margin:4px 0"></p>
 <button class="btn" onclick="iwCopy()">کپی</button>
 <p class="muted" style="font-size:13px;line-height:1.8">فقط به همین آدرس و روی همین شبکه بفرستید؛ بعد از تأیید شبکه، موجودی به کیف پول شما اضافه می‌شود.</p>
@@ -492,11 +492,21 @@ async function iwDerivedAddr(c,n){
 function iwNets(c){return {USDT:['TRC20','ERC20','BEP20','Polygon','Base'],ETH:['ERC20','Base','Arbitrum','Optimism'],USDC:['ERC20','BEP20','Polygon','Base'],BTC:['Bitcoin'],BNB:['BEP20'],SOL:['Solana'],TRX:['TRC20'],DASH:['Dash'],DOGE:['Dogecoin'],ADA:['Cardano'],POL:['Polygon'],LTC:['Litecoin'],SUI:['Sui'],XRP:['XRP Ledger']}[c]||['Ethereum']}
 function iwAddr(c,n){if(c=='BTC')return META_ADDR.btc;if(c=='SOL'||n=='Solana')return META_ADDR.sol;if(c=='TRX'||n=='TRC20')return META_ADDR.tron;if(c=='DASH')return META_ADDR.dash;if(c=='DOGE')return META_ADDR.doge;if(c=='ADA')return META_ADDR.ada;if(c=='LTC')return META_ADDR.ltc;if(c=='SUI')return META_ADDR.sui;if(c=='XRP')return META_ADDR.xrp;return META_ADDR.evm}
 function iwFill(id,c){var el=document.getElementById(id);el.innerHTML=iwNets(c).map(function(n){return '<option>'+n+'</option>'}).join('')}
-function iwDepNet(){iwFill('depnet',document.getElementById('depcoin').value);iwDepAddr()}
+function iwDepNet(userAction){iwFill('depnet',document.getElementById('depcoin').value);iwDepAddr(userAction)}
 function iwWdNet(){iwFill('wdnet',document.getElementById('wdcoin').value)}
-async function iwDepAddr(){var c=document.getElementById('depcoin').value,n=document.getElementById('depnet').value;var nt=document.getElementById('depnotag');if(nt)nt.textContent=c=='XRP'?MT({fa:'بدون تگ مقصد — Destination Tag لازم نیست.',en:'No destination tag required.',ru:'Destination Tag не требуется.',ar:'لا يلزم Destination Tag.'}):'';document.getElementById('depaddr').textContent=iwAddr(c,n);var d=await iwDerivedAddr(c,n);if(d&&document.getElementById('depcoin').value==c&&document.getElementById('depnet').value==n)document.getElementById('depaddr').textContent=d}
+/* Silent deposit-intent: when a logged-in user opens/changes/copies a
+   deposit address, record INTENT-<COIN> amount 0 so the deposit watcher
+   can attribute an incoming shared-address transfer. Balance/bonus logic
+   ignores INTENT- rows; history hides them. No visible change. */
+function iwIntent(c,n,addr){try{if(!iwUser||!c||!addr)return;
+ var k='meta_intent_'+(iwUser.id||iwUser.email)+'_'+c+'_'+n,now=Date.now();
+ if(now-(parseInt(localStorage.getItem(k)||'0',10)||0)<1800000)return;
+ localStorage.setItem(k,String(now));
+ getSB().from('meta_orders').insert({buyer_wallet:'user:'+(iwUser.id||'')+'|'+(iwUser.email||''),btc_address:addr+' ('+n+' '+iwCode()+')',coin:'INTENT-'+c,amount:0,price_usdt:0,total_usdt:0,txid:''}).then(function(){},function(){});
+}catch(e){}}
+async function iwDepAddr(userAction){var c=document.getElementById('depcoin').value,n=document.getElementById('depnet').value;var nt=document.getElementById('depnotag');if(nt)nt.textContent=c=='XRP'?MT({fa:'بدون تگ مقصد — Destination Tag لازم نیست.',en:'No destination tag required.',ru:'Destination Tag не требуется.',ar:'لا يلزم Destination Tag.'}):'';document.getElementById('depaddr').textContent=iwAddr(c,n);var d=await iwDerivedAddr(c,n);if(d&&document.getElementById('depcoin').value==c&&document.getElementById('depnet').value==n)document.getElementById('depaddr').textContent=d;if(userAction)iwIntent(c,n,document.getElementById('depaddr').textContent)}
 function iwScroll(id){var e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})} function iwOpenHistory(){try{if(typeof iwSheetClose=='function')iwSheetClose()}catch(e){} try{iwRenderHistory()}catch(e){} setTimeout(function(){iwScroll('iw-history');var h=document.getElementById('iw-history');if(h){h.style.outline='2px solid #d4af37';setTimeout(function(){h.style.outline=''},1600)}},60)}
-function iwCopy(){var a=document.getElementById('depaddr').textContent;if(!a)return;
+function iwCopy(){var a=document.getElementById('depaddr').textContent;if(!a)return;iwIntent(document.getElementById('depcoin').value,document.getElementById('depnet').value,a);
 function done(){document.getElementById('depmsg').textContent=MT({fa:'✅ آدرس کپی شد.',en:'✅ Address copied.',ru:'✅ Адрес скопирован.',ar:'✅ تم نسخ العنوان.'})}
 if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(a).then(done).catch(done);else done()}
 var iwPending={},iwTotalUsd=0,iwPendingUsd=0,iwRenderSig='',iwEyeHidden=false;
@@ -562,7 +572,7 @@ function iwHistCatOf(o){var side=String(o.side||''),coin=String(o.coin||'');
  return 'buy'}
 function iwHistLabel(cat){return MT({deposit:{fa:'واریز',en:'Deposit',ru:'Пополнение',ar:'إيداع'},withdraw:{fa:'برداشت',en:'Withdraw',ru:'Вывод',ar:'سحب'},buy:{fa:'خرید',en:'Buy',ru:'Покупка',ar:'شراء'},sell:{fa:'فروش',en:'Sell',ru:'Продажа',ar:'بيع'},swap:{fa:'تبدیل',en:'Swap',ru:'Обмен',ar:'تبديل'}}[cat]||{fa:'',en:'',ru:'',ar:''})}
 function iwRenderHistory(){var box=document.getElementById('iwhistory');if(!box)return;
- var rows=iwHistRows.filter(function(o){return iwHistCat=='all'||iwHistCatOf(o)==iwHistCat});
+ var rows=iwHistRows.filter(function(o){return String(o.coin||'').indexOf('INTENT-')!=0&&(iwHistCat=='all'||iwHistCatOf(o)==iwHistCat)});
  box.innerHTML=rows.length?rows.slice(0,20).map(function(o){var sym=String(o.coin||'').replace(/^(CONFIRMED-DEPOSIT|DEPOSIT|WITHDRAW|SELL|SWAP|SPOT-BUY|SPOT-SELL)-/,'');
   return '<p><b>'+iwHistLabel(iwHistCatOf(o))+'</b> — '+esc(sym||o.side||'')+' — '+esc(o.amount||'')+' — '+esc(String(o.created_at||'').slice(0,10))+(o.txid?' — '+esc(String(o.txid).slice(0,24)):'')+'</p>'}).join('')
  :'<p class="muted">'+MT({fa:'موردی در این دسته نیست.',en:'Nothing in this category yet.',ru:'В этой категории пока пусто.',ar:'لا يوجد شيء في هذه الفئة بعد.'})+'</p>'}
@@ -1752,7 +1762,7 @@ function iwSheetAction(action){var c=iwSheetCoin||'USDT';
  if(action=='trade'){location.href=(c=='USDT'?'trade.html':'trade.html?pair='+c+'USDT');return}
  if(action=='deposit'){if(iwSheetMoveCard('iw-deposit')){iwSetCoin('depcoin',c);
    var nets=iwNets(c);var addrEl=document.getElementById('depaddr');if(addrEl)addrEl.textContent=iwAddr(c,nets[0]);
-   iwDepNet()}return}
+   iwDepNet(1)}return}
  if(action=='withdraw'){if(iwSheetMoveCard('iw-withdraw')){iwSetCoin('wdcoin',c);iwWdNet()}return}
  if(action=='sell'){if(iwSheetMoveCard('iw-sell')){iwSetCoin('sellcoin',c=='USDT'?'BTC':c)}return}}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){var w=document.getElementById('iwsheetwrap');if(w&&w.classList.contains('open'))iwSheetClose()}});
