@@ -138,6 +138,22 @@ td,th{font-variant-numeric:tabular-nums}
 @keyframes metapromoPulse{0%,100%{transform:translateZ(30px) scale(1)}50%{transform:translateZ(38px) scale(1.045)}}
 @media(prefers-reduced-motion:reduce){.metapromo-card,.metapromo-card:before,.metapromo-coin,.metapromo-sub,.metapromo-main{animation:none!important}}
 </style>
+<style>
+/* meta-nokyc-visible 2026-12-22: badge back on phones, username truncates first */
+@media(max-width:430px){
+ .apphead .nokyc,header .nokyc{display:inline-block!important;flex:none!important;font-size:9.5px!important;line-height:1.5!important;padding:2px 5px!important;margin-inline-start:2px!important;white-space:nowrap!important}
+ .apphead{gap:4px!important;padding-inline:8px!important}
+ .apphead .logo{gap:4px!important}
+ .apphead .icons{min-width:0!important;flex:1 1 auto!important;justify-content:flex-end!important;gap:2px!important}
+ .apphead .icons button{min-width:0!important}
+ #applogin{max-width:74px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+ #appsignup{padding-inline:8px!important;white-space:nowrap!important}
+ #metalangbtn{padding-inline:5px!important;white-space:nowrap!important}
+ header{gap:6px!important;padding-inline:8px!important}
+ header .logo{gap:4px!important;min-width:0!important}
+ #headlogin{max-width:78px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+}
+</style>
 </head><body>
 <header><div style="position:relative"><button class="btn" id="langbtn" onclick="toggleLang()">🌐 EN ▾</button>
 <div id="langmenu" style="display:none;position:absolute;top:44px;left:0;background:#171408;border:1px solid #d4af37;border-radius:10px;padding:6px;z-index:20;min-width:150px">
@@ -145,11 +161,11 @@ td,th{font-variant-numeric:tabular-nums}
 <button class="btn" style="display:block;width:100%;margin:2px 0" onclick="setLang('fa')">فارسی</button>
 <button class="btn" style="display:block;width:100%;margin:2px 0" onclick="setLang('ru')">Русский</button>
 <button class="btn" style="display:block;width:100%;margin:2px 0" onclick="setLang('ar')">العربية</button>
-</div></div><div class="logo"><img class="logoimg" src="logo.png" alt="Meta"><span class="logotext">Meta</span><span class="nokyc">بدون KYC</span></div>
+</div></div><div class="logo"><img class="logoimg" src="logo.png" alt="Meta"><span class="logotext">Meta</span><span class="nokyc meta-nokyc-visible">بدون KYC</span></div>
 <nav><a href="#buy">خرید و فروش</a><a href="#markets">قیمت ارز دیجیتال</a><a href="#tools">ابزارهای معاملاتی</a><a href="#spot">اصلی (اسپات)</a><a href="#academy">آموزش</a><a href="#faq">پشتیبانی</a></nav><span style="display:flex;gap:8px"><button class="btn" id="headlogin" onclick="openAuth('login')">ورود</button><button class="btn primary" id="headsignup" onclick="openAuth('signup')">ثبت‌نام</button></span>
 </header>
 <section dir="rtl" id="apphome">
-<div class="apphead"><div class="logo"><img class="logoimg" src="logo.png" alt="Meta"><span class="logotext">Meta</span><span class="nokyc">بدون KYC</span></div><div class="icons"><button id="applogin" onclick="openAuth('login')" style="font-size:13px;font-weight:700">ورود</button><button id="appsignup" onclick="openAuth('signup')" style="font-size:13px;font-weight:700;background:#d4af37;border-radius:999px;padding:6px 14px">ثبت‌نام</button></div></div>
+<div class="apphead"><div class="logo"><img class="logoimg" src="logo.png" alt="Meta"><span class="logotext">Meta</span><span class="nokyc meta-nokyc-visible">بدون KYC</span></div><div class="icons"><button id="applogin" onclick="openAuth('login')" style="font-size:13px;font-weight:700">ورود</button><button id="appsignup" onclick="openAuth('signup')" style="font-size:13px;font-weight:700;background:#d4af37;border-radius:999px;padding:6px 14px">ثبت‌نام</button></div></div>
 <div class="metapromo"><div class="metapromo-card"><span class="metapromo-coin c1" aria-hidden="true">₿</span><span class="metapromo-coin c2" aria-hidden="true">$</span><span class="metapromo-coin c3" aria-hidden="true">Ξ</span><div class="metapromo-kicker">پیشنهاد ویژه Meta</div><div class="metapromo-main">۱۰٪ تخفیف خرید اول تا سقف ۵۰ دلار</div><div class="metapromo-sub">۱۰ دلار بونوس فیوچرز بعد از اولین واریز</div><div class="metapromo-note">سود بونوس داخلی قابل برداشت هست</div></div></div>
 <div class="assetcard"><div style="display:flex;justify-content:space-between;align-items:center"><span class="muted"><button id="eyebtn" aria-label="پنهان کردن دارایی" style="background:none;border:0;font-size:18px;cursor:pointer" onclick="toggleEye()"><svg class="msvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 12S6 5.8 12 5.8 21.2 12 21.2 12 18 18.2 12 18.2 2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="3"/></svg></button> ارزش تقریبی کل دارایی</span><span class="tgl"><button id="tglTether" class="on">تتر (USDT)</button></span></div>
 <div class="amt" id="assetamt">0 تتر</div><div class="muted" style="font-size:13px">با خرید اول ۱۰٪ تخفیف تا سقف ۵۰ دلار بگیرید</div></div>
@@ -1529,7 +1545,7 @@ section,header,footer,.wrap,.layout,.panel,#apphome,.assetcard,.metapromo,.price
 @media(min-width:1001px){#apphome{display:none!important}header{flex-wrap:wrap;height:auto;min-height:58px}}
 #authmodal{z-index:10002!important}#authmodal>div{max-height:92dvh;overflow:auto}
 @media(max-width:1000px){body{padding-bottom:calc(124px + env(safe-area-inset-bottom))!important}#metaPriceNotice{bottom:calc(124px + env(safe-area-inset-bottom))!important}}
-@media(max-width:430px){.apphead .nokyc{display:none!important}}
+
 .bottomnav{height:calc(64px + env(safe-area-inset-bottom))}
 .modalx{z-index:10000!important}#iwsheetwrap{z-index:10001!important}#metaAsstPanel{z-index:9995!important}
 </style>

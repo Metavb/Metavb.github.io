@@ -164,10 +164,26 @@ td,th{font-variant-numeric:tabular-nums}
 .iwactions .btn{min-width:0!important;flex:1}.iwbalrow>div{min-width:0!important}
 @media(max-width:640px){#iwtotalbalance{font-size:24px!important}}
 </style>
+<style>
+/* meta-nokyc-home-wallet-only 2026-12-22: badge only on home+wallet, removed here; header compaction kept */
+@media(max-width:430px){
+ .apphead .nokyc,header .nokyc{display:inline-block!important;flex:none!important;font-size:9.5px!important;line-height:1.5!important;padding:2px 5px!important;margin-inline-start:2px!important;white-space:nowrap!important}
+ .apphead{gap:4px!important;padding-inline:8px!important}
+ .apphead .logo{gap:4px!important}
+ .apphead .icons{min-width:0!important;flex:1 1 auto!important;justify-content:flex-end!important;gap:2px!important}
+ .apphead .icons button{min-width:0!important}
+ #applogin{max-width:74px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+ #appsignup{padding-inline:8px!important;white-space:nowrap!important}
+ #metalangbtn{padding-inline:5px!important;white-space:nowrap!important}
+ header{gap:6px!important;padding-inline:8px!important}
+ header .logo{gap:4px!important;min-width:0!important}
+ #headlogin{max-width:78px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+}
+</style>
 </head>
 <body>
 <header>
-  <a class="logo" href="index.html"><img class="logoimg" src="logo.png" alt="Meta"><span class="logotext">Meta</span><span class="nokyc" data-i18n="nokyc">بدون KYC</span></a>
+  <a class="logo" href="index.html"><img class="logoimg" src="logo.png" alt="Meta"><span class="logotext">Meta</span></a>
   <nav>
     <a href="index.html" data-i18n="spot">اسپات</a>
     <a href="futures.html" class="active" data-i18n="futures">فیوچرز</a>
@@ -1792,12 +1808,12 @@ section,header,footer,.wrap,.layout,.panel,#apphome,.assetcard,.metapromo,.price
 @media(min-width:1001px){#apphome{display:none!important}header{flex-wrap:wrap;height:auto;min-height:58px}}
 #authmodal{z-index:10002!important}#authmodal>div{max-height:92dvh;overflow:auto}
 @media(max-width:1000px){body{padding-bottom:calc(124px + env(safe-area-inset-bottom))!important}#metaPriceNotice{bottom:calc(124px + env(safe-area-inset-bottom))!important}}
-@media(max-width:430px){.apphead .nokyc{display:none!important}}
+
 .bottomnav{height:calc(64px + env(safe-area-inset-bottom))}
 
 @media(max-width:900px){.layout{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)!important}.col-order{order:1}.col-book{display:block!important;order:2}.col-main{order:3;grid-column:1/-1}.col-pairs{order:4;grid-column:1/-1}.tpsl{flex-direction:column}.calc{font-size:11px}}
 @media(min-width:901px) and (max-width:1280px){.layout{grid-template-columns:180px minmax(0,1fr) 240px 280px!important}.col-book{display:block!important}}
-@media(max-width:430px){header .nokyc{display:none!important}}
+
 @media(max-width:640px){.ticker .stat:nth-of-type(3),.ticker .stat:nth-of-type(4){display:none!important}}
 @media(max-width:1000px){#toast{bottom:calc(84px + env(safe-area-inset-bottom))!important;z-index:9996!important}}
 .tblwrap{overflow-x:auto}.tblwrap table{display:table!important;min-width:720px}
