@@ -758,8 +758,8 @@ if(authMode=='signup'&&pass.length<6){msg.textContent=MT({fa:'رمز عبور ب
 msg.textContent=MT({fa:'لطفاً صبر کنید…',en:'Please wait...',ru:'Подождите...',ar:'انتظر من فضلك...'});
 try{if(authMode=='signup'){var r=await getSB().auth.signUp({email:email,password:pass,options:{emailRedirectTo:location.origin+location.pathname}});
 if(r.error)msg.textContent=MT({fa:'خطا: ',en:'Error: ',ru:'Ошибка: ',ar:'خطأ: '})+r.error.message;
-else if(r.data.session){msg.textContent=MT({fa:'✅ حساب ساخته شد و وارد شدید.',en:'✅ Account created and logged in.',ru:'✅ Аккаунт создан, вы вошли.',ar:'✅ تم إنشاء الحساب وتسجيل الدخول.'});checkSession()}
-else msg.textContent=MT({fa:'✅ لینک تأیید به ایمیل شما فرستاده شد. برای فعال‌سازی حساب روی آن بزنید.',en:'✅ Confirmation link sent to your email. Click it to activate your account.',ru:'✅ Ссылка подтверждения отправлена на email. Нажмите её, чтобы активировать аккаунт.',ar:'✅ تم إرسال رابط التأكيد إلى بريدك. اضغطه لتفعيل حسابك.'});}
+else{if(window.metaCountSignup)metaCountSignup(email,r.data&&r.data.user);if(r.data.session){msg.textContent=MT({fa:'✅ حساب ساخته شد و وارد شدید.',en:'✅ Account created and logged in.',ru:'✅ Аккаунт создан, вы вошли.',ar:'✅ تم إنشاء الحساب وتسجيل الدخول.'});checkSession()}
+else msg.textContent=MT({fa:'✅ لینک تأیید به ایمیل شما فرستاده شد. برای فعال‌سازی حساب روی آن بزنید.',en:'✅ Confirmation link sent to your email. Click it to activate your account.',ru:'✅ Ссылка подтверждения отправлена на email. Нажмите её, чтобы активировать аккаунт.',ar:'✅ تم إرسال رابط التأكيد إلى بريدك. اضغطه لتفعيل حسابك.'});}}
 else{var r2=await getSB().auth.signInWithPassword({email:email,password:pass});
 if(r2.error)msg.textContent=MT({fa:'خطا: ',en:'Error: ',ru:'Ошибка: ',ar:'خطأ: '})+r2.error.message;
 else{msg.textContent=MT({fa:'✅ با موفقیت وارد شدید.',en:'✅ Logged in successfully.',ru:'✅ Вход выполнен.',ar:'✅ تم تسجيل الدخول بنجاح.'});checkSession()}}
@@ -1115,6 +1115,17 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorag
 function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}}
 function hit(key){return fetch(COUNT+'hit/'+key).then(function(r){return r.json()}).then(function(d){return d&&typeof d.value==='number'?d.value:null}).catch(function(){return null})}
 function getCount(key){return fetch(COUNT+'get/'+key).then(function(r){return r.json()}).then(function(d){return d&&typeof d.value==='number'?d.value:0}).catch(function(){return null})}
+/* ---- anonymous signup counting (nothing shown to customers; ?stats=1 only) ---- */
+window.metaCountSignup=function(email,user){
+  try{
+    if(user&&Array.isArray(user.identities)&&user.identities.length===0)return;
+    var s=(''+(email||'')).trim().toLowerCase(),h=2166136261;
+    for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
+    var flag='meta-signup-counted-'+(h>>>0).toString(36);
+    if(ls(flag))return; ls(flag,'1');
+    hit('metavb-signups');
+  }catch(e){}
+};
 function tehranDay(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/-/g,'')}catch(e){var d=new Date();return ''+d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)}}
 /* ---- anonymous visitor counting (nothing shown to customers) ---- */
 function countVisit(){
@@ -1136,12 +1147,12 @@ if(/[?&]stats=1(&|$)/.test(location.search)){
   var sp=document.getElementById('metaStatsPanel'),sb2=document.getElementById('metaStatsBody');
   sp.classList.add('open');
   document.getElementById('metaStatsClose').onclick=function(){sp.classList.remove('open')};
-  var SL={fa:{names:{index:'خانه',markets:'بازارها',trade:'معامله',futures:'اهرم حرفه‌ای',wallet:'کیف پول'},total:'مجموع بازدیدها',uniq:'بازدیدکننده یکتا',today:'بازدید امروز',page:'صفحه ',note:'شمارش ناشناس است؛ اطلاعات شخصی مشتری ذخیره نمی‌شود.',na:'آمار در دسترس نیست.',loc:'fa-IR'},
-  en:{names:{index:'Home',markets:'Markets',trade:'Trade',futures:'Pro Leverage',wallet:'Wallet'},total:'Total views',uniq:'Unique visitors',today:'Views today',page:'Page: ',note:'Anonymous counting; no customer personal data is stored.',na:'Stats unavailable.',loc:'en-US'},
-  ru:{names:{index:'Главная',markets:'Рынки',trade:'Торговля',futures:'Плечо',wallet:'Кошелёк'},total:'Всего просмотров',uniq:'Уникальные посетители',today:'Просмотры сегодня',page:'Страница: ',note:'Анонимный подсчёт; личные данные клиентов не хранятся.',na:'Статистика недоступна.',loc:'ru-RU'},
-  ar:{names:{index:'الرئيسية',markets:'الأسواق',trade:'التداول',futures:'الرافعة',wallet:'المحفظة'},total:'مجموع الزيارات',uniq:'زوار فريدون',today:'زيارات اليوم',page:'صفحة ',note:'عدّ مجهول؛ لا تُحفظ بيانات شخصية للعملاء.',na:'الإحصائيات غير متاحة.',loc:'en-US'}};
+  var SL={fa:{names:{index:'خانه',markets:'بازارها',trade:'معامله',futures:'اهرم حرفه‌ای',wallet:'کیف پول'},total:'مجموع بازدیدها',uniq:'بازدیدکننده یکتا',signups:'ثبت‌نام‌ها',today:'بازدید امروز',page:'صفحه ',note:'شمارش ناشناس است؛ اطلاعات شخصی مشتری ذخیره نمی‌شود.',na:'آمار در دسترس نیست.',loc:'fa-IR'},
+  en:{names:{index:'Home',markets:'Markets',trade:'Trade',futures:'Pro Leverage',wallet:'Wallet'},total:'Total views',uniq:'Unique visitors',signups:'Signups',today:'Views today',page:'Page: ',note:'Anonymous counting; no customer personal data is stored.',na:'Stats unavailable.',loc:'en-US'},
+  ru:{names:{index:'Главная',markets:'Рынки',trade:'Торговля',futures:'Плечо',wallet:'Кошелёк'},total:'Всего просмотров',uniq:'Уникальные посетители',signups:'Регистрации',today:'Просмотры сегодня',page:'Страница: ',note:'Анонимный подсчёт; личные данные клиентов не хранятся.',na:'Статистика недоступна.',loc:'ru-RU'},
+  ar:{names:{index:'الرئيسية',markets:'الأسواق',trade:'التداول',futures:'الرافعة',wallet:'المحفظة'},total:'مجموع الزيارات',uniq:'زوار فريدون',signups:'التسجيلات',today:'زيارات اليوم',page:'صفحة ',note:'عدّ مجهول؛ لا تُحفظ بيانات شخصية للعملاء.',na:'الإحصائيات غير متاحة.',loc:'en-US'}};
   var sl=SL[ls('meta-lang')]||SL.fa;
-  var keys=[['metavb-total-views',sl.total],['metavb-unique-visitors',sl.uniq],['metavb-day-'+tehranDay(),sl.today]];
+  var keys=[['metavb-total-views',sl.total],['metavb-unique-visitors',sl.uniq],['metavb-signups',sl.signups],['metavb-day-'+tehranDay(),sl.today]];
   ['index','markets','trade','futures','wallet'].forEach(function(p){keys.push(['metavb-page-'+p,sl.page+sl.names[p]])});
   Promise.all(keys.map(function(k){return getCount(k[0])})).then(function(vals){
     var h='<table>';
@@ -1197,10 +1208,10 @@ price:'الأسعار المباشرة لكل العملات في صفحة ال�
 fallback:'لم أفهم 🙏 اسأل عن الشراء أو البيع أو التحويل أو الخصم أو المحفظة أو الرسوم.'}
 };
 
-var ST={fa:{chip:'📊 آمار بازدید',priv:'آمار بازدید خصوصی است و فقط برای مدیریت سایت نمایش داده می‌شود. 🙏',load:'در حال گرفتن آمار بازدید… 📊',na:'آمار بازدید در دسترس نیست.',head:'📊 آمار بازدید Meta',total:'مجموع بازدیدها',uniq:'بازدیدکننده یکتا',today:'بازدید امروز (تهران)',names:{index:'خانه',markets:'بازارها',trade:'معامله',futures:'اهرم حرفه‌ای',wallet:'کیف پول'},loc:'fa-IR'},
-en:{chip:'📊 Visitor stats',priv:'Visitor statistics are private and shown only to site management. 🙏',load:'Fetching visitor stats… 📊',na:'Visitor stats unavailable.',head:'📊 Meta visitor stats',total:'Total views',uniq:'Unique visitors',today:'Views today (Tehran)',names:{index:'Home',markets:'Markets',trade:'Trade',futures:'Pro Leverage',wallet:'Wallet'},loc:'en-US'},
-ru:{chip:'📊 Статистика',priv:'Статистика посещений приватна и доступна только администрации сайта. 🙏',load:'Загружаю статистику… 📊',na:'Статистика недоступна.',head:'📊 Статистика Meta',total:'Всего просмотров',uniq:'Уникальные посетители',today:'Просмотры сегодня (Тегеран)',names:{index:'Главная',markets:'Рынки',trade:'Торговля',futures:'Плечо',wallet:'Кошелёк'},loc:'ru-RU'},
-ar:{chip:'📊 إحصائيات الزيارات',priv:'إحصائيات الزيارات خاصة وتظهر لإدارة الموقع فقط. 🙏',load:'جارٍ جلب إحصائيات الزيارات… 📊',na:'الإحصائيات غير متاحة.',head:'📊 إحصائيات زيارات Meta',total:'مجموع الزيارات',uniq:'زوار فريدون',today:'زيارات اليوم (طهران)',names:{index:'الرئيسية',markets:'الأسواق',trade:'التداول',futures:'الرافعة',wallet:'المحفظة'},loc:'en-US'}};
+var ST={fa:{chip:'📊 آمار بازدید',priv:'آمار بازدید خصوصی است و فقط برای مدیریت سایت نمایش داده می‌شود. 🙏',load:'در حال گرفتن آمار بازدید… 📊',na:'آمار بازدید در دسترس نیست.',head:'📊 آمار بازدید Meta',total:'مجموع بازدیدها',uniq:'بازدیدکننده یکتا',signups:'ثبت‌نام‌ها',today:'بازدید امروز (تهران)',names:{index:'خانه',markets:'بازارها',trade:'معامله',futures:'اهرم حرفه‌ای',wallet:'کیف پول'},loc:'fa-IR'},
+en:{chip:'📊 Visitor stats',priv:'Visitor statistics are private and shown only to site management. 🙏',load:'Fetching visitor stats… 📊',na:'Visitor stats unavailable.',head:'📊 Meta visitor stats',total:'Total views',uniq:'Unique visitors',signups:'Signups',today:'Views today (Tehran)',names:{index:'Home',markets:'Markets',trade:'Trade',futures:'Pro Leverage',wallet:'Wallet'},loc:'en-US'},
+ru:{chip:'📊 Статистика',priv:'Статистика посещений приватна и доступна только администрации сайта. 🙏',load:'Загружаю статистику… 📊',na:'Статистика недоступна.',head:'📊 Статистика Meta',total:'Всего просмотров',uniq:'Уникальные посетители',signups:'Регистрации',today:'Просмотры сегодня (Тегеран)',names:{index:'Главная',markets:'Рынки',trade:'Торговля',futures:'Плечо',wallet:'Кошелёк'},loc:'ru-RU'},
+ar:{chip:'📊 إحصائيات الزيارات',priv:'إحصائيات الزيارات خاصة وتظهر لإدارة الموقع فقط. 🙏',load:'جارٍ جلب إحصائيات الزيارات… 📊',na:'الإحصائيات غير متاحة.',head:'📊 إحصائيات زيارات Meta',total:'مجموع الزيارات',uniq:'زوار فريدون',signups:'التسجيلات',today:'زيارات اليوم (طهران)',names:{index:'الرئيسية',markets:'الأسواق',trade:'التداول',futures:'الرافعة',wallet:'المحفظة'},loc:'en-US'}};
 var STATS_KEYS=['آمار','بازدید','visitor','visitors','stats','statistics','traffic','просмотр','посетител','статистик','زيارات','زوار','إحصائ'];
 function isStatsQ(q){var s=(''+q).toLowerCase();for(var i=0;i<STATS_KEYS.length;i++){if(s.indexOf(STATS_KEYS[i])>=0)return true}return false}
 function statsPrivate(){return /[?&]stats=1(&|$)/.test(location.search)}
@@ -1209,7 +1220,7 @@ function reply(q){
   var st=ST[lang()]||ST.fa;
   if(!statsPrivate()){addMsg(st.priv,'bot');return}
   addMsg(st.load,'bot');
-  var keys=[['metavb-total-views',st.total],['metavb-unique-visitors',st.uniq],['metavb-day-'+tehranDay(),st.today]];
+  var keys=[['metavb-total-views',st.total],['metavb-unique-visitors',st.uniq],['metavb-signups',st.signups],['metavb-day-'+tehranDay(),st.today]];
   ['index','markets','trade','futures','wallet'].forEach(function(p){keys.push(['metavb-page-'+p,st.names[p]])});
   Promise.all(keys.map(function(k){return getCount(k[0])})).then(function(vals){
     if(vals.every(function(v){return v==null})){addMsg(st.na,'bot');return}
